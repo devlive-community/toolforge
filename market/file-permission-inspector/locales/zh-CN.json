@@ -1,0 +1,39 @@
+{
+  "name": "文件权限检查器",
+  "description": "chmod 八进制与符号表示互转：逐位解释所有者/组/其他权限、setuid/setgid/sticky 特殊位与风险标记。",
+  "api": {
+    "convert": {
+      "summary": "换算并解释文件权限",
+      "input": "权限（八进制 640/4755 或符号 u=rwx,g=rx,o=r / a+x）"
+    }
+  },
+  "risk": {
+    "world_writable": "其他用户可写",
+    "group_writable": "组成员可写",
+    "setuid": "setuid：以所有者身份执行",
+    "setgid": "setgid：以属组身份执行",
+    "exec_without_read": "可执行但不可读（异常组合）"
+  },
+  "errors": {
+    "perm.empty_input": "输入为空",
+    "perm.bad_octal": "八进制必须是 3-4 位 0-7",
+    "perm.bad_symbolic": "符号表达式无效"
+  },
+  "ui": {
+    "input": "权限输入",
+    "octal": "八进制",
+    "symbolic": "符号",
+    "full": "chmod 赋值",
+    "owner": "所有者",
+    "group": "组",
+    "other": "其他",
+    "special": "特殊位",
+    "setuid": "setuid",
+    "setgid": "setgid",
+    "sticky": "sticky",
+    "risks": "风险",
+    "noRisks": "未发现风险",
+    "suggestion": "建议权限",
+    "examples": "示例"
+  }
+}

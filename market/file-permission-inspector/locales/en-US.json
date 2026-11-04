@@ -1,0 +1,39 @@
+{
+  "name": "File Permission Inspector",
+  "description": "Convert between chmod octal and symbolic modes: per-class explanation, setuid/setgid/sticky bits and risk flags.",
+  "api": {
+    "convert": {
+      "summary": "Convert and explain a file permission",
+      "input": "Permission (octal 640/4755 or symbolic u=rwx,g=rx,o=r / a+x)"
+    }
+  },
+  "risk": {
+    "world_writable": "Writable by others",
+    "group_writable": "Writable by group",
+    "setuid": "setuid: runs as the owner",
+    "setgid": "setgid: runs as the group",
+    "exec_without_read": "Executable but not readable (unusual)"
+  },
+  "errors": {
+    "perm.empty_input": "Input is empty",
+    "perm.bad_octal": "Octal must be 3-4 digits of 0-7",
+    "perm.bad_symbolic": "Invalid symbolic expression"
+  },
+  "ui": {
+    "input": "Permission input",
+    "octal": "Octal",
+    "symbolic": "Symbolic",
+    "full": "chmod assignment",
+    "owner": "Owner",
+    "group": "Group",
+    "other": "Others",
+    "special": "Special bits",
+    "setuid": "setuid",
+    "setgid": "setgid",
+    "sticky": "sticky",
+    "risks": "Risks",
+    "noRisks": "No risks found",
+    "suggestion": "Suggested mode",
+    "examples": "Examples"
+  }
+}

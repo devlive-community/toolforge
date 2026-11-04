@@ -1,0 +1,53 @@
+{
+  "id": "org.devlive.toolforge.file-permission-inspector",
+  "version": "0.1.0",
+  "name": "i18n:name",
+  "description": "i18n:description",
+  "category": "dev",
+  "keywords": [
+    "chmod",
+    "permission",
+    "linux",
+    "文件权限",
+    "权限"
+  ],
+  "accent": "amber",
+  "locales": [
+    "zh-CN",
+    "en-US"
+  ],
+  "minAppVersion": "0.2.0",
+  "permissions": [],
+  "functions": {
+    "convert": {
+      "history": true,
+      "interface": {
+        "expose": [
+          "cli",
+          "agent"
+        ],
+        "summary": "i18n:api.convert.summary",
+        "effect": "read",
+        "params": {
+          "type": "object",
+          "required": [
+            "input"
+          ],
+          "properties": {
+            "input": {
+              "type": "string",
+              "description": "i18n:api.convert.input",
+              "x-stdin": true,
+              "x-positional": 0
+            }
+          }
+        },
+        "examples": [
+          "tfp-file-permission-inspector convert 4755",
+          "echo 'u=rwx,g=rx,o=r' | tfp-file-permission-inspector convert"
+        ]
+      }
+    }
+  },
+  "sensitive": false
+}
