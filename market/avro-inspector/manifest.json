@@ -1,0 +1,51 @@
+{
+  "id": "org.devlive.toolforge.avro-inspector",
+  "version": "0.1.0",
+  "name": "i18n:name",
+  "description": "i18n:description",
+  "category": "dev",
+  "keywords": [
+    "avro",
+    "schema",
+    "ocf",
+    "avsc",
+    "检查"
+  ],
+  "accent": "sky",
+  "locales": [
+    "zh-CN",
+    "en-US"
+  ],
+  "minAppVersion": "0.2.0",
+  "permissions": [],
+  "functions": {
+    "inspect": {
+      "history": true,
+      "interface": {
+        "expose": [
+          "cli",
+          "agent"
+        ],
+        "summary": "i18n:api.inspect.summary",
+        "effect": "read",
+        "params": {
+          "type": "object",
+          "required": [
+            "path"
+          ],
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "i18n:api.inspect.path",
+              "x-positional": 0
+            }
+          }
+        },
+        "examples": [
+          "tfp-avro-inspector inspect data.avro"
+        ]
+      }
+    }
+  },
+  "sensitive": false
+}
