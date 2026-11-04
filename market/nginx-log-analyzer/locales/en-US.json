@@ -1,0 +1,46 @@
+{
+  "name": "Nginx Log Analyzer",
+  "description": "Parse nginx combined logs: status distribution, top IPs/URLs/UAs, per-minute QPS and slow requests.",
+  "api": {
+    "analyze": {
+      "summary": "Parse nginx combined logs and aggregate",
+      "log": "Log text",
+      "slowSeconds": "Slow request threshold seconds (default 1.0)"
+    }
+  },
+  "table": {
+    "key": "Name",
+    "count": "Count"
+  },
+  "sections": {
+    "status": "Status codes",
+    "ips": "Top IPs",
+    "urls": "Top URLs",
+    "uas": "Top UAs",
+    "slow": "Slow requests",
+    "classes": "Status classes",
+    "perMinute": "Requests per minute"
+  },
+  "slow": {
+    "line": "Line",
+    "time": "{{value}}s",
+    "entry": "line {{line}}: {{url}} ({{time}}s)"
+  },
+  "errors": {
+    "nginxlog.empty": "Log is empty",
+    "nginxlog.too_large": "Log over 16MB"
+  },
+  "ui": {
+    "parsed": "{{count}} lines parsed",
+    "skipped": "{{count}} skipped",
+    "valid": "Valid",
+    "invalid": "Invalid",
+    "province": "Province",
+    "office": "Office",
+    "kind": "Kind",
+    "energy": "Energy",
+    "input": "Log text",
+    "delete": "Delete",
+    "copy": "Copy"
+  }
+}
