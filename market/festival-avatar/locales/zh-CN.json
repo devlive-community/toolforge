@@ -1,0 +1,49 @@
+{
+  "name": "节日头像制作器",
+  "description": "给头像加节日装饰框：内置国庆/春节/圣诞/生日/中秋模板，圆形裁切 + 描边圈与矢量点缀，离线合成可导出 SVG。",
+  "api": {
+    "templates": {
+      "summary": "列出节日模板"
+    },
+    "compose": {
+      "summary": "按模板合成节日头像",
+      "template": "模板 id",
+      "imagePath": "头像图片路径",
+      "size": "输出尺寸（128-1024，默认 512）"
+    }
+  },
+  "templates": {
+    "national_day": "国庆 · 红环金星",
+    "spring_festival": "春节 · 红环灯笼",
+    "christmas": "圣诞 · 绿环雪花",
+    "birthday": "生日 · 粉环礼帽",
+    "mid_autumn": "中秋 · 金环弦月"
+  },
+  "festival": {
+    "national": "国庆",
+    "spring": "春节",
+    "christmas": "圣诞",
+    "birthday": "生日",
+    "mid_autumn": "中秋"
+  },
+  "errors": {
+    "avatar.unknown_template": "未知模板",
+    "avatar.unknown_format": "无法识别的图片格式",
+    "avatar.read_failed": "图片读取失败",
+    "avatar.bad_image": "图片解析失败",
+    "avatar.too_large": "图片超过 12MB",
+    "avatar.too_small": "图片太小（至少 16px）"
+  },
+  "ui": {
+    "template": "模板",
+    "pick": "选择头像",
+    "path": "头像路径",
+    "size": "尺寸",
+    "compose": "合成",
+    "copySvg": "复制 SVG",
+    "download": "下载 SVG",
+    "empty": "选择头像后点「合成」",
+    "accent": "主色",
+    "saved": "已保存"
+  }
+}
