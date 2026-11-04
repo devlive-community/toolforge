@@ -1,0 +1,45 @@
+{
+  "name": "设备样机截图",
+  "description": "把截图放进设备外壳做展示图：iPhone/Android/平板/笔记本/浏览器窗口矢量样机，圆形无关的 cover 裁切，背景透明或纯色，输出 SVG。",
+  "api": {
+    "templates": {
+      "summary": "列出设备模板"
+    },
+    "compose": {
+      "summary": "按模板合成设备样机",
+      "template": "模板 id（iphone / android / tablet / laptop / browser）",
+      "imagePath": "截图路径",
+      "background": "背景色（#rgb/#rrggbb，缺省透明）",
+      "scale": "缩放（0.25-2，默认 1）"
+    }
+  },
+  "templates": {
+    "iphone": "iPhone 手机壳",
+    "android": "Android 手机壳",
+    "tablet": "平板",
+    "laptop": "笔记本电脑",
+    "browser": "浏览器窗口"
+  },
+  "errors": {
+    "mockup.unknown_template": "未知模板",
+    "mockup.unknown_format": "无法识别的图片格式",
+    "mockup.read_failed": "截图读取失败",
+    "mockup.bad_image": "截图解析失败",
+    "mockup.too_large": "截图超过 12MB",
+    "mockup.too_small": "截图太小（至少 16px）",
+    "mockup.bad_color": "背景色必须是 #rgb 或 #rrggbb"
+  },
+  "ui": {
+    "template": "模板",
+    "pick": "选择截图",
+    "path": "截图路径",
+    "background": "背景色",
+    "transparent": "透明",
+    "scale": "缩放",
+    "compose": "合成",
+    "copySvg": "复制 SVG",
+    "download": "下载 SVG",
+    "empty": "选择截图后点「合成」",
+    "saved": "已保存"
+  }
+}
