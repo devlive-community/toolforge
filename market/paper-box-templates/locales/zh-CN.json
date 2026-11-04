@@ -8,7 +8,9 @@
       "width": "内宽 (mm)",
       "height": "内高 (mm)",
       "glue": "粘边宽 (mm)",
-      "tab": "插舌深 (mm)"
+      "tab": "插舌深 (mm)",
+      "paperLong": "纸张长边 mm（默认 A4 297）",
+      "paperShort": "纸张短边 mm（默认 210）"
     },
     "envelope": {
       "summary": "四瓣信封展开图",

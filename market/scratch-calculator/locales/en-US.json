@@ -3,7 +3,9 @@
   "description": "Line-by-line expression scratchpad: arithmetic and powers, variable assignment, previous-result reference and common length/mass/time units. A failing line does not stop later lines.",
   "api": {
     "evaluate": {
-      "angleMode": "Angle mode for trigonometry: deg (default) or rad"
+      "angleMode": "Angle mode for trigonometry: deg (default) or rad",
+      "summary": "Evaluate multi-line expressions line by line, returning each line's value or error code",
+      "input": "Multi-line expressions; blank lines and # comments are skipped"
     },
     "statistics": {
       "summary": "Summarize multi-line numbers (expressions and units allowed): count, sum, mean, median, variance and standard deviation",

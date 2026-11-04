@@ -8,7 +8,9 @@
       "width": "Inner width (mm)",
       "height": "Inner height (mm)",
       "glue": "Glue tab width (mm)",
-      "tab": "Tuck depth (mm)"
+      "tab": "Tuck depth (mm)",
+      "paperLong": "Paper long edge mm (default A4 297)",
+      "paperShort": "Paper short edge mm (default 210)"
     },
     "envelope": {
       "summary": "Four-petal envelope template",
