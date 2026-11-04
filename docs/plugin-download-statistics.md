@@ -1,6 +1,10 @@
 # 官方插件下载与统计
 
-服务源码位于 `apps/server`，与 `apps/desktop` 同级。
+统计服务已拆分为独立仓库 [ForgeStats](https://github.com/devlive-community/forgestats)（多应用插件下载统计，本地目录 `~/Code/forgestats`），ToolForge 是其中的 `toolforge` 应用。
+
+- `https://stats.toolforge.devlive.org` 保持不变：其无前缀 `/v1/...` 接口按 Host 解析为 toolforge 应用，已安装的客户端、文档站下载数和响应头 `X-ToolForge-*` 都不用改。
+- Plugins workflow 仍调用服务器上的 `/usr/local/sbin/toolforge-plugin-stats-deploy catalog <sha256>`；ForgeStats 切换脚本把它替换为转发到 `forgestats-admin catalog toolforge` 的入口，目录格式（schema 1）不变。
+- 服务的部署、迁移、备份与接口说明见 ForgeStats 的 README；本仓库不再包含服务源码和部署 workflow。
 
 ## 下载链路
 
