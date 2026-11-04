@@ -1,0 +1,61 @@
+{
+  "id": "org.devlive.toolforge.keyword-density",
+  "version": "0.1.0",
+  "name": "i18n:name",
+  "description": "i18n:description",
+  "category": "dev",
+  "keywords": [
+    "keyword",
+    "density",
+    "seo",
+    "关键词",
+    "密度",
+    "词频"
+  ],
+  "accent": "cyan",
+  "locales": [
+    "zh-CN",
+    "en-US"
+  ],
+  "minAppVersion": "0.2.0",
+  "permissions": [],
+  "functions": {
+    "analyze": {
+      "history": true,
+      "interface": {
+        "expose": [
+          "cli",
+          "agent"
+        ],
+        "summary": "i18n:api.analyze.summary",
+        "effect": "read",
+        "params": {
+          "type": "object",
+          "required": [
+            "text"
+          ],
+          "properties": {
+            "text": {
+              "type": "string",
+              "description": "i18n:api.analyze.text",
+              "x-stdin": true,
+              "x-positional": 0
+            },
+            "maxGram": {
+              "type": "integer",
+              "description": "i18n:api.analyze.maxGram"
+            },
+            "targets": {
+              "type": "string",
+              "description": "i18n:api.analyze.targets"
+            }
+          }
+        },
+        "examples": [
+          "cat article.txt | tfp-keyword-density analyze --maxGram 2 --targets 'rust,tauri'"
+        ]
+      }
+    }
+  },
+  "sensitive": false
+}
