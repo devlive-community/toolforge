@@ -1,0 +1,37 @@
+{
+  "name": "Nginx Config Generator",
+  "description": "Generate nginx server configs by scenario: reverse proxy, static site and load balancing, with optional HTTPS/Gzip/WebSocket.",
+  "api": {
+    "generate": {
+      "summary": "Generate an nginx server config by scenario",
+      "scenario": "Scenario (proxy / static / load_balance)",
+      "listen": "Listen port",
+      "serverNames": "server_name list",
+      "upstream": "Proxy target address (proxy scenario)",
+      "upstreamServers": "Upstream address list (load balancing)",
+      "balance": "Balancing strategy (round_robin / least_conn / ip_hash)",
+      "root": "Static site root (static scenario)",
+      "https": "Enable HTTPS (redirect and ssl config)",
+      "certPath": "Certificate path",
+      "keyPath": "Private key path",
+      "gzip": "Enable gzip",
+      "websocket": "Enable WebSocket upgrade headers"
+    }
+  },
+  "errors": {
+    "nginx.empty_server_names": "server_name must not be empty",
+    "nginx.bad_port": "Port out of 1-65535",
+    "nginx.missing_cert": "HTTPS requires certificate and key paths",
+    "nginx.missing_upstream": "Missing upstream address",
+    "nginx.bad_upstream": "Invalid upstream address",
+    "nginx.missing_root": "Static site requires a root directory",
+    "nginx.bad_balance": "Unknown balancing strategy",
+    "nginx.bad_scenario": "Unknown scenario"
+  },
+  "ui": {
+    "scenario": "Scenario",
+    "config": "Config parameters",
+    "params": "Parameters",
+    "export": "Export config"
+  }
+}

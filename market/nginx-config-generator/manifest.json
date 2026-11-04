@@ -1,0 +1,102 @@
+{
+  "id": "org.devlive.toolforge.nginx-config-generator",
+  "version": "0.1.0",
+  "name": "i18n:name",
+  "description": "i18n:description",
+  "category": "dev",
+  "keywords": [
+    "nginx",
+    "config",
+    "proxy",
+    "配置",
+    "生成"
+  ],
+  "accent": "teal",
+  "locales": [
+    "zh-CN",
+    "en-US"
+  ],
+  "minAppVersion": "0.2.0",
+  "permissions": [],
+  "functions": {
+    "generate": {
+      "history": true,
+      "interface": {
+        "expose": [
+          "cli",
+          "agent"
+        ],
+        "summary": "i18n:api.generate.summary",
+        "effect": "read",
+        "params": {
+          "type": "object",
+          "required": [
+            "scenario",
+            "listen",
+            "serverNames"
+          ],
+          "properties": {
+            "scenario": {
+              "type": "string",
+              "description": "i18n:api.generate.scenario",
+              "x-positional": 0
+            },
+            "listen": {
+              "type": "integer",
+              "description": "i18n:api.generate.listen",
+              "x-positional": 1
+            },
+            "serverNames": {
+              "type": "string",
+              "description": "i18n:api.generate.serverNames",
+              "x-positional": 2
+            },
+            "upstream": {
+              "type": "string",
+              "description": "i18n:api.generate.upstream"
+            },
+            "upstreamServers": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "i18n:api.generate.upstreamServers"
+            },
+            "balance": {
+              "type": "string",
+              "description": "i18n:api.generate.balance"
+            },
+            "root": {
+              "type": "string",
+              "description": "i18n:api.generate.root"
+            },
+            "https": {
+              "type": "boolean",
+              "description": "i18n:api.generate.https"
+            },
+            "certPath": {
+              "type": "string",
+              "description": "i18n:api.generate.certPath"
+            },
+            "keyPath": {
+              "type": "string",
+              "description": "i18n:api.generate.keyPath"
+            },
+            "gzip": {
+              "type": "boolean",
+              "description": "i18n:api.generate.gzip"
+            },
+            "websocket": {
+              "type": "boolean",
+              "description": "i18n:api.generate.websocket"
+            }
+          }
+        },
+        "examples": [
+          "tfp-nginx-config-generator generate proxy 80 example.com --upstream http://127.0.0.1:3000 --websocket"
+        ]
+      }
+    }
+  },
+  "sensitive": false
+}

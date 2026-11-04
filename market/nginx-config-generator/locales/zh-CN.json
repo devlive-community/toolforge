@@ -1,0 +1,37 @@
+{
+  "name": "Nginx 配置生成器",
+  "description": "按场景生成 nginx server 配置：反向代理、静态站点与负载均衡，可选 HTTPS/Gzip/WebSocket。",
+  "api": {
+    "generate": {
+      "summary": "按场景生成 nginx server 配置",
+      "scenario": "场景（proxy / static / load_balance）",
+      "listen": "监听端口",
+      "serverNames": "server_name 列表",
+      "upstream": "反代目标地址（proxy 场景）",
+      "upstreamServers": "上游地址列表（负载均衡场景）",
+      "balance": "负载均衡策略（round_robin / least_conn / ip_hash）",
+      "root": "静态站点根目录（static 场景）",
+      "https": "启用 HTTPS（302 跳转与 ssl 配置）",
+      "certPath": "证书路径",
+      "keyPath": "私钥路径",
+      "gzip": "启用 gzip",
+      "websocket": "启用 WebSocket 升级头"
+    }
+  },
+  "errors": {
+    "nginx.empty_server_names": "server_name 不能为空",
+    "nginx.bad_port": "端口超出 1-65535",
+    "nginx.missing_cert": "启用 HTTPS 需要证书与私钥路径",
+    "nginx.missing_upstream": "缺少上游地址",
+    "nginx.bad_upstream": "上游地址格式无效",
+    "nginx.missing_root": "静态站点需要 root 目录",
+    "nginx.bad_balance": "未知负载均衡策略",
+    "nginx.bad_scenario": "未知场景"
+  },
+  "ui": {
+    "scenario": "场景",
+    "config": "配置参数",
+    "params": "参数",
+    "export": "导出配置"
+  }
+}
