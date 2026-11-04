@@ -46,7 +46,10 @@
                   ],
                   "crawlDelay": 10
                 }
-              ]
+              ],
+              "items": {
+                "type": "string"
+              }
             },
             "sitemaps": {
               "type": "array",

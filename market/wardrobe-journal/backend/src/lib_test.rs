@@ -1,53 +1,18 @@
 use super::*;
 use serde_json::json;
 
-fn items() -> Vec<Item> {
+fn items() -> Vec<String> {
     vec![
-        Item {
-            id: "t1".into(),
-            name: "白衬衫".into(),
-            category: "top".into(),
-            color: Some("white".into()),
-            season: Some("all".into()),
-            state: Some("clean".into()),
-            last_worn: None,
-            wear_count: 0,
-        },
-        Item {
-            id: "t2".into(),
-            name: "灰卫衣".into(),
-            category: "top".into(),
-            color: Some("gray".into()),
-            season: Some("winter".into()),
-            state: Some("dirty".into()),
-            last_worn: None,
-            wear_count: 0,
-        },
-        Item {
-            id: "b1".into(),
-            name: "牛仔裤".into(),
-            category: "bottom".into(),
-            color: Some("blue".into()),
-            season: Some("all".into()),
-            state: Some("clean".into()),
-            last_worn: None,
-            wear_count: 0,
-        },
+        json!({"id": "t1", "name": "白衬衫", "category": "top", "season": "all", "state": "clean"}).to_string(),
+        json!({"id": "t2", "name": "灰卫衣", "category": "top", "season": "winter", "state": "dirty"}).to_string(),
+        json!({"id": "b1", "name": "牛仔裤", "category": "bottom", "season": "all", "state": "clean"}).to_string(),
     ]
 }
 
-fn outfits() -> Vec<Outfit> {
+fn outfits() -> Vec<String> {
     vec![
-        Outfit {
-            id: "o1".into(),
-            name: "通勤".into(),
-            item_ids: vec!["t1".into(), "b1".into()],
-        },
-        Outfit {
-            id: "o2".into(),
-            name: "居家".into(),
-            item_ids: vec!["t2".into(), "b1".into()],
-        },
+        json!({"id": "o1", "name": "通勤", "itemIds": ["t1", "b1"]}).to_string(),
+        json!({"id": "o2", "name": "居家", "itemIds": ["t2", "b1"]}).to_string(),
     ]
 }
 

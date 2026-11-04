@@ -47,13 +47,12 @@
             },
             "ingredients": {
               "type": "array",
+              "items": {
+                "type": "string"
+              },
               "description": "i18n:api.scale.ingredients",
               "default": [
-                {
-                  "name": "米",
-                  "amount": 200,
-                  "unit": "g"
-                }
+                "米:200:g"
               ]
             }
           }
@@ -81,30 +80,22 @@
           "properties": {
             "menu": {
               "type": "array",
+              "items": {
+                "type": "string"
+              },
               "description": "i18n:api.shopping.menu",
               "default": [
-                {
-                  "recipeId": "r1",
-                  "servings": 2
-                }
+                "r1:2"
               ]
             },
             "recipes": {
               "type": "array",
+              "items": {
+                "type": "string"
+              },
               "description": "i18n:api.shopping.recipes",
               "default": [
-                {
-                  "id": "r1",
-                  "name": "番茄炒蛋",
-                  "baseServings": 2,
-                  "ingredients": [
-                    {
-                      "name": "西红柿",
-                      "amount": 300,
-                      "unit": "g"
-                    }
-                  ]
-                }
+                "{\"id\":\"r1\",\"name\":\"番茄炒蛋\",\"baseServings\":2,\"ingredients\":[{\"name\":\"西红柿\",\"amount\":300,\"unit\":\"g\"}]}"
               ]
             }
           }

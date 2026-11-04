@@ -44,8 +44,8 @@ pub struct ScaleArgs {
     pub base_servings: f64,
     /// 目标份数
     pub servings: f64,
-    /// 食材：名称 / 数量 / 单位
-    pub ingredients: Vec<Ingredient>,
+    /// 食材："名称:数量:单位"
+    pub ingredients: Vec<String>,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -86,22 +86,26 @@ pub fn scale(args: ScaleArgs) -> PluginResult<ScaleOutput> {
     }
     let factor = args.servings / args.base_servings;
     let mut ingredients = Vec::new();
-    for item in &args.ingredients {
-        let name = item.name.trim().to_owned();
-        if name.is_empty() {
-            return Err(PluginError::new("menu.bad_ingredient"));
+    for (index, text) in args.ingredients.iter().enumerate() {
+        let parts: Vec<&str> = text.split(':').map(str::trim).collect();
+        if parts.len() < 2 || parts[0].is_empty() {
+            return Err(PluginError::new("menu.bad_ingredient").with("index", index as u64));
         }
-        if VAGUE.contains(&item.unit.as_str()) || item.unit.is_empty() {
+        let name = parts[0].to_owned();
+        let unit = parts.get(2).copied().unwrap_or("适量");
+        if VAGUE.contains(&unit) {
             ingredients.push(ScaledIngredient {
                 name,
-                amount: item.amount,
-                unit: item.unit.clone(),
+                amount: 0.0,
+                unit: unit.to_owned(),
                 as_is: true,
             });
             continue;
         }
-        let amount = round2(item.amount * factor);
-        let (amount, unit) = convert(amount, &item.unit);
+        let Ok(base) = parts[1].parse::<f64>() else {
+            return Err(PluginError::new("menu.bad_ingredient").with("index", index as u64));
+        };
+        let (amount, unit) = convert(round2(base * factor), unit);
         ingredients.push(ScaledIngredient {
             name,
             amount,
@@ -133,9 +137,8 @@ fn convert(amount: f64, unit: &str) -> (f64, String) {
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MealSlot {
-    /// 菜谱 id（可空 = 外食/留空）
-    #[serde(default)]
-    pub recipe_id: Option<String>,
+    /// 菜谱 id（空 = 留空/外食）
+    pub recipe_id: String,
     pub servings: f64,
 }
 
@@ -151,9 +154,10 @@ pub struct Recipe {
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ShoppingArgs {
-    /// 一周菜单：7 天 × 3 餐（索引 0..20；0 周一早 … 20 周日晚）
-    pub menu: Vec<MealSlot>,
-    pub recipes: Vec<Recipe>,
+    /// 菜单槽："recipeId:servings"
+    pub menu: Vec<String>,
+    /// 菜谱 JSON 字符串数组
+    pub recipes: Vec<String>,
 }
 
 #[derive(Debug, Serialize)]
@@ -179,21 +183,33 @@ pub fn shopping(args: ShoppingArgs) -> PluginResult<ShoppingOutput> {
     if args.menu.len() > 21 {
         return Err(PluginError::new("menu.too_many_slots").with("max", 21));
     }
+    let recipes: Vec<Recipe> = args
+        .recipes
+        .iter()
+        .map(|text| {
+            serde_json::from_str(text)
+                .map_err(|e| PluginError::new("menu.bad_recipe_json").with("detail", e.to_string()))
+        })
+        .collect::<PluginResult<Vec<_>>>()?;
     let mut merged: std::collections::HashMap<(String, String), ShoppingItem> =
         std::collections::HashMap::new();
     let mut meals = 0usize;
-    for slot in &args.menu {
-        let Some(recipe_id) = &slot.recipe_id else {
+    for slot_text in &args.menu {
+        let Some((recipe_id, servings_text)) = slot_text.split_once(':') else {
             continue;
         };
-        let Some(recipe) = args.recipes.iter().find(|r| &r.id == recipe_id) else {
-            return Err(PluginError::new("menu.unknown_recipe").with("id", recipe_id.as_str()));
+        let recipe_id = recipe_id.trim();
+        let Some(recipe) = recipes.iter().find(|r| r.id == recipe_id) else {
+            return Err(PluginError::new("menu.unknown_recipe").with("id", recipe_id));
         };
-        if !slot.servings.is_finite() || slot.servings <= 0.0 {
+        let Ok(servings) = servings_text.trim().parse::<f64>() else {
+            continue;
+        };
+        if !servings.is_finite() || servings <= 0.0 {
             return Err(PluginError::new("menu.bad_servings"));
         }
         meals += 1;
-        let factor = slot.servings / recipe.base_servings;
+        let factor = servings / recipe.base_servings;
         for ingredient in &recipe.ingredients {
             let vague = VAGUE.contains(&ingredient.unit.as_str()) || ingredient.unit.is_empty();
             let (amount, unit, as_is) = if vague {
@@ -202,18 +218,10 @@ pub fn shopping(args: ShoppingArgs) -> PluginResult<ShoppingOutput> {
                 let (amount, unit) = convert(round2(ingredient.amount * factor), &ingredient.unit);
                 (amount, unit, false)
             };
-            let key = (
-                ingredient.name.trim().to_lowercase(),
-                if as_is {
-                    ingredient.unit.clone()
-                } else {
-                    unit.clone()
-                },
-            );
             let entry = merged
                 .entry((
-                    ingredient.name.trim().to_owned(),
-                    if vague {
+                    ingredient.name.trim().to_lowercase(),
+                    if as_is {
                         ingredient.unit.clone()
                     } else {
                         unit.clone()
@@ -232,7 +240,6 @@ pub fn shopping(args: ShoppingArgs) -> PluginResult<ShoppingOutput> {
             if !entry.from.contains(&recipe.name) {
                 entry.from.push(recipe.name.clone());
             }
-            let _ = key;
         }
     }
     let mut items: Vec<ShoppingItem> = merged.into_values().collect();

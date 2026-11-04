@@ -54,7 +54,7 @@
               "description": "i18n:api.deal.category"
             },
             "customPair": {
-              "type": "array",
+              "type": "string",
               "description": "i18n:api.deal.customPair"
             },
             "seed": {
@@ -101,16 +101,9 @@
             "votes": {
               "type": "array",
               "items": {
-                "type": "integer",
-                "nullable": true
+                "type": "string"
               },
-              "description": "i18n:api.tally.votes",
-              "default": [
-                1,
-                0,
-                0,
-                0
-              ]
+              "description": "i18n:api.tally.votes"
             },
             "runoff": {
               "type": "boolean",

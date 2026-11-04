@@ -81,9 +81,9 @@ pub struct DealArgs {
     /// 词对类别；缺省随机
     #[serde(default)]
     pub category: Option<String>,
-    /// 自定义词对（覆盖内置库）
+    /// 自定义词对："平民词:卧底词"
     #[serde(default)]
-    pub custom_pair: Option<(String, String)>,
+    pub custom_pair: Option<String>,
     pub seed: u64,
 }
 
@@ -129,8 +129,16 @@ pub fn deal(args: DealArgs) -> PluginResult<DealOutput> {
         }
         names.push(final_name);
     }
-    let (category, pair) = match (&args.custom_pair, args.category.as_deref()) {
-        (Some((civ, und)), _) => ("custom".to_owned(), (civ.clone(), und.clone())),
+    let (category, pair) = match (args.custom_pair.as_deref(), args.category.as_deref()) {
+        (Some(custom), _) => {
+            let Some((civ, und)) = custom.split_once(':') else {
+                return Err(PluginError::new("undercover.bad_custom_pair").with("pair", custom));
+            };
+            (
+                "custom".to_owned(),
+                (civ.trim().to_owned(), und.trim().to_owned()),
+            )
+        }
         (None, Some(category)) => {
             let found = WORD_PAIRS
                 .iter()
@@ -181,8 +189,8 @@ pub fn deal(args: DealArgs) -> PluginResult<DealOutput> {
 pub struct TallyArgs {
     /// 本轮可投票的玩家座位（存活者）
     pub alive: Vec<usize>,
-    /// 每位存活者的投票（座位号；null 弃票）
-    pub votes: Vec<Option<usize>>,
+    /// 每位存活者的投票：座位数字符串，空串 = 弃票
+    pub votes: Vec<String>,
     /// 是否重投轮（重投仅在并列候选间计票，仍平票则无人出局）
     #[serde(default)]
     pub runoff: bool,
@@ -226,22 +234,27 @@ pub fn tally(args: TallyArgs) -> PluginResult<TallyOutput> {
     } else {
         &args.alive
     };
-    for (index, vote) in args.votes.iter().enumerate() {
+    for (index, vote_text) in args.votes.iter().enumerate() {
         let voter = *args
             .alive
             .get(index)
             .ok_or_else(|| PluginError::new("undercover.voter_mismatch"))?;
-        if let Some(target) = vote {
-            if !targets.contains(target) {
-                return Err(PluginError::new("undercover.bad_target").with("seat", *target as u64));
-            }
-            if !args.runoff && *target == voter {
-                return Err(PluginError::new("undercover.self_vote").with("seat", voter as u64));
-            }
-            match counts.iter_mut().find(|(seat, _)| seat == target) {
-                Some((_, count)) => *count += 1,
-                None => counts.push((*target, 1)),
-            }
+        let vote_trimmed = vote_text.trim();
+        if vote_trimmed.is_empty() {
+            continue;
+        }
+        let Ok(target) = vote_trimmed.parse::<usize>() else {
+            return Err(PluginError::new("undercover.bad_target").with("value", vote_trimmed));
+        };
+        if !targets.contains(&target) {
+            return Err(PluginError::new("undercover.bad_target").with("seat", target as u64));
+        }
+        if !args.runoff && target == voter {
+            return Err(PluginError::new("undercover.self_vote").with("seat", voter as u64));
+        }
+        match counts.iter_mut().find(|(seat, _)| *seat == target) {
+            Some((_, count)) => *count += 1,
+            None => counts.push((target, 1)),
         }
     }
     counts.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));

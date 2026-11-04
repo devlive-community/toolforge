@@ -47,8 +47,8 @@ pub struct SolveArgs {
     pub card: String,
     /// 要求解的变量名
     pub target: String,
-    /// 已知量：变量名 → 数值（国际单位制）
-    pub given: std::collections::HashMap<String, f64>,
+    /// 已知量："名称:数值"（国际单位制）
+    pub given: Vec<String>,
 }
 
 #[derive(Debug, Serialize)]
@@ -246,27 +246,44 @@ pub fn solve(args: SolveArgs) -> PluginResult<Output> {
             args.target.clone(),
         ));
     }
-    // 已知量必须恰好覆盖除 target 外的全部变量
-    let mut given = args.given.clone();
+    // 已知量必须恰好覆盖除 target 外的全部变量（扁平字符串解析为 map）
+    let mut known: std::collections::HashMap<String, f64> = std::collections::HashMap::new();
+    for text in args.given.iter() {
+        let Some((name, value_text)) = text.split_once(':') else {
+            return Err(err("physics.missing_given", "name", text.as_str()));
+        };
+        let value: f64 = value_text
+            .trim()
+            .parse()
+            .map_err(|_| err("physics.bad_number", "name", name.trim()))?;
+        known.insert(name.trim().to_lowercase(), value);
+    }
     for (name, _) in card.vars {
         if *name == args.target {
             continue;
         }
-        let value = given
-            .remove(*name)
+        let value = known
+            .get(*name)
             .ok_or_else(|| err("physics.missing_given", "name", *name))?;
         if !value.is_finite() {
             return Err(err("physics.bad_number", "name", *name));
         }
     }
-    if !given.is_empty() {
-        return Err(err(
-            "physics.extra_given",
-            "name",
-            given.keys().next().cloned().unwrap_or_default(),
-        ));
+    let extra_names: Vec<String> = known
+        .keys()
+        .filter(|name| {
+            name.as_str() != args.target && !card.vars.iter().any(|(var, _)| var == name)
+        })
+        .cloned()
+        .collect();
+    if known.contains_key(&args.target) {
+        return Err(err("physics.extra_given", "name", args.target.clone()));
     }
-    let get = |name: &str| -> f64 { args.given.get(name).copied().unwrap_or(f64::NAN) };
+    if let Some(extra) = extra_names.first() {
+        return Err(err("physics.extra_given", "name", extra.clone()));
+    }
+    let given = known;
+    let get = |name: &str| -> f64 { given.get(name).copied().unwrap_or(f64::NAN) };
     let v = get("v");
     let v0 = get("v0");
     let a = get("a");

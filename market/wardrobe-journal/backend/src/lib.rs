@@ -73,8 +73,10 @@ pub struct Outfit {
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SuggestArgs {
-    pub items: Vec<Item>,
-    pub outfits: Vec<Outfit>,
+    /// 衣物 JSON 字符串数组（{"id","name","category","season","state"}）
+    pub items: Vec<String>,
+    /// 搭配 JSON 字符串数组（{"id","name","itemIds"}）
+    pub outfits: Vec<String>,
     /// 期望季节（可空 = 全部）
     #[serde(default)]
     pub season: Option<String>,
@@ -91,14 +93,37 @@ pub struct Suggestion {
     pub dirty: Vec<String>,
 }
 
+/// 从 JSON 字符串解析
+fn parse_items(raw: &[String]) -> PluginResult<Vec<Item>> {
+    raw.iter()
+        .map(|text| {
+            serde_json::from_str(text).map_err(|e| {
+                PluginError::new("wardrobe.bad_item_json").with("detail", e.to_string())
+            })
+        })
+        .collect()
+}
+
+fn parse_outfits(raw: &[String]) -> PluginResult<Vec<Outfit>> {
+    raw.iter()
+        .map(|text| {
+            serde_json::from_str(text).map_err(|e| {
+                PluginError::new("wardrobe.bad_outfit_json").with("detail", e.to_string())
+            })
+        })
+        .collect()
+}
+
 /// 搭配建议：按季节筛选（all 匹配一切），标记含待洗单品的组合
 pub fn suggest(args: SuggestArgs) -> PluginResult<SuggestList> {
     if args.outfits.is_empty() {
         return Err(PluginError::new("wardrobe.no_outfits"));
     }
-    let find = |id: &str| args.items.iter().find(|item| item.id == id);
+    let items = parse_items(&args.items)?;
+    let outfits = parse_outfits(&args.outfits)?;
+    let find = |id: &str| items.iter().find(|item| item.id == id);
     let mut suggestions = Vec::new();
-    for outfit in &args.outfits {
+    for outfit in &outfits {
         let mut dirty = Vec::new();
         let mut season_ok = true;
         for item_id in &outfit.item_ids {
@@ -145,8 +170,10 @@ pub struct SuggestList {
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct StatsArgs {
-    pub items: Vec<Item>,
-    pub outfits: Vec<Outfit>,
+    /// 衣物 JSON 字符串数组
+    pub items: Vec<String>,
+    /// 搭配 JSON 字符串数组
+    pub outfits: Vec<String>,
     /// 穿着记录：outfit id → 次数
     #[serde(default)]
     pub wear_log: std::collections::HashMap<String, u64>,
@@ -173,12 +200,14 @@ pub struct StatsOutput {
 
 /// 单品使用统计：穿着次数（按所在搭配的穿着次数聚合）与参与的搭配
 pub fn stats(args: StatsArgs) -> PluginResult<StatsOutput> {
+    let items_in = parse_items(&args.items)?;
+    let outfits_in = parse_outfits(&args.outfits)?;
     let mut items = Vec::new();
     let mut dirty_count = 0usize;
-    for item in &args.items {
+    for item in &items_in {
         let mut wear_count = 0u64;
         let mut outfit_names = Vec::new();
-        for outfit in &args.outfits {
+        for outfit in &outfits_in {
             if outfit.item_ids.contains(&item.id) {
                 outfit_names.push(outfit.name.clone());
                 wear_count += args.wear_log.get(&outfit.id).copied().unwrap_or(0);

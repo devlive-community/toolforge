@@ -249,7 +249,32 @@ pub struct ItemArgs {
 pub struct ReimbursementArgs {
     pub title: String,
     pub person: String,
-    pub items: Vec<ItemArgs>,
+    /// 扁平条目："名称:金额:税率[:类别]"
+    pub items: Vec<String>,
+}
+
+/// 扁平条目："名称:金额:税率[:类别]"（金额含税）
+fn parse_item(text: &str, index: usize) -> PluginResult<ItemArgs> {
+    let parts: Vec<&str> = text.split(':').map(str::trim).collect();
+    if parts.len() < 3 || parts[0].is_empty() {
+        return Err(PluginError::new("invoice.bad_item").with("index", index as u64));
+    }
+    let amount: f64 = parts[1]
+        .parse()
+        .map_err(|_| PluginError::new("invoice.bad_item").with("index", index as u64))?;
+    let rate: f64 = parts[2]
+        .parse()
+        .map_err(|_| PluginError::new("invoice.bad_item").with("index", index as u64))?;
+    let category = parts
+        .get(3)
+        .map(|c| (*c).to_string())
+        .filter(|c| !c.is_empty());
+    Ok(ItemArgs {
+        name: parts[0].to_owned(),
+        amount,
+        rate,
+        category,
+    })
 }
 
 #[derive(Debug, Serialize)]
@@ -269,10 +294,8 @@ pub fn reimbursement(args: ReimbursementArgs) -> PluginResult<ReimbursementOutpu
     let mut rows = Vec::new();
     let mut total = 0.0f64;
     let mut tax_total = 0.0f64;
-    for (index, item) in args.items.iter().enumerate() {
-        if item.name.trim().is_empty() {
-            return Err(PluginError::new("invoice.bad_item").with("index", index as u64));
-        }
+    for (index, item_text) in args.items.iter().enumerate() {
+        let item = parse_item(item_text, index)?;
         let split = tax_split(SplitArgs {
             amount: item.amount,
             rate: item.rate,

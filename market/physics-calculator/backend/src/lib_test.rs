@@ -1,9 +1,8 @@
 use super::*;
 use serde_json::json;
-use std::collections::HashMap;
 
-fn given(pairs: &[(&str, f64)]) -> HashMap<String, f64> {
-    pairs.iter().map(|(k, v)| (k.to_string(), *v)).collect()
+fn given(pairs: &[(&str, f64)]) -> Vec<String> {
+    pairs.iter().map(|(k, v)| format!("{k}:{v}")).collect()
 }
 
 #[test]
@@ -105,7 +104,7 @@ fn dispatches_via_plugin() {
     let out = tool
         .call(
             "solve",
-            json!({"card": "newton", "target": "f", "given": {"m": 2, "a": 3}}),
+            json!({"card": "newton", "target": "f", "given": ["m:2", "a:3"]}),
         )
         .unwrap();
     assert_eq!(out["value"], 6.0);

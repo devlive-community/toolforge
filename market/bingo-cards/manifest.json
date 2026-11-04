@@ -51,7 +51,10 @@
                 "g",
                 "h",
                 "i"
-              ]
+              ],
+              "items": {
+                "type": "string"
+              }
             },
             "size": {
               "type": "integer",
@@ -99,7 +102,10 @@
                 "a",
                 "b",
                 "c"
-              ]
+              ],
+              "items": {
+                "type": "string"
+              }
             },
             "seed": {
               "type": "integer",
@@ -146,7 +152,10 @@
                 "g",
                 "h",
                 "i"
-              ]
+              ],
+              "items": {
+                "type": "string"
+              }
             },
             "freeCenter": {
               "type": "boolean",
@@ -159,7 +168,10 @@
                 "a",
                 "b",
                 "c"
-              ]
+              ],
+              "items": {
+                "type": "string"
+              }
             }
           }
         },
