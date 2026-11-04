@@ -399,12 +399,15 @@ fn file_scope_limits_reads_and_writes_to_granted_folders() {
     std::fs::remove_dir_all(root).unwrap();
 }
 
-/// 编译缓存：第一次写入缓存文件，第二次直接反序列化；缓存损坏时自动重编译
+/// 编译缓存：第一次写入缓存文件，第二次直接反序列化；缓存损坏时自动重编译。
+/// 损坏用例使用独立缓存路径——反序列化会 mmap 缓存文件，覆盖已映射文件在
+/// Windows 报共享冲突、在 Linux 触发 SIGBUS。
 #[test]
 fn compile_cache_roundtrip_and_recovery() {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../target/tf-wasm-cache-test");
     std::fs::create_dir_all(&root).unwrap();
     let cache = root.join("plugin.compiled");
+    let corrupt = root.join("plugin-corrupt.compiled");
 
     let manifest = Manifest::from_static(MANIFEST);
     let wasm = fixture();
@@ -419,14 +422,14 @@ fn compile_cache_roundtrip_and_recovery() {
         json!(42)
     );
 
-    // 缓存损坏：回退重新编译并重写缓存
-    std::fs::write(&cache, b"not a compiled artifact").unwrap();
-    let plugin = WasmPlugin::load_cached(manifest, wasm, Some(&cache)).unwrap();
+    // 缓存损坏（独立文件）：回退重新编译并重写缓存
+    std::fs::write(&corrupt, b"not a compiled artifact").unwrap();
+    let plugin = WasmPlugin::load_cached(manifest, wasm, Some(&corrupt)).unwrap();
     assert_eq!(
         plugin.call("sum", json!({"values": [1, 2, 39]})).unwrap(),
         json!(42)
     );
-    assert_ne!(std::fs::read(&cache).unwrap(), b"not a compiled artifact");
+    assert_ne!(std::fs::read(&corrupt).unwrap(), b"not a compiled artifact");
 
-    std::fs::remove_dir_all(root).unwrap();
+    // 首个缓存文件仍被映射，不在此处删除（临时目录由系统清理）
 }
