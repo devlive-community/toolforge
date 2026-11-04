@@ -1,0 +1,100 @@
+{
+  "id": "org.devlive.toolforge.git-hooks-manager",
+  "version": "0.1.0",
+  "name": "i18n:name",
+  "description": "i18n:description",
+  "category": "dev",
+  "keywords": [
+    "git",
+    "hooks",
+    "pre-commit",
+    "husky",
+    "钩子"
+  ],
+  "accent": "orange",
+  "locales": [
+    "zh-CN",
+    "en-US"
+  ],
+  "minAppVersion": "0.2.0",
+  "permissions": [],
+  "functions": {
+    "templates": {
+      "history": false,
+      "interface": {
+        "expose": [
+          "cli",
+          "agent"
+        ],
+        "summary": "i18n:api.templates.summary",
+        "effect": "read",
+        "params": {
+          "type": "object",
+          "required": [],
+          "properties": {}
+        }
+      }
+    },
+    "explain": {
+      "history": true,
+      "interface": {
+        "expose": [
+          "cli",
+          "agent"
+        ],
+        "summary": "i18n:api.explain.summary",
+        "effect": "read",
+        "params": {
+          "type": "object",
+          "required": [
+            "content"
+          ],
+          "properties": {
+            "content": {
+              "type": "string",
+              "description": "i18n:api.explain.content",
+              "x-stdin": true,
+              "x-positional": 0
+            }
+          }
+        },
+        "examples": [
+          "cat .husky/pre-commit | tfp-git-hooks-manager explain"
+        ]
+      }
+    },
+    "generate": {
+      "history": true,
+      "interface": {
+        "expose": [
+          "cli",
+          "agent"
+        ],
+        "summary": "i18n:api.generate.summary",
+        "effect": "read",
+        "params": {
+          "type": "object",
+          "required": [
+            "template"
+          ],
+          "properties": {
+            "template": {
+              "type": "string",
+              "description": "i18n:api.generate.template",
+              "x-positional": 0
+            },
+            "maxMb": {
+              "type": "integer",
+              "description": "i18n:api.generate.maxMb",
+              "default": 10
+            }
+          }
+        },
+        "examples": [
+          "tfp-git-hooks-manager generate commit_msg_convention"
+        ]
+      }
+    }
+  },
+  "sensitive": false
+}

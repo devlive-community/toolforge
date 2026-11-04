@@ -1,0 +1,64 @@
+{
+  "name": "Git Hooks Manager",
+  "description": "Git hooks template library and troubleshooting: built-in lint/commit-msg/large-file templates, source detection (husky/pre-commit) and behavior and risk summaries for pasted scripts.",
+  "api": {
+    "templates": {
+      "summary": "List built-in hook templates"
+    },
+    "explain": {
+      "summary": "Detect a hook script's source and summarize behavior",
+      "content": "Hook script content"
+    },
+    "generate": {
+      "summary": "Generate an installable hook script from a template",
+      "template": "Template id",
+      "maxMb": "pre-push large-file limit (MiB)"
+    }
+  },
+  "templates": {
+    "lint_staged": "pre-commit: run eslint and cargo fmt --check on staged files",
+    "commit_msg_convention": "commit-msg: enforce Conventional Commits",
+    "pre_push_large_files": "pre-push: reject files over the size limit",
+    "no_secrets": "pre-commit: block staged files that look like secrets",
+    "cargo_test": "pre-push: run the test suite before pushing"
+  },
+  "source": {
+    "husky": "Managed by husky",
+    "pre_commit": "pre-commit framework",
+    "plain": "Plain shell script",
+    "unknown": "Unknown source"
+  },
+  "notes": {
+    "blocks_commit": "A non-zero exit blocks the commit flow",
+    "reads_staged": "Reads the staging area",
+    "runs_build_tool": "Invokes build/test toolchains",
+    "batch_files": "Processes file lists in batches"
+  },
+  "risk": {
+    "destructive_command": "Contains rm -rf or other destructive commands",
+    "remote_script": "Downloads and executes a remote script",
+    "uses_eval": "Uses eval on composed commands",
+    "force_flag": "Contains a --force flag"
+  },
+  "errors": {
+    "hooks.empty_content": "Script content is empty",
+    "hooks.too_large": "Script exceeds 256KB",
+    "hooks.unknown_template": "Unknown template"
+  },
+  "ui": {
+    "templates": "Templates",
+    "install": "Generate script",
+    "hook": "Hook",
+    "path": "Install path",
+    "maxMb": "Large-file limit (MiB)",
+    "paste": "Paste to inspect",
+    "content": "Script content",
+    "diagnose": "Analyze",
+    "commands": "Commands",
+    "notes": "Behavior",
+    "risks": "Risks",
+    "noRisks": "No risks found",
+    "staged": "Reads staged files",
+    "copy": "Copy script"
+  }
+}
