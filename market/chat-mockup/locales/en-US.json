@@ -1,0 +1,43 @@
+{
+  "name": "Chat & Danmaku Mockup",
+  "description": "Generate mockup SVGs of chat and danmaku interfaces for demos, tutorials and docs: light/dark styles, bubble layout and time dividers, with a simulated-content watermark by default.",
+  "api": {
+    "render": {
+      "summary": "Lay out a message list into a mockup SVG",
+      "mode": "Mode (chat / danmaku)",
+      "messages": "Message list (side|kind|text: side l/r/c, kind text/time/image/dm)",
+      "style": "Style (light / dark)",
+      "title": "Group/title",
+      "watermark": "Simulated-content watermark (default on)",
+      "textColor": "Danmaku text color"
+    }
+  },
+  "errors": {
+    "mock.bad_message": "Message format must be side|kind|text",
+    "mock.bad_side": "Side must be l / r / c",
+    "mock.bad_kind": "Kind must be text / time / image / dm",
+    "mock.empty_text": "Message text is empty",
+    "mock.text_too_long": "A message exceeds 500 chars",
+    "mock.too_many": "More than 100 messages",
+    "mock.empty_messages": "Message list is empty",
+    "mock.bad_mode": "Mode must be chat / danmaku"
+  },
+  "ui": {
+    "mode": "Mode",
+    "chat": "Chat",
+    "danmaku": "Danmaku",
+    "style": "Style",
+    "light": "Light",
+    "dark": "Dark",
+    "title": "Group/title",
+    "messages": "Messages (one side|kind|text per line)",
+    "watermark": "Watermark",
+    "textColor": "Danmaku color",
+    "render": "Render",
+    "copySvg": "Copy SVG",
+    "download": "Download SVG",
+    "hint": "Examples: l|text|hello / r|text|ok / c|time|12:30 / l|image|placeholder",
+    "empty": "Fill in messages and press Render",
+    "saved": "Saved"
+  }
+}
