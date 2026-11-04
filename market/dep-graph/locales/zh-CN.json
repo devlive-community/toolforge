@@ -1,0 +1,29 @@
+{
+  "name": "依赖关系图",
+  "description": "解析 Cargo.toml 与 package.json 直接依赖构建依赖图：循环检测、扇入扇出与 Mermaid 导出。",
+  "api": {
+    "parse": {
+      "summary": "解析依赖清单并构建关系图",
+      "manifestText": "清单文件内容",
+      "kind": "清单类型（cargo / npm）",
+      "projectName": "项目名（缺省时从清单推断）"
+    }
+  },
+  "errors": {
+    "deps.bad_json": "package.json 不是合法 JSON",
+    "deps.too_large": "清单超过 1MB",
+    "deps.bad_kind": "未知清单类型"
+  },
+  "ui": {
+    "input": "清单内容",
+    "kind": "类型",
+    "project": "项目",
+    "nodes": "节点 {{count}}",
+    "edges": "依赖 {{count}}",
+    "cycles": "循环依赖",
+    "noCycles": "无循环依赖",
+    "topFanIn": "扇入 Top",
+    "mermaid": "Mermaid 图",
+    "copy": "复制"
+  }
+}

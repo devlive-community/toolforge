@@ -1,0 +1,63 @@
+{
+  "id": "org.devlive.toolforge.dep-graph",
+  "version": "0.1.0",
+  "name": "i18n:name",
+  "description": "i18n:description",
+  "category": "dev",
+  "keywords": [
+    "dependencies",
+    "graph",
+    "cargo",
+    "npm",
+    "依赖",
+    "关系图"
+  ],
+  "accent": "purple",
+  "locales": [
+    "zh-CN",
+    "en-US"
+  ],
+  "minAppVersion": "0.2.0",
+  "permissions": [],
+  "functions": {
+    "parse": {
+      "history": true,
+      "interface": {
+        "expose": [
+          "cli",
+          "agent"
+        ],
+        "summary": "i18n:api.parse.summary",
+        "effect": "read",
+        "params": {
+          "type": "object",
+          "required": [
+            "manifestText",
+            "kind"
+          ],
+          "properties": {
+            "manifestText": {
+              "type": "string",
+              "description": "i18n:api.parse.manifestText",
+              "x-stdin": true,
+              "x-positional": 0
+            },
+            "kind": {
+              "type": "string",
+              "description": "i18n:api.parse.kind",
+              "x-positional": 1
+            },
+            "projectName": {
+              "type": "string",
+              "description": "i18n:api.parse.projectName"
+            }
+          }
+        },
+        "examples": [
+          "cat Cargo.toml | tfp-dep-graph parse cargo"
+        ]
+      }
+    }
+  },
+  "sensitive": false
+}
