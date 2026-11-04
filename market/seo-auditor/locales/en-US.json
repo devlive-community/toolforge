@@ -1,0 +1,31 @@
+{
+  "name": "SEO Page Auditor",
+  "description": "Run an SEO audit on pasted HTML: title/description, heading hierarchy, image alt, OG completeness and link stats.",
+  "api": {
+    "audit": {
+      "summary": "Audit HTML for SEO and return graded results",
+      "html": "HTML text"
+    }
+  },
+  "checks": {
+    "title": "Title",
+    "description": "Description",
+    "h1": "H1 hierarchy",
+    "canonical": "Canonical",
+    "og": "OG tags",
+    "viewport": "Viewport",
+    "lang": "lang attribute"
+  },
+  "errors": {
+    "seo.empty_html": "HTML is empty",
+    "seo.too_large": "HTML exceeds 4MB"
+  },
+  "ui": {
+    "input": "HTML input",
+    "overall": "Overall {{overall}}",
+    "pass": "Pass",
+    "warning": "Warning",
+    "fail": "Fail",
+    "links": "Internal {{internal}} · External {{external}}"
+  }
+}

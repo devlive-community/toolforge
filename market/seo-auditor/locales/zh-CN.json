@@ -1,0 +1,31 @@
+{
+  "name": "SEO 页面体检",
+  "description": "对粘贴的 HTML 做 SEO 体检：title/description、标题层级、图片 alt、OG 完整性与链接统计。",
+  "api": {
+    "audit": {
+      "summary": "对 HTML 做 SEO 体检并输出分级结果",
+      "html": "HTML 文本"
+    }
+  },
+  "checks": {
+    "title": "标题",
+    "description": "描述",
+    "h1": "H1 层级",
+    "canonical": "Canonical",
+    "og": "OG 标签",
+    "viewport": "Viewport",
+    "lang": "lang 属性"
+  },
+  "errors": {
+    "seo.empty_html": "HTML 为空",
+    "seo.too_large": "HTML 超过 4MB"
+  },
+  "ui": {
+    "input": "HTML 输入",
+    "overall": "总体 {{overall}}",
+    "pass": "通过",
+    "warning": "警告",
+    "fail": "不通过",
+    "links": "内链 {{internal}} · 外链 {{external}}"
+  }
+}
