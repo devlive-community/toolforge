@@ -1,0 +1,118 @@
+{
+  "id": "org.devlive.toolforge.idiom-reference",
+  "version": "0.1.0",
+  "name": "i18n:name",
+  "description": "i18n:description",
+  "category": "text",
+  "keywords": [
+    "idiom",
+    "poetry",
+    "成语",
+    "接龙",
+    "名句"
+  ],
+  "accent": "red",
+  "locales": [
+    "zh-CN",
+    "en-US"
+  ],
+  "minAppVersion": "0.2.0",
+  "permissions": [],
+  "functions": {
+    "search_idiom": {
+      "history": true,
+      "interface": {
+        "expose": [
+          "cli",
+          "agent"
+        ],
+        "summary": "i18n:api.search_idiom.summary",
+        "effect": "read",
+        "params": {
+          "type": "object",
+          "required": [],
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "i18n:api.search_idiom.query",
+              "x-positional": 0
+            },
+            "initial": {
+              "type": "string",
+              "description": "i18n:api.search_idiom.initial"
+            },
+            "length": {
+              "type": "integer",
+              "description": "i18n:api.search_idiom.length"
+            }
+          }
+        },
+        "examples": [
+          "tfp-idiom-reference search_idiom 沧海",
+          "tfp-idiom-reference search_idiom --initial b"
+        ]
+      }
+    },
+    "chain": {
+      "history": true,
+      "interface": {
+        "expose": [
+          "cli",
+          "agent"
+        ],
+        "summary": "i18n:api.chain.summary",
+        "effect": "read",
+        "params": {
+          "type": "object",
+          "required": [
+            "start"
+          ],
+          "properties": {
+            "start": {
+              "type": "string",
+              "description": "i18n:api.chain.start",
+              "x-positional": 0
+            },
+            "maxLength": {
+              "type": "integer",
+              "description": "i18n:api.chain.maxLength",
+              "default": 10
+            }
+          }
+        },
+        "examples": [
+          "tfp-idiom-reference chain 当仁不让"
+        ]
+      }
+    },
+    "search_quote": {
+      "history": true,
+      "interface": {
+        "expose": [
+          "cli",
+          "agent"
+        ],
+        "summary": "i18n:api.search_quote.summary",
+        "effect": "read",
+        "params": {
+          "type": "object",
+          "required": [
+            "query"
+          ],
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "i18n:api.search_quote.query",
+              "x-stdin": true,
+              "x-positional": 0
+            }
+          }
+        },
+        "examples": [
+          "tfp-idiom-reference search_quote 春风又绿江南岸"
+        ]
+      }
+    }
+  },
+  "sensitive": false
+}
