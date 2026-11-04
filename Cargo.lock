@@ -8664,6 +8664,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "tfm-avro-inspector"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tf-plugin-api",
+ "tf-plugin-guest",
+]
+
+[[package]]
 name = "tfm-base-converter"
 version = "0.1.0"
 dependencies = [
@@ -8852,6 +8862,16 @@ dependencies = [
  "tf-plugin-api",
  "tf-plugin-guest",
  "tyme4rs",
+]
+
+[[package]]
+name = "tfm-dep-graph"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tf-plugin-api",
+ "tf-plugin-guest",
 ]
 
 [[package]]
@@ -9160,6 +9180,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "tfm-icu-lint"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tf-plugin-api",
+ "tf-plugin-guest",
+]
+
+[[package]]
 name = "tfm-image-converter"
 version = "0.1.0"
 dependencies = [
@@ -9321,6 +9351,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "tfm-keyword-density"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tf-plugin-api",
+ "tf-plugin-guest",
+]
+
+[[package]]
 name = "tfm-kinship-calculator"
 version = "0.1.0"
 dependencies = [
@@ -9346,6 +9386,16 @@ version = "0.1.0"
 dependencies = [
  "data-encoding",
  "md-5 0.11.0",
+ "serde",
+ "serde_json",
+ "tf-plugin-api",
+ "tf-plugin-guest",
+]
+
+[[package]]
+name = "tfm-license-plate"
+version = "0.1.0"
+dependencies = [
  "serde",
  "serde_json",
  "tf-plugin-api",
@@ -9450,6 +9500,26 @@ dependencies = [
  "jiff",
  "rand 0.9.5",
  "rand_chacha 0.9.0",
+ "serde",
+ "serde_json",
+ "tf-plugin-api",
+ "tf-plugin-guest",
+]
+
+[[package]]
+name = "tfm-nginx-config-generator"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tf-plugin-api",
+ "tf-plugin-guest",
+]
+
+[[package]]
+name = "tfm-nginx-log-analyzer"
+version = "0.1.0"
+dependencies = [
  "serde",
  "serde_json",
  "tf-plugin-api",
@@ -9715,6 +9785,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "tfm-rewrite-converter"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tf-plugin-api",
+ "tf-plugin-guest",
+]
+
+[[package]]
 name = "tfm-robots-sitemap"
 version = "0.1.0"
 dependencies = [
@@ -9756,6 +9836,16 @@ dependencies = [
 
 [[package]]
 name = "tfm-semver"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tf-plugin-api",
+ "tf-plugin-guest",
+]
+
+[[package]]
+name = "tfm-seo-auditor"
 version = "0.1.0"
 dependencies = [
  "serde",

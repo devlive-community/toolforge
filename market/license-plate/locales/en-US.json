@@ -1,0 +1,72 @@
+{
+  "name": "License Plate Parser",
+  "description": "Parse Chinese license plates: province, issuing office, energy type, plate kind and charset validation.",
+  "api": {
+    "parse": {
+      "summary": "Parse a Chinese license plate",
+      "plate": "Plate text (case and separators tolerated)"
+    }
+  },
+  "issues": {
+    "province": "Invalid province abbreviation",
+    "format": "Length is not 7/8",
+    "office": "Invalid issuing letter (I/O banned)",
+    "charset": "Serial contains banned I/O or invalid chars"
+  },
+  "kinds": {
+    "standard": "Standard",
+    "nev": "New energy",
+    "large": "Large vehicle",
+    "large_nev": "Large NEV",
+    "police": "Police",
+    "emergency": "Emergency",
+    "unknown": "Unknown"
+  },
+  "energy": {
+    "none": "Conventional",
+    "electric": "Battery electric",
+    "hybrid": "Plug-in hybrid",
+    "unknown": "Unknown"
+  },
+  "provinces": {
+    "京": "Beijing",
+    "津": "Tianjin",
+    "沪": "Shanghai",
+    "渝": "Chongqing",
+    "冀": "Hebei",
+    "豫": "Henan",
+    "云": "Yunnan",
+    "辽": "Liaoning",
+    "黑": "Heilongjiang",
+    "湘": "Hunan",
+    "皖": "Anhui",
+    "鲁": "Shandong",
+    "新": "Xinjiang",
+    "苏": "Jiangsu",
+    "浙": "Zhejiang",
+    "赣": "Jiangxi",
+    "鄂": "Hubei",
+    "桂": "Guangxi",
+    "甘": "Gansu",
+    "晋": "Shanxi",
+    "蒙": "Inner Mongolia",
+    "陕": "Shaanxi",
+    "吉": "Jilin",
+    "闽": "Fujian",
+    "贵": "Guizhou",
+    "粤": "Guangdong",
+    "青": "Qinghai",
+    "藏": "Tibet",
+    "川": "Sichuan",
+    "宁": "Ningxia",
+    "琼": "Hainan"
+  },
+  "errors": {
+    "plate.empty": "Enter a plate number"
+  },
+  "ui": {
+    "delete": "Delete",
+    "copy": "Copy",
+    "input": "Log text"
+  }
+}
