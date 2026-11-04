@@ -29,6 +29,13 @@ import {
 import type { AutoSaveMode, Draft, EditorStore, Heading as OutlineHeading, Rendered, ViewMode } from './types'
 import { AUTO_SAVE_MS } from './types'
 
+interface TocOut {
+  toc: string
+  entries: number
+  anchorCount: number
+  brokenAnchors: { line: number; anchor: string }[]
+}
+
 const MARKDOWN_EXTENSIONS = ['md', 'markdown', 'mdown', 'mkd', 'txt']
 const HEADING_PREFIX = /^#{1,6}\s+/
 const LIST_PREFIX = /^(\s*)([-*+]|\d+\.)\s+(\[[ xX]\]\s+)?/
@@ -78,6 +85,8 @@ export function MarkdownEditor() {
   const [cursor, setCursor] = useState({ line: 1, column: 1 })
   const [pendingClose, setPendingClose] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
+  /** 最近一次生成的目录（含锚点校验结果），随下次生成刷新 */
+  const [tocOut, setTocOut] = useState<TocOut | null>(null)
 
   const activeIndex = Math.min(store.active, Math.max(store.tabs.length - 1, 0))
   const draft = store.tabs[activeIndex] ?? EMPTY_TAB
@@ -176,6 +185,18 @@ export function MarkdownEditor() {
       const { html } = await call<{ html: string }>('export_styled', { source: draft.text })
       await navigator.clipboard.writeText(html)
       toast.success(t('styled.copied'))
+    })
+
+  /** 生成目录并复制到剪贴板；同时刷新大纲面板的锚点校验结果 */
+  const copyToc = () =>
+    run(async () => {
+      const out = await call<TocOut>('toc', { source: draft.text, linked: true })
+      setTocOut(out)
+      if (out.entries === 0) {
+        toast.info(t('tocPanel.empty'))
+        return
+      }
+      await copy(out.toc)
     })
 
   const onDrop = useEffectEvent((paths: string[]) => {
@@ -415,7 +436,18 @@ export function MarkdownEditor() {
 
       <div className={cn('grid min-h-0 flex-1 gap-3', showOutline ? 'grid-cols-[200px_minmax(0,1fr)]' : 'grid-cols-1')}>
         {showOutline && (
-          <Panel icon={<ListTree />} title={t('outline.title')} bodyClassName="overflow-auto p-1.5">
+          <Panel
+            icon={<ListTree />}
+            title={t('outline.title')}
+            bodyClassName="overflow-auto p-1.5"
+            extra={
+              <Tooltip content={t('tocPanel.copy')}>
+                <Button size="icon-sm" variant="ghost" aria-label={t('tocPanel.copy')} onClick={copyToc} disabled={busy || outline.length === 0}>
+                  <List />
+                </Button>
+              </Tooltip>
+            }
+          >
             {outline.length === 0 ? (
               <p className="p-2 text-xs text-fg-subtle">{t('outline.empty')}</p>
             ) : (
@@ -437,6 +469,19 @@ export function MarkdownEditor() {
                   </li>
                 ))}
               </ul>
+            )}
+            {tocOut && (
+              <div className="mt-2 border-t border-border px-2 pt-1.5 pb-1">
+                <p className={cn('text-[11px]', tocOut.brokenAnchors.length === 0 ? 'text-success' : 'text-warning')}>
+                  {t('tocPanel.anchors')}:{' '}
+                  {tocOut.brokenAnchors.length === 0 ? t('tocPanel.anchorsOk') : t('tocPanel.anchorsBad', { count: tocOut.brokenAnchors.length })}
+                </p>
+                {tocOut.brokenAnchors.map((broken) => (
+                  <p key={`${broken.line}:${broken.anchor}`} className="truncate font-mono text-[11px] text-fg-subtle" title={`#${broken.anchor}`}>
+                    L{broken.line} #{broken.anchor}
+                  </p>
+                ))}
+              </div>
             )}
           </Panel>
         )}
