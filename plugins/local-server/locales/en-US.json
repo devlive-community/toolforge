@@ -30,7 +30,9 @@
     "hideDotfiles": "Hide dotfiles",
     "hideDotfilesHint": "Do not serve or list files and folders whose names start with a dot",
     "portBusy": "Port {{port}} is in use",
-    "freePort": "Use a free port"
+    "freePort": "Use a free port",
+    "logFile": "access.log path (optional)",
+    "logFilePlaceholder": "Empty to disable; appended in combined format"
   },
   "actions": {
     "start": "Start",

@@ -30,7 +30,9 @@
     "hideDotfiles": "隐藏点文件",
     "hideDotfilesHint": "不提供也不列出名称以点开头的文件和文件夹",
     "portBusy": "端口 {{port}} 已被占用",
-    "freePort": "使用空闲端口"
+    "freePort": "使用空闲端口",
+    "logFile": "access.log 路径（可选）",
+    "logFilePlaceholder": "留空不记录；追加写入 combined 格式"
   },
   "actions": {
     "start": "启动",
