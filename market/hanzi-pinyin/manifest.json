@@ -1,0 +1,100 @@
+{
+  "id": "org.devlive.toolforge.hanzi-pinyin",
+  "version": "0.1.0",
+  "name": "i18n:name",
+  "description": "i18n:description",
+  "category": "text",
+  "keywords": [
+    "pinyin",
+    "hanzi",
+    "拼音",
+    "汉字",
+    "变量命名"
+  ],
+  "accent": "red",
+  "locales": [
+    "zh-CN",
+    "en-US"
+  ],
+  "minAppVersion": "0.2.0",
+  "permissions": [],
+  "functions": {
+    "to_pinyin": {
+      "history": true,
+      "interface": {
+        "expose": [
+          "cli",
+          "agent"
+        ],
+        "summary": "i18n:api.to_pinyin.summary",
+        "effect": "read",
+        "params": {
+          "type": "object",
+          "required": [
+            "text"
+          ],
+          "properties": {
+            "text": {
+              "type": "string",
+              "description": "i18n:api.to_pinyin.text",
+              "x-stdin": true,
+              "x-positional": 0
+            },
+            "format": {
+              "type": "string",
+              "description": "i18n:api.to_pinyin.format",
+              "enum": [
+                "tone",
+                "number",
+                "plain"
+              ],
+              "default": "tone"
+            },
+            "polyphonic": {
+              "type": "boolean",
+              "description": "i18n:api.to_pinyin.polyphonic",
+              "default": false
+            }
+          }
+        },
+        "examples": [
+          "echo 中国 | tfp-hanzi-pinyin to_pinyin --format tone"
+        ]
+      }
+    },
+    "from_pinyin": {
+      "history": true,
+      "interface": {
+        "expose": [
+          "cli",
+          "agent"
+        ],
+        "summary": "i18n:api.from_pinyin.summary",
+        "effect": "read",
+        "params": {
+          "type": "object",
+          "required": [
+            "pinyin"
+          ],
+          "properties": {
+            "pinyin": {
+              "type": "string",
+              "description": "i18n:api.from_pinyin.pinyin",
+              "x-stdin": true,
+              "x-positional": 0
+            },
+            "limit": {
+              "type": "integer",
+              "description": "i18n:api.from_pinyin.limit",
+              "default": 30
+            }
+          }
+        },
+        "examples": [
+          "tfp-hanzi-pinyin from_pinyin shi2"
+        ]
+      }
+    }
+  },
+  "sensitive": false
+}
