@@ -112,3 +112,31 @@ fn service_lifecycle_without_capturing() {
     plugin.stop_service();
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+#[test]
+fn break_after_settings_roundtrip() {
+    let dir = std::env::temp_dir().join(format!("tf-input-stats-break-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let plugin = InputStats::default();
+    plugin.start_service(Arc::new(Dir(dir.clone()))).unwrap();
+
+    // 默认 45 分钟
+    let status = plugin.call("status", json!({})).unwrap();
+    assert_eq!(status["breakAfterMinutes"], 45);
+    assert_eq!(status["sessionSecs"], 0);
+    assert_eq!(status["shouldBreak"], false);
+
+    // 设置后生效并持久化（重启恢复）
+    plugin
+        .call("set_break_after", json!({"minutes": 30}))
+        .unwrap();
+    let status = plugin.call("status", json!({})).unwrap();
+    assert_eq!(status["breakAfterMinutes"], 30);
+
+    plugin.stop_service();
+    let plugin = InputStats::default();
+    plugin.start_service(Arc::new(Dir(dir))).unwrap();
+    let status = plugin.call("status", json!({})).unwrap();
+    assert_eq!(status["breakAfterMinutes"], 30);
+    plugin.stop_service();
+}

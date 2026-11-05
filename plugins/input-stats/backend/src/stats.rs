@@ -144,6 +144,8 @@ impl Pending {
 
 /// 超过这么久没有输入就不再计入活跃时间
 pub const IDLE_SECS: u64 = 60;
+/// 会话最短时长（低于此不计入会话列表）
+pub const MIN_SESSION_SECS: u64 = 60;
 /// 单次移动超过这个距离（坐标单位）视为光标被程序移动，不计入距离
 const MAX_JUMP: f64 = 2000.0;
 
@@ -158,6 +160,16 @@ pub struct Recorder {
     excluded: HashSet<String>,
     last_pos: Option<(f64, f64)>,
     last_input: Option<u64>,
+    /// 当前连续活跃秒数（会话内）
+    pub session_secs: u64,
+    /// 当前连续闲置秒数
+    pub session_idle: u64,
+    /// 是否处于活跃会话中
+    pub in_session: bool,
+    /// 今日已完成的会话时长（秒）
+    pub sessions_today: Vec<u64>,
+    /// 久坐提醒触发中
+    pub should_break: bool,
 }
 
 impl Recorder {
@@ -289,11 +301,47 @@ impl Recorder {
             .last_input
             .is_some_and(|last| now.saturating_sub(last) <= IDLE_SECS);
         if !active {
+            if self.in_session {
+                self.session_idle += elapsed;
+                if self.session_idle >= IDLE_SECS {
+                    // 会话结束：入库（内存，随 flush 落库为扩展项）
+                    if self.session_secs >= MIN_SESSION_SECS {
+                        self.sessions_today.push(self.session_secs);
+                    }
+                    self.in_session = false;
+                    self.session_secs = 0;
+                    self.session_idle = 0;
+                }
+            }
             return;
         }
+        self.session_idle = 0;
+        self.session_secs += elapsed;
         self.hour_totals().active += elapsed;
         if let Some(app) = self.app_totals() {
             app.active += elapsed;
+        }
+    }
+
+    /// 久坐提醒判定：连续活跃达到阈值触发；休息够 rest 秒后复位
+    pub fn break_state(&mut self, break_after_secs: u64, rest_secs: u64) -> (bool, bool) {
+        if !self.should_break && self.in_session && self.session_secs >= break_after_secs {
+            self.should_break = true;
+        }
+        // 休息足够（已闲置超过 rest）且会话已结束 → 复位
+        if self.should_break && !self.in_session && self.session_idle >= rest_secs {
+            self.should_break = false;
+            self.session_secs = 0;
+        }
+        (self.should_break, self.in_session)
+    }
+
+    /// 当前会话秒数（未在会话中为 0）
+    pub fn current_session_secs(&self) -> u64 {
+        if self.in_session {
+            self.session_secs
+        } else {
+            0
         }
     }
 

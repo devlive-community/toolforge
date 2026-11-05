@@ -173,7 +173,13 @@
     "clearTitle": "清空全部统计数据？",
     "clearConfirm": "所有日期的按键、点击、应用与热力图数据都会被删除，且无法恢复。",
     "clearAction": "清空",
-    "cleared": "统计数据已清空"
+    "cleared": "统计数据已清空",
+    "break": "久坐提醒（分钟）",
+    "breakHint": "连续活跃达到阈值后提醒休息；填 0 关闭",
+    "sessionNow": "当前连续活跃 {{count}} 分钟",
+    "sessionsToday": "今日 {{count}} 段",
+    "breakNow": "已连续活跃较久，起来活动一下吧！",
+    "breakSave": "保存"
   },
   "privacy": [
     "只统计每个键、每个鼠标按键被按下的次数，不记录按键顺序，也不记录输入的文字。",

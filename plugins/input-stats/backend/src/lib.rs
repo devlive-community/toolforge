@@ -15,6 +15,7 @@ use jiff::ToSpan;
 use jiff::civil::Date;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use std::sync::atomic::Ordering;
 use tf_plugin_api::{
     Manifest, PluginError, PluginResult, ServiceContext, ToolPlugin, parse_args, to_value,
     unknown_function,
@@ -27,6 +28,7 @@ const MANIFEST: &str = include_str!("../../manifest.json");
 const DB_FILE: &str = "input-stats.db";
 const ENABLED: &str = "enabled";
 const EXCLUDED: &str = "excluded";
+const BREAK_AFTER: &str = "break_after";
 
 /// 查询的日期范围：预设或自定义的 `from..=to`（`YYYY-MM-DD`）
 #[derive(Deserialize)]
@@ -108,6 +110,14 @@ struct StatusOut {
     app: Option<AppRef>,
     today: Totals,
     excluded: Vec<AppRef>,
+    /// 当前连续活跃秒数
+    session_secs: u64,
+    /// 久坐提醒触发中
+    should_break: bool,
+    /// 今日完成的会话数
+    sessions_today: usize,
+    /// 久坐提醒阈值（分钟，0 = 关闭）
+    break_after_minutes: u32,
 }
 
 #[derive(Serialize)]
@@ -211,7 +221,27 @@ impl InputStats {
             }),
             today,
             excluded: self.excluded_refs()?,
+            session_secs: status.session_secs,
+            should_break: status.should_break,
+            sessions_today: status.sessions_today.len(),
+            break_after_minutes: (shared.break_after_secs.load(Ordering::Relaxed) / 60) as u32,
         })
+    }
+
+    /// 设置久坐提醒阈值（分钟；0 = 关闭），并同步到采集线程
+    fn set_break_after(&self, minutes: u32) -> PluginResult<()> {
+        let mut shared_slot = self.shared.lock().expect("shared poisoned");
+        if let Some(shared) = shared_slot.as_mut() {
+            shared
+                .break_after_secs
+                .store(u64::from(minutes) * 60, Ordering::Relaxed);
+            shared
+                .store
+                .lock()
+                .expect("store poisoned")
+                .set_setting(BREAK_AFTER, &minutes.to_string())?;
+        }
+        Ok(())
     }
 }
 
@@ -228,7 +258,16 @@ impl ToolPlugin for InputStats {
         }
         let store = Store::open(&ctx.data_dir().join(DB_FILE))?;
         let enabled = store.setting(ENABLED)?.as_deref() == Some("1");
-        *shared = Some(Arc::new(Shared::new(store)));
+        let break_after_secs = store
+            .setting(BREAK_AFTER)?
+            .and_then(|v| v.parse::<u64>().ok())
+            .unwrap_or(45)
+            * 60;
+        let shared_arc = Arc::new(Shared::new(store));
+        shared_arc
+            .break_after_secs
+            .store(break_after_secs, std::sync::atomic::Ordering::Relaxed);
+        *shared = Some(shared_arc);
         drop(shared);
         self.apply_enabled(enabled)
     }
@@ -296,6 +335,14 @@ impl ToolPlugin for InputStats {
                     apps,
                     excluded: self.excluded_refs()?,
                 })
+            }
+            "set_break_after" => {
+                let minutes = args
+                    .get("minutes")
+                    .and_then(serde_json::Value::as_u64)
+                    .ok_or_else(|| PluginError::new("input.missing_minutes"))?;
+                self.set_break_after(minutes as u32)?;
+                to_value(self.status()?)
             }
             "set_excluded" => {
                 let args: ExcludedArgs = parse_args(args)?;

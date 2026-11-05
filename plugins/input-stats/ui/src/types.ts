@@ -63,6 +63,10 @@ export interface Status {
   app: AppRef | null
   today: Totals
   excluded: AppRef[]
+  sessionSecs: number
+  shouldBreak: boolean
+  sessionsToday: number
+  breakAfterMinutes: number
 }
 
 export type Range = 'today' | 'yesterday' | 'week' | 'month' | 'all'

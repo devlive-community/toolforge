@@ -92,6 +92,11 @@ function InputStats() {
 
   const requestPermission = () => call<Status>('request_permission').then(setStatus).catch(fail)
 
+  const setBreakAfter = (minutes: number) =>
+    call<Status>('set_break_after', { minutes })
+      .then(setStatus)
+      .catch(fail)
+
   const setExcluded = (ids: string[]) =>
     call('set_excluded', { apps: ids })
       .then(() => call<Status>('status'))
@@ -183,6 +188,7 @@ function InputStats() {
             onPermission={requestPermission}
             onInclude={(id) => setExcluded(status.excluded.filter((a) => a.id !== id).map((a) => a.id))}
             onClear={clear}
+            onBreakAfter={setBreakAfter}
           />
         ) : welcome ? (
           <Empty
