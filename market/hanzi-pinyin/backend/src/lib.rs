@@ -234,10 +234,10 @@ pub fn to_pinyin(args: ToPinyinArgs) -> PluginResult<ToPinyinOutput> {
         }
         let readings = if expand_polyphonic {
             let mut all = polyphone_readings(ch);
-            if all.is_empty() {
-                if let Some(main) = main_pinyin(ch) {
-                    all.push(main);
-                }
+            if all.is_empty()
+                && let Some(main) = main_pinyin(ch)
+            {
+                all.push(main);
             }
             all
         } else {
@@ -368,8 +368,7 @@ pub fn from_pinyin(args: FromPinyinArgs) -> PluginResult<FromPinyinOutput> {
 }
 
 fn syllable_matches(syllable: &str, target: &str) -> bool {
-    if target.ends_with('?') {
-        let base = &target[..target.len() - 1];
+    if let Some(base) = target.strip_suffix('?') {
         syllable.starts_with(base)
     } else {
         syllable == target
