@@ -5,6 +5,11 @@
     "check": {
       "summary": "检查 ICU MessageFormat 语法",
       "message": "ICU 消息文本"
+    },
+    "preview": {
+      "summary": "按样例参数试算 ICU 消息的分支渲染",
+      "message": "ICU 消息文本",
+      "sample": "样例参数（name=value，数字参与 plural 匹配）"
     }
   },
   "rules": {
@@ -24,6 +29,12 @@
     "args": "参数",
     "branches": "分支",
     "unsupported": "未支持特性",
-    "position": "位置"
+    "position": "位置",
+    "previewTitle": "分支试算",
+    "sample": "样例参数（每行 name=value）",
+    "output": "渲染结果",
+    "used": "走过的分支",
+    "missing": "缺少参数",
+    "addSample": "加参数"
   }
 }

@@ -5,6 +5,11 @@
     "check": {
       "summary": "Lint an ICU MessageFormat string",
       "message": "ICU message text"
+    },
+    "preview": {
+      "summary": "Render ICU message branches with sample parameters",
+      "message": "ICU message text",
+      "sample": "Sample params (name=value, numbers feed plural matching)"
     }
   },
   "rules": {
@@ -24,6 +29,12 @@
     "args": "Arguments",
     "branches": "Branches",
     "unsupported": "Unsupported features",
-    "position": "Position"
+    "position": "Position",
+    "previewTitle": "Branch preview",
+    "sample": "Samples (name=value per line)",
+    "output": "Output",
+    "used": "Branches taken",
+    "missing": "Missing params",
+    "addSample": "Add param"
   }
 }

@@ -2,6 +2,8 @@
 //! select/plural 分支校验（重复分支、缺 other）、引号转义提示。
 //! 首版不支持 number/date skeleton、自定义 formatter、rich-text 与 MF2。
 
+mod preview;
+
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use tf_plugin_api::{
@@ -30,6 +32,7 @@ impl ToolPlugin for IcuLint {
     fn call(&self, function: &str, args: Value) -> PluginResult<Value> {
         match function {
             "check" => to_value(check(parse_args(args)?)?),
+            "preview" => to_value(preview::preview(parse_args(args)?)?),
             other => Err(unknown_function(other)),
         }
     }

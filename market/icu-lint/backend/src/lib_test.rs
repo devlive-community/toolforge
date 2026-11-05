@@ -108,5 +108,5 @@ fn dispatches_via_plugin() {
 #[test]
 fn declared_interfaces_match_backend_args() {
     let checked = tf_plugin_api::interface::check_declared_interfaces(&IcuLint::default()).unwrap();
-    assert_eq!(checked, 1);
+    assert_eq!(checked, 2);
 }

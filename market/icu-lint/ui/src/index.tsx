@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Badge, Panel, Spinner } from '@toolforge/ui'
+import { Badge, Input, Panel, Spinner } from '@toolforge/ui'
 import { useDebouncedCall, usePlugin } from '@toolforge/plugin-ui-sdk'
 import { SpellCheck } from 'lucide-react'
 
@@ -22,10 +22,23 @@ const SAMPLES = [
   '欢迎, {name}!',
 ] // tf-allow: 示例输入
 
+interface PreviewOut {
+  output: string
+  used: string[]
+  missing: string[]
+}
+
 export default function IcuLint() {
   const { t, errorMessage } = usePlugin()
   const [message, setMessage] = useState(SAMPLES[0]) // tf-allow: 默认值
+  const [sampleText, setSampleText] = useState('') // tf-allow: 默认值
   const lint = useDebouncedCall<LintOut>(message.trim() ? 'check' : null, { message }, [message])
+  const samples = sampleText.split('\n').map((line) => line.trim()).filter((line) => line.includes('='))
+  const previewed = useDebouncedCall<PreviewOut>(
+    message.trim() ? 'preview' : null,
+    { message, sample: samples },
+    [message, sampleText],
+  )
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3">
@@ -49,6 +62,13 @@ export default function IcuLint() {
             </button>
           ))}
         </div>
+        <Input
+          value={sampleText}
+          onChange={(event) => setSampleText(event.target.value)}
+          placeholder={t('ui.sample')}
+          aria-label={t('ui.sample')}
+          className="font-mono"
+        />
       </Panel>
       <Panel
         icon={<SpellCheck />}
@@ -57,6 +77,20 @@ export default function IcuLint() {
         bodyClassName="min-h-0 overflow-auto space-y-2 p-3"
         extra={lint.pending && <Spinner className="size-3.5" />}
       >
+        {previewed.result && (
+          <div className="rounded-control bg-surface-2 p-2">
+            <p className="text-xs font-medium text-fg-muted">{t('ui.previewTitle')}</p>
+            <p className="mt-1 text-sm text-fg">{previewed.result.output}</p>
+            <div className="mt-1 flex flex-wrap gap-1.5">
+              {previewed.result.used.map((branch) => (
+                <Badge key={branch} variant="success">{branch}</Badge>
+              ))}
+              {previewed.result.missing.map((name) => (
+                <Badge key={name} variant="warning">{name}</Badge>
+              ))}
+            </div>
+          </div>
+        )}
         {lint.error ? (
           <p className="text-xs text-danger">{errorMessage(lint.error)}</p>
         ) : (
