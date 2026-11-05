@@ -1,0 +1,59 @@
+{
+  "id": "org.devlive.toolforge.address-parser",
+  "version": "0.1.0",
+  "name": "i18n:name",
+  "description": "i18n:description",
+  "category": "life",
+  "keywords": [
+    "address",
+    "地址",
+    "解析",
+    "行政区划",
+    "清洗"
+  ],
+  "accent": "lime",
+  "locales": [
+    "zh-CN",
+    "en-US"
+  ],
+  "minAppVersion": "0.2.0",
+  "permissions": [],
+  "functions": {
+    "parse": {
+      "history": true,
+      "interface": {
+        "expose": [
+          "cli",
+          "agent"
+        ],
+        "summary": "i18n:api.parse.summary",
+        "effect": "read",
+        "params": {
+          "type": "object",
+          "required": [
+            "addresses"
+          ],
+          "properties": {
+            "addresses": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "i18n:api.parse.addresses",
+              "x-stdin": true
+            },
+            "limit": {
+              "type": "integer",
+              "description": "i18n:api.parse.limit",
+              "default": 100
+            }
+          }
+        },
+        "examples": [
+          "printf '北京市朝阳区望京街道阜通东大街6号\\n' | tfp-address-parser parse"
+        ]
+      }
+    }
+  },
+  "sensitive": false
+}

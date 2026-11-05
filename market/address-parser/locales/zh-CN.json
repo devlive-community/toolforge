@@ -1,0 +1,30 @@
+{
+  "name": "地址解析器",
+  "description": "把自由文本中国地址拆解为省/市/区县/街道/详情结构：内置行政区划样例库，后缀可省略（广东广州天河→广东省广州市天河区），批量清洗场景。",
+  "api": {
+    "parse": {
+      "summary": "解析中国地址为结构化字段",
+      "addresses": "地址列表（每行一条）",
+      "limit": "数量上限（默认 100）"
+    }
+  },
+  "errors": {
+    "addr.empty_list": "地址列表为空",
+    "addr.too_long": "单条地址超过 500 字"
+  },
+  "ui": {
+    "input": "地址列表（每行一条）",
+    "parse": "解析",
+    "result": "结果（{{count}}）",
+    "matched": "命中 {{count}}",
+    "province": "省",
+    "city": "市",
+    "district": "区/县",
+    "street": "街道/镇",
+    "detail": "详情",
+    "unmatched": "未识别区划",
+    "corpusNote": "区划库为精选样例（{{count}} 省级），完整库为数据扩充项；不做别名与新旧区划映射",
+    "matchedOne": "命中",
+    "unmatchedOne": "未命中"
+  }
+}
