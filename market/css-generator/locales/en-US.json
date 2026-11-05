@@ -1,0 +1,54 @@
+{
+  "name": "CSS Generator",
+  "description": "Generate CSS snippets with visual parameters: gradients (linear/radial with multiple stops and angle), multi-layer box-shadow, per-corner radius (with iOS smooth-corner note) and flex containers, with SVG previews.",
+  "api": {
+    "render": {
+      "summary": "Generate a CSS snippet from parameters",
+      "kind": "Snippet kind (gradient / shadow / radius / flex)",
+      "params": "Flat params string (key:value pairs separated by semicolons, e.g. type:linear;angle:90;stop1:#ff0000 0%)"
+    }
+  },
+  "errors": {
+    "css.bad_kind": "Unknown snippet kind",
+    "css.missing_param": "Missing parameter",
+    "css.bad_color": "Color must be #rgb/#rrggbb/#rrggbbaa or rgba()/hsla()",
+    "css.bad_number": "Parameter is not a valid number",
+    "css.out_of_range": "Parameter out of range",
+    "css.bad_gradient_type": "Gradient type must be linear / radial",
+    "css.need_two_stops": "Gradients need at least two color stops",
+    "css.need_one_layer": "Shadows need at least one layer",
+    "css.bad_layer": "Shadow layer format must be x y blur [spread] color",
+    "css.bad_value": "Invalid parameter value"
+  },
+  "ui": {
+    "kind": "Kind",
+    "gradient": "Gradient",
+    "shadow": "Shadow",
+    "radius": "Radius",
+    "flex": "Flex",
+    "type": "Gradient type",
+    "linear": "Linear",
+    "radial": "Radial",
+    "angle": "Angle",
+    "stop1": "Stop 1",
+    "stop2": "Stop 2",
+    "stop3": "Stop 3",
+    "layer1": "Layer 1",
+    "layer2": "Layer 2",
+    "layerHint": "x y blur [spread] color",
+    "tl": "Top left",
+    "tr": "Top right",
+    "br": "Bottom right",
+    "bl": "Bottom left",
+    "smooth": "Smooth (iOS corners)",
+    "direction": "Direction",
+    "justify": "Main axis",
+    "align": "Cross axis",
+    "wrap": "Wrap",
+    "gap": "Gap",
+    "generate": "Generate",
+    "copy": "Copy CSS",
+    "preview": "Preview",
+    "empty": "Adjust parameters and press Generate"
+  }
+}
