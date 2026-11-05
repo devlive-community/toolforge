@@ -31,9 +31,9 @@ export default function FilePermissionInspector() {
     <p className="flex items-center justify-between border-t border-border py-1 text-xs">
       <span className="text-fg-muted">{label}</span>
       <span className="flex gap-1">
-        <Badge variant={triad.read ? 'success' : 'neutral'}>r</Badge>
-        <Badge variant={triad.write ? 'success' : 'neutral'}>w</Badge>
-        <Badge variant={triad.execute ? 'success' : 'neutral'}>x</Badge>
+        <Badge variant={triad.read ? 'success' : 'neutral'}>{'r'}</Badge>
+        <Badge variant={triad.write ? 'success' : 'neutral'}>{'w'}</Badge>
+        <Badge variant={triad.execute ? 'success' : 'neutral'}>{'x'}</Badge>
       </span>
     </p>
   )

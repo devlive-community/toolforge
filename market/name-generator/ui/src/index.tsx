@@ -117,7 +117,7 @@ export default function NameGenerator() {
       </Panel>
       <Panel icon={<Baby />} title={t('ui.candidates', { count: out?.candidates.length ?? 0 })} className="min-h-0 flex-1" bodyClassName="min-h-0 overflow-auto space-y-2 p-3">
         {out?.candidates.length ? (
-          out.candidates.map((candidate, index) => (
+          out.candidates.map((candidate) => (
             <div key={candidate.name} className="border-t border-border py-1.5 first:border-t-0 first:pt-0">
               <p className="flex items-center gap-2">
                 <span className="text-sm font-semibold text-fg">{candidate.name}</span>
