@@ -150,6 +150,15 @@
     "lookup": {
       "summary": "按字符、码点或名称查找字符，并给出常见语言的转义写法",
       "query": "字符、码点（如 U+1F600）或名称"
+    },
+    "emoji": {
+      "summary": "按语义关键词搜索 Emoji",
+      "query": "关键词（中英文，空则列出常用）",
+      "limit": "上限（默认 50）"
     }
+  },
+  "ui": {
+    "emojiTab": "Emoji",
+    "copyEmoji": "复制"
   }
 }

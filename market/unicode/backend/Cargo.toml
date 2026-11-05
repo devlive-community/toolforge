@@ -1,7 +1,7 @@
 [package]
 name = "tfm-unicode"
 description = "ToolForge market plugin: inspect Unicode characters and find hidden or confusable ones"
-version = "0.1.0"
+version = "0.1.3"
 edition.workspace = true
 license.workspace = true
 authors.workspace = true

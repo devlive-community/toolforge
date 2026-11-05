@@ -2,6 +2,7 @@
 //! 清理文本，并按码位或名称查找字符。
 
 mod analyze;
+mod emoji;
 mod lookup;
 
 use serde::Deserialize;
@@ -30,6 +31,17 @@ struct CleanArgs {
 #[derive(Deserialize)]
 struct LookupArgs {
     query: String,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct EmojiArgs {
+    /// 关键词（空则列出常用 emoji）
+    #[serde(default)]
+    query: Option<String>,
+    /// 上限（默认 50）
+    #[serde(default)]
+    limit: Option<u32>,
 }
 
 fn check_size(text: &str) -> PluginResult<()> {
@@ -91,6 +103,17 @@ impl ToolPlugin for UnicodeInspector {
             "lookup" => {
                 let args: LookupArgs = parse_args(args)?;
                 to_value(lookup::lookup(&args.query))
+            }
+            "emoji" => {
+                let args: EmojiArgs = parse_args(args)?;
+                let query = args.query.unwrap_or_default();
+                let limit = args.limit.unwrap_or(50).clamp(1, 200) as usize;
+                let items = if query.trim().is_empty() {
+                    emoji::list(limit)
+                } else {
+                    emoji::search(&query, limit)
+                };
+                to_value(items)
             }
             other => Err(unknown_function(other)),
         }
