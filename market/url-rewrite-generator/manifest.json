@@ -39,8 +39,7 @@
               "items": {
                 "type": "string"
               },
-              "description": "i18n:api.generate.rules",
-              "x-stdin": true
+              "description": "i18n:api.generate.rules"
             },
             "namePrefix": {
               "type": "string",

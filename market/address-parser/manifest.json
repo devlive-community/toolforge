@@ -39,8 +39,7 @@
               "items": {
                 "type": "string"
               },
-              "description": "i18n:api.parse.addresses",
-              "x-stdin": true
+              "description": "i18n:api.parse.addresses"
             },
             "limit": {
               "type": "integer",
