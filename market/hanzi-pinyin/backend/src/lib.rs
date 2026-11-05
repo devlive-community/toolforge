@@ -32,6 +32,7 @@ impl ToolPlugin for HanziPinyin {
         match function {
             "to_pinyin" => to_value(to_pinyin(parse_args(args)?)?),
             "from_pinyin" => to_value(from_pinyin(parse_args(args)?)?),
+            "variable" => to_value(variable(parse_args(args)?)?),
             other => Err(unknown_function(other)),
         }
     }
@@ -40,7 +41,7 @@ impl ToolPlugin for HanziPinyin {
 tf_plugin_guest::export_plugin!(HanziPinyin);
 
 /// 常用字拼音（主读音，声调 1-4；轻声记 5）。精选样例约 260 字。
-const MAIN: &str = "的de5一yi1是shi4了le5我wo3不bu4人ren2在zai4他ta1有you3这zhe4个ge4上shang4们men5来lai2到dao4时shi2大da4地di4为wei2子zi3中zhong1你ni3说shuo1生sheng1国guo2年nian2着zhe5就jiu4那na4和he2她ta1出chu1也ye3要yao4家jia1上shang4以yi3可ke3进jin4对dui4银yin2行xing2学xue3法fa3所suo1得de5本ben3家jia1过guo4去qu4把ba3它ta1好hao3里li3后hou4小xiao3多duo1么me5是shi4又you4想xiang3开kai1看kan4没mei2理li3心xin1前qian2日ri1月yue4明ming2白bai2手shou3自zi4己ji3回hui2长zhang3门men5问wen4很hen3快kuai4乐le4点dian3头tou2眼yan3耳er3口kou3手shou3足zu2天tian1地di4花hua1草cao3树shu4林lin2山shan1水shui3火huo3土tu3金jin1木mu4风feng1雨yu3雪xue3云yun2电dian4光guang1声sheng1色se4春chun1夏xia4秋qiu1冬dong1东dong1西xi1南nan2北bei3左zuo3右you4前qian2后hou4内nei4外wai4上shang4下xia4高gao1低di1长chang2短duan3宽kuan1窄zhai3快kuai4慢man4新xin1旧jiu4老lao3少shao3多duo1少shao3好hao3坏huai4冷leng3热re4温wen1凉liang2干gan1湿shi1早zao3晚wan3今jin1明ming2昨zuo2年nian2月yue4日ri1时shi2分fen1秒miao3春qiu1冬dong1人ren2男nan2女nv3老lao3少shao3你ni3我wo3他ta1她ta1它ta1们men5朋peng2友you3家jia1人ren2老lao3师shi1学xue2生sheng1医yi1生sheng1工gong1人ren2农nong2民min2兵bing1警jing3老lao3板ban3工gong1作zuo4学xue2习xi2写xie3字zi4读du2书shu1说shuo1话hua4听ting1写xie3看kan4书shu1吃chi1饭fan4喝he1水shui3睡shui4觉jiao4起qi3床chuang2洗xi3澡zao3走zou3跑pao3跳tiao4飞fei1游you2泳yong3坐zuo4站zhan4躺tang3笑xiao4哭ku1唱chang4歌ge1舞wu3画hua4想xiang3知zhi1道dao4明ming2白bai2懂dong3记ji4住zhu4忘wang4记ji4爱ai4恨hen4喜xi3欢huan1生sheng1气qi4高gao1兴xing4难nan2过guo4伤shang1心xin1开kai1心xin1快kuai4乐le4山shan1河he2海hai3湖hu2江jiang1河he2溪xi1泉quan2桥qiao2路lu4街jie1道dao4城cheng2市shi4村cun1庄zhuang1房fang2子zi5屋wu1门men5窗chuang1墙qiang2地di4板ban3桌zhuo1子zi5椅yi3子zi5床chuang2被bei4子zi5衣yi1服fu5裤ku4子zi5帽mao4子zi5鞋xie2子zi5";
+const MAIN: &str = "的de5一yi1是shi4了le5我wo3不bu4人ren2在zai4他ta1有you3这zhe4个ge4上shang4们men5来lai2到dao4时shi2大da4地di4为wei2子zi3中zhong1你ni3说shuo1生sheng1国guo2年nian2着zhe5就jiu4那na4和he2她ta1出chu1也ye3要yao4家jia1上shang4以yi3可ke3进jin4对dui4银yin2行xing2学xue3法fa3所suo1得de5本ben3家jia1过guo4去qu4把ba3它ta1好hao3里li3后hou4小xiao3多duo1么me5是shi4又you4想xiang3开kai1看kan4没mei2理li3心xin1前qian2日ri1月yue4明ming2白bai2手shou3自zi4己ji3回hui2长zhang3门men5问wen4很hen3快kuai4乐le4点dian3头tou2眼yan3耳er3口kou3手shou3足zu2天tian1地di4花hua1草cao3树shu4林lin2山shan1水shui3火huo3土tu3金jin1木mu4风feng1雨yu3雪xue3云yun2电dian4光guang1声sheng1色se4春chun1夏xia4秋qiu1冬dong1东dong1西xi1南nan2北bei3左zuo3右you4前qian2后hou4内nei4外wai4上shang4下xia4高gao1低di1长chang2短duan3宽kuan1窄zhai3快kuai4慢man4新xin1旧jiu4老lao3少shao3多duo1少shao3好hao3坏huai4冷leng3热re4温wen1凉liang2干gan1湿shi1早zao3晚wan3今jin1明ming2昨zuo2年nian2月yue4日ri1时shi2分fen1秒miao3春qiu1冬dong1人ren2男nan2女nv3老lao3少shao3你ni3我wo3他ta1她ta1它ta1们men5朋peng2友you3家jia1人ren2老lao3师shi1学xue2生sheng1医yi1生sheng1工gong1人ren2农nong2民min2兵bing1警jing3老lao3板ban3工gong1作zuo4学xue2习xi2写xie3字zi4读du2书shu1说shuo1话hua4听ting1写xie3看kan4书shu1吃chi1饭fan4喝he1水shui3睡shui4觉jiao4起qi3床chuang2洗xi3澡zao3走zou3跑pao3跳tiao4飞fei1游you2泳yong3坐zuo4站zhan4躺tang3笑xiao4哭ku1唱chang4歌ge1舞wu3画hua4想xiang3知zhi1道dao4明ming2白bai2懂dong3记ji4住zhu4忘wang4记ji4爱ai4恨hen4喜xi3欢huan1生sheng1气qi4高gao1兴xing4难nan2过guo4伤shang1心xin1开kai1心xin1快kuai4乐le4山shan1河he2海hai3湖hu2江jiang1河he2溪xi1泉quan2桥qiao2路lu4街jie1道dao4城cheng2市shi4村cun1庄zhuang1房fang2子zi5屋wu1门men5窗chuang1墙qiang2地di4板ban3桌zhuo1子zi5椅yi3子zi5床chuang2被bei4子zi5衣yi1服fu5裤ku4子zi5帽mao4子zi5鞋xie2子zi5用yong4户hu4名ming2称cheng1账zhang4号hao4价jia4格ge2订ding4单dan1数shu4量liang4总zong3标biao1题ti2内nei4容rong2描miao2述shu4址zhi3邮you2箱xiang1日ri4期qi1状zhuang4态tai4类lei4型xing2编bian1号hao4金jin1额e2备bei4注zhu4文wen2件jian4图tu2片pian4视shi4频pin2音yin1页ye4面mian4按an4钮niu3菜cai4单dan1列lie4表biao3详xiang2情qing2编bian1辑ji2删shan1除chu2保bao3存cun2取qu3消xiao1确que4定ding4搜sou1索suo3设she4置zhi4帮bang4助zhu4版ban3本ben3作zuo4者zhe3许xu3可ke3版ban3权quan2选xuan3择ze2添tian1加jia1修xiu1改gai3查cha2询xun2操cao1作zuo4系xi4统tong3时shi2长chang2速su4度du4上shang4限xian4下xia4限xian4默mo4认ren4值zhi2空kong1非fei1与yu3或huo4异yi4运yun4算suan4";
 
 /// 多音字：条目以空格分隔，每条 = 汉字 + 竖线分隔的全部读音
 const POLYPHONE: &str = "的de5|di2|di4 了le5|liao3 地de5|di4 得de5|de2|de3 着zhe5|zhao2|zhuo2|zhe1 行xing2|hang2 长chang2|zhang3 乐le4|yue4 教jiao1|jiao4 相xiang1|xiang4 传chuan2|zhuan4 重zhong4|chong2 还hai2|huan2 发fa1|fa4 干gan1|gan4 看kan4|kan1 空kong1|kong4 便bian4|pian2 解jie3|xie4 落luo4|la4|lao4 数shu4|shu3 参can1|shen1 差cha1|cha4|chai1|ci1 几ji3|ji1 谁shui2|shei2 什shi2|shen2 薄bao2|bo2|bò 少shao3|shao4 好hao3|hao4 中zhong1|zhong4 种zhong3|zhong4|chong3 处chu3|chu4 都dou1|du1 血xue4|xie3 语yu3|yu4 与yu3|yu4|yu2 为wei2|wei4 和he2|he4|huo2|hu4 曲qu1|qu3 更geng4|geng1 主zhu3 要yao4|yao1 应ying1|ying4 当dang1|dang4 结jie2|jie1 似si4|shi4 只zhi3|zhi1";
@@ -373,6 +374,125 @@ fn syllable_matches(syllable: &str, target: &str) -> bool {
     } else {
         syllable == target
     }
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct VariableArgs {
+    /// 中文短语（可含英文/数字，作为保留 token）
+    pub text: String,
+    /// camel / pascal / snake / kebab / upperSnake
+    #[serde(default)]
+    pub style: Option<String>,
+    /// 可选前缀（作为首个 token）
+    #[serde(default)]
+    pub prefix: Option<String>,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct VariableOutput {
+    pub name: String,
+    /// 分词后的拼音 token（无声调）
+    pub tokens: Vec<String>,
+    pub style: String,
+}
+
+/// 把中文短语转为变量名：汉字按字典读音转无声调拼音 token，
+/// 英文/数字串保留为 token（英文统一小写），其余符号丢弃。
+pub fn variable(args: VariableArgs) -> PluginResult<VariableOutput> {
+    let style = args.style.as_deref().unwrap_or("camel");
+    if !matches!(style, "camel" | "pascal" | "snake" | "kebab" | "upperSnake") {
+        return Err(PluginError::new("pinyin.bad_style").with("style", style));
+    }
+    let text = args.text.trim();
+    if text.is_empty() {
+        return Err(PluginError::new("pinyin.empty_variable"));
+    }
+    let mut tokens: Vec<String> = Vec::new();
+    if let Some(prefix) = args
+        .prefix
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+    {
+        tokens.push(prefix.to_lowercase());
+    }
+    // 分词：连续汉字段 → 每字一个拼音 token；连续 ASCII 字母/数字段 → 一个 token
+    let mut hanzi_run: Vec<String> = Vec::new();
+    let mut ascii_run: String = String::new();
+    let mut flush_hanzi = |tokens: &mut Vec<String>, run: &mut Vec<String>| {
+        for syllable in run.drain(..) {
+            tokens.push(tone_plain(&syllable));
+        }
+    };
+    let flush_ascii = |tokens: &mut Vec<String>, run: &mut String| {
+        if !run.is_empty() {
+            tokens.push(std::mem::take(run).to_lowercase());
+        }
+    };
+    for ch in text.chars() {
+        if is_hanzi(ch) {
+            flush_ascii(&mut tokens, &mut ascii_run);
+            if let Some(syllable) = main_pinyin(ch) {
+                hanzi_run.push(syllable.to_owned());
+            }
+            // 字典外汉字：拆出无音节，跳过（提示 unknown 由 tokens 体现不出来，
+            // 首版直接丢弃并保持其余 token 可用）
+        } else if ch.is_ascii_alphanumeric() || ch == '_' {
+            flush_hanzi(&mut tokens, &mut hanzi_run);
+            ascii_run.push(ch);
+        } else if !hanzi_run.is_empty() || !ascii_run.is_empty() {
+            // 分隔符：清空两个 run
+            flush_hanzi(&mut tokens, &mut hanzi_run);
+            flush_ascii(&mut tokens, &mut ascii_run);
+        }
+    }
+    flush_hanzi(&mut tokens, &mut hanzi_run);
+    flush_ascii(&mut tokens, &mut ascii_run);
+    // 首字符不能是数字：加下划线前缀
+    if tokens
+        .first()
+        .map(|t| t.starts_with(|c: char| c.is_ascii_digit()))
+        .unwrap_or(false)
+    {
+        tokens.insert(0, "v".into());
+    }
+    if tokens.is_empty() {
+        return Err(PluginError::new("pinyin.empty_variable").with("text", text));
+    }
+    let joiner = match style {
+        "camel" | "pascal" => "",
+        "snake" | "upperSnake" => "_",
+        _ => "-",
+    };
+    let mut name = String::new();
+    for (index, token) in tokens.iter().enumerate() {
+        let part = match style {
+            "camel" if index == 0 => token.clone(),
+            "camel" | "pascal" => {
+                let mut chars = token.chars();
+                match chars.next() {
+                    Some(first) => first.to_uppercase().collect::<String>() + chars.as_str(),
+                    None => String::new(),
+                }
+            }
+            "upperSnake" => token.to_uppercase(),
+            _ => token.clone(),
+        };
+        if index > 0 {
+            name.push_str(joiner);
+        }
+        name.push_str(&part);
+    }
+    if name.chars().count() > 64 {
+        return Err(PluginError::new("pinyin.variable_too_long").with("max", 64));
+    }
+    Ok(VariableOutput {
+        name,
+        tokens,
+        style: style.to_owned(),
+    })
 }
 
 #[cfg(test)]

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Badge, Input, Panel, Spinner } from '@toolforge/ui'
 import { CopyButton, useDebouncedCall, usePlugin } from '@toolforge/plugin-ui-sdk'
-import { Languages, Repeat } from 'lucide-react'
+import { Languages, Repeat, Braces } from 'lucide-react'
 
 interface CharPinyin {
   char: string
@@ -20,8 +20,13 @@ interface FromPinyinOut {
   chars: CharPinyin[]
   total: number
 }
+interface VariableOut {
+  name: string
+  tokens: string[]
+  style: string
+}
 
-type Tab = 'to' | 'from'
+type Tab = 'to' | 'from' | 'variable'
 
 export default function HanziPinyin() {
   const { t, errorMessage } = usePlugin()
@@ -30,6 +35,9 @@ export default function HanziPinyin() {
   const [format, setFormat] = useState<'tone' | 'number' | 'plain'>('tone')
   const [polyphonic, setPolyphonic] = useState(false)
   const [syllable, setSyllable] = useState('shi') // tf-allow: 默认值
+  const [phrase, setPhrase] = useState('用户名称') // tf-allow: 默认值
+  const [style, setStyle] = useState<'camel' | 'pascal' | 'snake' | 'kebab' | 'upperSnake'>('camel')
+  const [prefix, setPrefix] = useState('') // tf-allow: 默认值
 
   const toOut = useDebouncedCall<ToPinyinOut>(
     tab === 'to' && text.trim() ? 'to_pinyin' : null,
@@ -41,10 +49,16 @@ export default function HanziPinyin() {
     { pinyin: syllable },
     [syllable, tab],
   )
+  const variableOut = useDebouncedCall<VariableOut>(
+    tab === 'variable' && phrase.trim() ? 'variable' : null,
+    { text: phrase, style, prefix: prefix.trim() || undefined },
+    [phrase, style, prefix, tab],
+  )
 
   const tabs: { key: Tab; label: string; icon: React.ReactNode }[] = [
     { key: 'to', label: t('ui.tabTo'), icon: <Languages className="size-3.5" /> },
     { key: 'from', label: t('ui.tabFrom'), icon: <Repeat className="size-3.5" /> },
+    { key: 'variable', label: t('ui.tabVariable'), icon: <Braces className="size-3.5" /> },
   ]
 
   return (
@@ -67,7 +81,28 @@ export default function HanziPinyin() {
             </button>
           ))}
         </div>
-        {tab === 'to' ? (
+        {tab === 'variable' ? (
+          <>
+            <Input value={phrase} onChange={(event) => setPhrase(event.target.value)} aria-label={t('api.variable.text')} />
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(['camel', 'pascal', 'snake', 'kebab', 'upperSnake'] as const).map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  onClick={() => setStyle(option)}
+                  className={
+                    style === option
+                      ? 'rounded-full bg-primary-soft px-3 py-1 font-mono text-xs font-medium text-primary-fg'
+                      : 'rounded-full border border-border px-3 py-1 font-mono text-xs text-fg-muted hover:text-fg'
+                  }
+                >
+                  {t(`style.${option}`)}
+                </button>
+              ))}
+              <Input value={prefix} onChange={(event) => setPrefix(event.target.value)} placeholder={t('ui.prefix')} aria-label={t('ui.prefix')} wrapperClassName="w-28" />
+            </div>
+          </>
+        ) : tab === 'to' ? (
           <>
             <textarea
               value={text}
@@ -99,16 +134,16 @@ export default function HanziPinyin() {
         ) : (
           <Input value={syllable} onChange={(event) => setSyllable(event.target.value)} aria-label={t('api.from_pinyin.pinyin')} className="font-mono" />
         )}
-        {(toOut.error || fromOut.error) && (
-          <p className="text-xs text-danger">{errorMessage(toOut.error ?? fromOut.error)}</p>
+        {(toOut.error || fromOut.error || variableOut.error) && (
+          <p className="text-xs text-danger">{errorMessage(toOut.error ?? fromOut.error ?? variableOut.error)}</p>
         )}
       </Panel>
       <Panel
         icon={<Languages />}
-        title={tab === 'to' ? t('ui.tabTo') : t('ui.tabFrom')}
+        title={tab === 'to' ? t('ui.tabTo') : tab === 'from' ? t('ui.tabFrom') : t('ui.tabVariable')}
         className="min-h-0 flex-1"
         bodyClassName="min-h-0 overflow-auto space-y-2 p-3"
-        extra={(toOut.pending || fromOut.pending) ? <Spinner className="size-3.5" /> : null}
+        extra={(toOut.pending || fromOut.pending || variableOut.pending) ? <Spinner className="size-3.5" /> : null}
       >
         {tab === 'to'
           ? toOut.result && (
@@ -127,7 +162,21 @@ export default function HanziPinyin() {
               <p className="text-[11px] text-fg-subtle">{t('ui.corpusNote', { count: toOut.result.corpus })}</p>
             </>
           )
-          : fromOut.result && (
+          : tab === 'variable'
+            ? variableOut.result && (
+              <>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="min-w-0 flex-1 rounded-control bg-surface-2 p-2 font-mono text-sm text-fg">{variableOut.result.name}</p>
+                  <CopyButton text={variableOut.result.name} />
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {variableOut.result.tokens.map((token, index) => (
+                    <Badge key={index} variant="info" className="font-mono">{token}</Badge>
+                  ))}
+                </div>
+              </>
+            )
+            : fromOut.result && (
             <>
               <p className="text-xs text-fg-muted">
                 {fromOut.result.syllable} · {fromOut.result.total}

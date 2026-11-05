@@ -158,5 +158,87 @@ fn dispatches_via_plugin() {
 fn declared_interfaces_match_backend_args() {
     let checked =
         tf_plugin_api::interface::check_declared_interfaces(&HanziPinyin::default()).unwrap();
-    assert_eq!(checked, 2);
+    assert_eq!(checked, 3);
+}
+
+#[test]
+fn variable_styles_convert_chinese() {
+    for (style, expected) in [
+        ("camel", "yongHuMingCheng"),
+        ("pascal", "YongHuMingCheng"),
+        ("snake", "yong_hu_ming_cheng"),
+        ("kebab", "yong-hu-ming-cheng"),
+        ("upperSnake", "YONG_HU_MING_CHENG"),
+    ] {
+        let out = variable(VariableArgs {
+            text: "用户名称".into(),
+            style: Some(style.into()),
+            prefix: None,
+        })
+        .unwrap();
+        assert_eq!(out.name, expected, "style {style}");
+        assert!(
+            out.tokens
+                .iter()
+                .all(|token| !token.ends_with(|c: char| c.is_ascii_digit()))
+        );
+    }
+}
+
+#[test]
+fn variable_mixes_english_and_digits() {
+    let out = variable(VariableArgs {
+        text: "订单 order123 总数".into(),
+        style: Some("snake".into()),
+        prefix: None,
+    })
+    .unwrap();
+    assert_eq!(out.name, "ding_dan_order123_zong_shu");
+
+    // 前缀
+    let out = variable(VariableArgs {
+        text: "价格".into(),
+        style: Some("camel".into()),
+        prefix: Some("app".into()),
+    })
+    .unwrap();
+    assert_eq!(out.name, "appJiaGe");
+}
+
+#[test]
+fn variable_leading_digit_guarded() {
+    let out = variable(VariableArgs {
+        text: "3天".into(),
+        style: Some("camel".into()),
+        prefix: None,
+    })
+    .unwrap();
+    assert!(out.name.starts_with('v'), "{}", out.name);
+}
+
+#[test]
+fn variable_rejects_bad_style_and_empty() {
+    assert!(
+        variable(VariableArgs {
+            text: "名称".into(),
+            style: Some("dot".into()),
+            prefix: None,
+        })
+        .is_err()
+    );
+    assert!(
+        variable(VariableArgs {
+            text: "!!!".into(),
+            style: None,
+            prefix: None,
+        })
+        .is_err()
+    );
+}
+
+#[test]
+fn declared_interfaces_count_includes_variable() {
+    let checked =
+        tf_plugin_api::interface::check_declared_interfaces(&HanziPinyin::default()).unwrap();
+    assert_eq!(checked, 3);
 }

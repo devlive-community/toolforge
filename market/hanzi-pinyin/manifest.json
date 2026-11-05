@@ -94,6 +94,50 @@
           "tfp-hanzi-pinyin from_pinyin shi2"
         ]
       }
+    },
+    "variable": {
+      "history": true,
+      "interface": {
+        "expose": [
+          "cli",
+          "agent"
+        ],
+        "summary": "i18n:api.variable.summary",
+        "effect": "read",
+        "params": {
+          "type": "object",
+          "required": [
+            "text"
+          ],
+          "properties": {
+            "text": {
+              "type": "string",
+              "description": "i18n:api.variable.text",
+              "x-stdin": true,
+              "x-positional": 0
+            },
+            "style": {
+              "type": "string",
+              "description": "i18n:api.variable.style",
+              "enum": [
+                "camel",
+                "pascal",
+                "snake",
+                "kebab",
+                "upperSnake"
+              ],
+              "default": "camel"
+            },
+            "prefix": {
+              "type": "string",
+              "description": "i18n:api.variable.prefix"
+            }
+          }
+        },
+        "examples": [
+          "tfp-hanzi-pinyin variable 用户名称 --style camel"
+        ]
+      }
     }
   },
   "sensitive": false
