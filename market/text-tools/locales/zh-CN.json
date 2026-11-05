@@ -10,7 +10,8 @@
   "tabs": {
     "cases": "大小写转换",
     "lines": "行处理",
-    "stats": "文本统计"
+    "stats": "文本统计",
+    "convert": "简繁转换"
   },
   "input": "输入文本",
   "placeholder": "在此输入或粘贴文本…",
@@ -132,6 +133,23 @@
     "stats": {
       "summary": "统计字符、单词、行、句子与阅读时间",
       "input": "要统计的文本"
+    },
+    "convert": {
+      "summary": "简繁与地区用词转换",
+      "text": "文本",
+      "direction": "方向（s2t / t2s / cn2tw / tw2cn）"
     }
+  },
+  "ui": {
+    "convertTab": "简繁转换",
+    "result": "结果",
+    "hits": "替换 {{count}} 处",
+    "corpusNote": "单字映射与地区词表为精选样例；多音繁化特例为扩充项"
+  },
+  "convert": {
+    "s2t": "简 → 繁",
+    "t2s": "繁 → 简",
+    "cn2tw": "大陆 → 台湾",
+    "tw2cn": "台湾 → 大陆"
   }
 }

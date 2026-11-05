@@ -10,7 +10,8 @@
   "tabs": {
     "cases": "Case",
     "lines": "Lines",
-    "stats": "Statistics"
+    "stats": "Statistics",
+    "convert": "S2T"
   },
   "input": "Input",
   "placeholder": "Type or paste text here…",
@@ -132,6 +133,23 @@
     "stats": {
       "summary": "Count characters, words, lines, sentences and reading time",
       "input": "Text to count"
+    },
+    "convert": {
+      "summary": "Simplified/Traditional and regional vocabulary conversion",
+      "text": "Text",
+      "direction": "Direction (s2t / t2s / cn2tw / tw2cn)"
     }
+  },
+  "ui": {
+    "convertTab": "S2T",
+    "result": "Result",
+    "hits": "{{count}} replaced",
+    "corpusNote": "Char map and regional vocabulary are curated samples"
+  },
+  "convert": {
+    "s2t": "S → T",
+    "t2s": "T → S",
+    "cn2tw": "CN → TW",
+    "tw2cn": "TW → CN"
   }
 }

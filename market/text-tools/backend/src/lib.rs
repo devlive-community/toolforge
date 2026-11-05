@@ -2,6 +2,7 @@
 
 mod case;
 mod lines;
+mod s2t;
 mod stats;
 
 use serde_json::Value;
@@ -31,6 +32,7 @@ impl ToolPlugin for TextTools {
             "cases" => to_value(case::all(parse_args(args)?)),
             "lines" => to_value(lines::process(parse_args(args)?)),
             "stats" => to_value(stats::collect(parse_args(args)?)),
+            "convert" => to_value(s2t::convert(parse_args(args)?)?),
             other => Err(unknown_function(other)),
         }
     }
