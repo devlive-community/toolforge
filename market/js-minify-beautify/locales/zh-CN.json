@@ -1,0 +1,30 @@
+{
+  "name": "JS 压缩与美化",
+  "description": "JavaScript/TypeScript 源码的压缩与美化：手写 tokenizer 正确处理字符串、模板串 ${} 嵌套、正则字面量的除法歧义；压缩去注释空白并保留歧义必要空格，美化按括号深度缩进。标识符混淆与死代码消除首版不含。",
+  "api": {
+    "process": {
+      "summary": "压缩或美化 JS/TS 源码",
+      "source": "源码",
+      "mode": "模式（minify / beautify）",
+      "indent": "美化缩进空格数（1-8，默认 2）",
+      "removeComments": "美化时移除注释"
+    }
+  },
+  "errors": {
+    "js.empty_source": "源码为空",
+    "js.too_large": "源码超过 2MB",
+    "js.bad_mode": "模式必须是 minify / beautify"
+  },
+  "ui": {
+    "input": "源码",
+    "mode": "模式",
+    "minify": "压缩",
+    "beautify": "美化",
+    "indent": "缩进",
+    "removeComments": "移除注释",
+    "process": "处理",
+    "stats": "原始 {{original}} → 结果 {{result}} 字节（{{ratio}}%）",
+    "copy": "复制",
+    "empty": "粘贴源码后点「处理」"
+  }
+}

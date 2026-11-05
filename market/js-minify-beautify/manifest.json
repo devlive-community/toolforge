@@ -1,0 +1,73 @@
+{
+  "id": "org.devlive.toolforge.js-minify-beautify",
+  "version": "0.1.0",
+  "name": "i18n:name",
+  "description": "i18n:description",
+  "category": "dev",
+  "keywords": [
+    "javascript",
+    "minify",
+    "beautify",
+    "压缩",
+    "美化"
+  ],
+  "accent": "yellow",
+  "locales": [
+    "zh-CN",
+    "en-US"
+  ],
+  "minAppVersion": "0.2.0",
+  "permissions": [],
+  "functions": {
+    "process": {
+      "history": true,
+      "interface": {
+        "expose": [
+          "cli",
+          "agent"
+        ],
+        "summary": "i18n:api.process.summary",
+        "effect": "read",
+        "params": {
+          "type": "object",
+          "required": [
+            "source",
+            "mode"
+          ],
+          "properties": {
+            "source": {
+              "type": "string",
+              "description": "i18n:api.process.source",
+              "x-stdin": true,
+              "x-positional": 0
+            },
+            "mode": {
+              "type": "string",
+              "description": "i18n:api.process.mode",
+              "enum": [
+                "minify",
+                "beautify"
+              ],
+              "default": "minify",
+              "x-positional": 1
+            },
+            "indent": {
+              "type": "integer",
+              "description": "i18n:api.process.indent",
+              "default": 2
+            },
+            "removeComments": {
+              "type": "boolean",
+              "description": "i18n:api.process.removeComments",
+              "default": false
+            }
+          }
+        },
+        "examples": [
+          "cat app.js | tfp-js-minify-beautify process minify"
+        ]
+      }
+    }
+  },
+  "sensitive": false
+}
