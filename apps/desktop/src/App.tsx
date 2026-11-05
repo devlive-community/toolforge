@@ -8,9 +8,10 @@ import { CommandPalette } from './layout/CommandPalette'
 import { Sidebar } from './layout/Sidebar'
 import { TaskCenter } from './layout/TaskCenter'
 import { TitleBar } from './layout/TitleBar'
+import { ToolTabs } from './layout/ToolTabs'
 import { QuitDialog } from './layout/QuitDialog'
 import { UpdateDialog } from './layout/UpdateDialog'
-import { useApp, pluginById, type LoadProgress } from './stores/app'
+import { useApp, pluginById, type LoadProgress, type Route } from './stores/app'
 import { usePrefs } from './stores/prefs'
 import { subscribeTasks, useTasks } from './stores/tasks'
 import { useUpdate } from './stores/update'
@@ -31,8 +32,7 @@ interface ExternalInstallEvent {
   error?: AppError | null
 }
 
-function Content() {
-  const route = useApp((s) => s.route)
+function View({ route }: { route: Route }) {
   switch (route.view) {
     case 'tool':
       return <ToolView key={route.pluginId} pluginId={route.pluginId} />
@@ -51,6 +51,21 @@ function Content() {
     default:
       return <Home />
   }
+}
+
+/** 标签页保活渲染：所有打开的标签保持挂载（hidden 切换），切换不丢工具状态 */
+function TabbedContent() {
+  const tabs = useApp((s) => s.tabs)
+  const activeTab = useApp((s) => s.activeTab)
+  return (
+    <>
+      {tabs.map((tab, index) => (
+        <div key={index} className="h-full" hidden={index !== activeTab}>
+          <View route={tab} />
+        </div>
+      ))}
+    </>
+  )
 }
 
 export function App() {
@@ -143,11 +158,12 @@ export function App() {
   return (
     <div className="flex h-full flex-col">
       <TitleBar />
+      <ToolTabs />
       <div className="flex min-h-0 flex-1">
         <Sidebar />
         <main className="min-w-0 flex-1 overflow-auto">
           {ready ? (
-            <Content />
+            <TabbedContent />
           ) : (
             <div className="flex h-full items-center justify-center text-fg-muted">
               <Spinner />

@@ -423,6 +423,15 @@
         "sensitiveBody": "{{name}} handles secrets such as keys and tokens. Once opened, AI agents can pass such data to it and read the results. Open it anyway?",
         "sensitiveConfirm": "Open anyway"
       }
+    },
+    "tabs": {
+      "label": "Tabs",
+      "close": "Close \"{{name}}\"",
+      "closeOthers": "Close other tabs",
+      "closeRight": "Close tabs to the right",
+      "market": "Market",
+      "settings": "Settings",
+      "about": "About"
     }
   },
   "common": {

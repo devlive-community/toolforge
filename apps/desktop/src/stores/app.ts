@@ -40,6 +40,9 @@ interface AppState {
   favorites: string[]
   recent: string[]
   route: Route
+  /** 打开的标签页（首个固定为首页，不可关闭） */
+  tabs: Route[]
+  activeTab: number
   paletteOpen: boolean
   /** 待交给工具的内容（带着内容打开工具时） */
   launch: { pluginId: string; text: string; label: string | null; seq: number } | null
@@ -51,6 +54,9 @@ interface AppState {
   reloadPlugins: () => Promise<void>
   setPluginProgress: (progress: LoadProgress | null) => void
   navigate: (route: Route) => void
+  closeTab: (index: number) => void
+  closeOthers: (index: number) => void
+  closeRight: (index: number) => void
   openTool: (pluginId: string) => void
   openToolWith: (pluginId: string, text: string, label?: string) => void
   takeLaunch: (pluginId: string) => { text: string; label: string | null } | null
@@ -66,6 +72,8 @@ export const useApp = create<AppState>((set, get) => ({
   favorites: [],
   recent: [],
   route: { view: 'home' },
+  tabs: [{ view: 'home' }],
+  activeTab: 0,
   paletteOpen: false,
   launch: null,
   quitRequest: 0,
@@ -103,7 +111,43 @@ export const useApp = create<AppState>((set, get) => ({
 
   setPluginProgress: (pluginProgress) => set({ pluginProgress }),
 
-  navigate: (route) => set({ route, paletteOpen: false }),
+  navigate: (route) =>
+    set((state) => {
+      const same = (a: Route, b: Route) =>
+        a.view === b.view && (a.view !== 'tool' || b.view !== 'tool' || a.pluginId === b.pluginId)
+      const index = state.tabs.findIndex((tab) => same(tab, route))
+      if (index >= 0) {
+        return { route, tabs: state.tabs, activeTab: index, paletteOpen: false }
+      }
+      return { route, tabs: [...state.tabs, route], activeTab: state.tabs.length, paletteOpen: false }
+    }),
+
+  closeTab: (index) =>
+    set((state) => {
+      const tab = state.tabs[index]
+      if (!tab || tab.view === 'home') return state
+      const tabs = state.tabs.filter((_, i) => i !== index)
+      let activeTab = state.activeTab
+      if (index < state.activeTab) activeTab -= 1
+      else if (index === state.activeTab) activeTab = Math.min(activeTab, tabs.length - 1)
+      return { tabs, activeTab, route: tabs[activeTab] ?? { view: 'home' } }
+    }),
+
+  closeOthers: (index) =>
+    set((state) => {
+      const sameTab = (a: Route, b: Route) =>
+        a.view === b.view && (a.view !== 'tool' || b.view !== 'tool' || a.pluginId === b.pluginId)
+      const keep = state.tabs.filter((_, i) => i === 0 || i === index)
+      const activeTab = Math.max(keep.findIndex((tab) => sameTab(tab, state.tabs[index])), 0)
+      return { tabs: keep, activeTab: Math.max(activeTab, 0), route: keep[Math.max(activeTab, 0)] ?? state.route }
+    }),
+
+  closeRight: (index) =>
+    set((state) => {
+      const tabs = state.tabs.filter((_, i) => i <= index)
+      const activeTab = Math.min(state.activeTab, tabs.length - 1)
+      return { tabs, activeTab, route: tabs[activeTab] ?? state.route }
+    }),
 
   openTool: (pluginId) => {
     const manifest = pluginById(get().plugins, pluginId)

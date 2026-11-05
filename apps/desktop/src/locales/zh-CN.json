@@ -421,6 +421,15 @@
         "sensitiveBody": "{{name}} 会处理密钥、令牌等敏感数据。开放后 AI Agent 可以把这些数据交给它并读取结果，确定要开放吗？",
         "sensitiveConfirm": "仍要开放"
       }
+    },
+    "tabs": {
+      "label": "标签页",
+      "close": "关闭「{{name}}」",
+      "closeOthers": "关闭其他标签页",
+      "closeRight": "关闭右侧标签页",
+      "market": "工具市场",
+      "settings": "设置",
+      "about": "关于"
     }
   },
   "common": {

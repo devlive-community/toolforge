@@ -30,9 +30,9 @@ function NavItem({
       onClick={onClick}
       aria-current={active ? 'page' : undefined}
       className={cn(
-        'flex h-9 w-full items-center gap-3 rounded-control text-[13px] outline-none transition-colors',
+        'flex h-9 w-full items-center gap-2.5 rounded-control text-[13px] outline-none transition-colors',
         'focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-4 [&_svg]:shrink-0',
-        indent ? 'pr-2 pl-5' : 'px-3',
+        indent ? 'pr-2 pl-7' : 'px-3',
         active ? 'bg-primary font-medium text-fg-on-primary shadow-card' : 'text-fg hover:bg-hover',
       )}
     >
@@ -94,7 +94,7 @@ export function Sidebar() {
                 {open && (
                   <div className="mt-0.5 space-y-0.5">
                     {items.length === 0 && (
-                      <p className="py-1.5 pl-12 text-xs text-fg-subtle">{t('sidebar.emptyCategory')}</p>
+                      <p className="py-1.5 pl-14 text-xs text-fg-subtle">{t('sidebar.emptyCategory')}</p>
                     )}
                     {items.map((manifest) => (
                       <NavItem
