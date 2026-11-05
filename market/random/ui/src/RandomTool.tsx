@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { Tabs } from '@toolforge/ui'
 import { usePlugin, usePluginState } from '@toolforge/plugin-ui-sdk'
-import { Dices, Hash, ListOrdered } from 'lucide-react'
+import { Dices, Disc3, Hash, ListOrdered } from 'lucide-react'
 import { DiceTab } from './DiceTab'
+import { WheelTab } from './WheelTab'
 import { ListTab } from './ListTab'
 import { NumbersTab } from './NumbersTab'
 
-type Tab = 'numbers' | 'list' | 'dice'
+type Tab = 'numbers' | 'list' | 'dice' | 'wheel'
 
 export function RandomTool() {
   const { t } = usePlugin()
@@ -24,6 +25,7 @@ export function RandomTool() {
           { value: 'numbers', label: t('tabs.numbers'), icon: <Hash /> },
           { value: 'list', label: t('tabs.list'), icon: <ListOrdered /> },
           { value: 'dice', label: t('tabs.dice'), icon: <Dices /> },
+          { value: 'wheel', label: t('ui.wheelTab'), icon: <Disc3 /> },
         ]}
       />
       <div className="min-h-0 flex-1">
@@ -35,6 +37,9 @@ export function RandomTool() {
         </div>
         <div className="h-full" hidden={tab !== 'dice'}>
           <DiceTab seed={seed} setSeed={setSeed} />
+        </div>
+        <div className="h-full" hidden={tab !== 'wheel'}>
+          <WheelTab seed={seed} setSeed={setSeed} />
         </div>
       </div>
     </div>
