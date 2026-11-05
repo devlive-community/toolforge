@@ -1,0 +1,49 @@
+{
+  "name": "证件照制作",
+  "description": "证件照规格化处理：内置一寸/二寸/小二寸/签证等规格（300DPI 像素换算），按比例中心裁切，采样四角主色做色距阈值背景替换，可生成 6 寸相纸排版。人像主体检测（头高对齐）首版不含。",
+  "api": {
+    "specs": {
+      "summary": "列出证件照规格"
+    },
+    "compose": {
+      "summary": "按规格生成证件照",
+      "spec": "规格 id",
+      "imagePath": "照片路径",
+      "background": "目标背景色（#rrggbb，默认白）",
+      "layout": "生成 6 寸相纸排版",
+      "threshold": "背景色距阈值（0-120，默认 60）"
+    }
+  },
+  "specs": {
+    "one_inch": "一寸 25×35mm",
+    "two_inch": "二寸 35×49mm",
+    "small_two_inch": "小二寸 33×48mm",
+    "visa_35x45": "签证 35×45mm",
+    "exam_standard": "考试报名 33×48mm",
+    "resume_square": "简历方图 35×35mm"
+  },
+  "errors": {
+    "photo.unknown_spec": "未知规格",
+    "photo.unknown_format": "无法识别的图片格式",
+    "photo.read_failed": "照片读取失败",
+    "photo.bad_image": "照片解析失败",
+    "photo.too_large": "照片超过 16MB",
+    "photo.too_small": "照片太小（至少 50px）",
+    "photo.bad_color": "背景色必须是 #rrggbb",
+    "photo.encode_failed": "PNG 编码失败"
+  },
+  "ui": {
+    "spec": "规格",
+    "pick": "选择照片",
+    "path": "照片路径",
+    "background": "背景色",
+    "threshold": "阈值",
+    "layout": "6 寸排版",
+    "compose": "生成",
+    "replaced": "背景替换 {{count}}%",
+    "download": "下载 PNG",
+    "downloadLayout": "下载排版",
+    "corpusNote": "整图居中裁切，未做人像主体检测；发丝边缘未做羽化",
+    "empty": "选择照片后点「生成」"
+  }
+}
