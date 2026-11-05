@@ -1,6 +1,6 @@
 {
   "id": "org.devlive.toolforge.mock-data",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "name": "i18n:name",
   "description": "i18n:description",
   "category": "dev",
@@ -65,7 +65,10 @@
               "description": "i18n:api.generate.locale",
               "enum": [
                 "zh-cn",
-                "en-us"
+                "en-us",
+                "ja-jp",
+                "de-de",
+                "en-gb"
               ],
               "default": "en-us"
             },
@@ -149,7 +152,10 @@
               "description": "i18n:api.save.locale",
               "enum": [
                 "zh-cn",
-                "en-us"
+                "en-us",
+                "ja-jp",
+                "de-de",
+                "en-gb"
               ],
               "default": "en-us"
             },

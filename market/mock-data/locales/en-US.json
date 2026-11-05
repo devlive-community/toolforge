@@ -21,7 +21,10 @@
     "table": "Table name",
     "seed": "Seed",
     "seedHint": "The same seed and fields always give the same data",
-    "shuffle": "New random seed"
+    "shuffle": "New random seed",
+    "japanese": "Japanese",
+    "german": "German",
+    "gb": "English (UK)"
   },
   "fields": {
     "title": "Fields",

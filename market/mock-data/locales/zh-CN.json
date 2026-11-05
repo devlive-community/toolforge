@@ -21,7 +21,10 @@
     "table": "表名",
     "seed": "种子",
     "seedHint": "相同的种子与字段总是生成相同的数据",
-    "shuffle": "换一个随机种子"
+    "shuffle": "换一个随机种子",
+    "japanese": "日语",
+    "german": "德语",
+    "gb": "英语（英）"
   },
   "fields": {
     "title": "字段",

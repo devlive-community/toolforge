@@ -19,6 +19,9 @@ pub const MAX_FIELDS: usize = 50;
 pub enum Locale {
     ZhCn,
     EnUs,
+    JaJp,
+    DeDe,
+    EnGb,
 }
 
 #[derive(Debug, Clone, Copy, Deserialize, Serialize, PartialEq, Eq)]
@@ -256,7 +259,7 @@ fn person(rng: &mut ChaCha8Rng, locale: Locale, age: (u32, u32), today: Date) ->
                 street_no: rng.random_range(1..=999),
             }
         }
-        Locale::EnUs => {
+        Locale::EnUs | Locale::JaJp | Locale::DeDe | Locale::EnGb => {
             let first = *pick(rng, if male { EN_FIRST_MALE } else { EN_FIRST_FEMALE });
             let last = *pick(rng, EN_LAST);
             Person {
@@ -266,6 +269,7 @@ fn person(rng: &mut ChaCha8Rng, locale: Locale, age: (u32, u32), today: Date) ->
                 handle: format!("{}.{}", first.to_lowercase(), last.to_lowercase()),
                 male,
                 birthday,
+                // 日/德/英的地区索引按各自表长取模（见 Address/Phone/Zip）
                 region: rng.random_range(0..EN_CITIES.len()),
                 street_no: rng.random_range(1..=9999),
             }
@@ -288,7 +292,7 @@ fn sentence(rng: &mut ChaCha8Rng, locale: Locale) -> String {
             let words: String = (0..count).map(|_| *pick(rng, ZH_WORDS)).collect();
             format!("{words}。")
         }
-        Locale::EnUs => {
+        Locale::EnUs | Locale::JaJp | Locale::DeDe | Locale::EnGb => {
             let words: Vec<&str> = (0..count).map(|_| *pick(rng, EN_WORDS)).collect();
             let text = words.join(" ");
             let mut chars = text.chars();
@@ -353,14 +357,27 @@ fn value(
             );
             text(format!("{}{}@{domain}", p.handle, rng.random_range(1..=99)))
         }
-        Kind::Phone => {
-            if zh {
+        Kind::Phone => match locale {
+            Locale::ZhCn => {
                 let prefix = pick(rng, ZH_MOBILE_PREFIXES);
                 text(format!(
                     "{prefix}{:08}",
                     rng.random_range(0..100_000_000u32)
                 ))
-            } else {
+            }
+            Locale::JaJp => text(format!(
+                "+81 {:02}-{:04}-{:04}",
+                pick(rng, &["3", "6", "52", "92"]),
+                rng.random_range(1000..9999u32),
+                rng.random_range(1000..9999u32)
+            )),
+            Locale::DeDe => text(format!(
+                "+49 {:03} {:07}",
+                rng.random_range(100..999u32),
+                rng.random_range(0..10_000_000u32)
+            )),
+            Locale::EnGb => text(format!("+44 7{:09}", rng.random_range(0..1_000_000_000u32))),
+            Locale::EnUs => {
                 let area = EN_CITIES[p.region].4;
                 text(format!(
                     "({area}) {:03}-{:04}",
@@ -368,7 +385,7 @@ fn value(
                     rng.random_range(0..10_000u32)
                 ))
             }
-        }
+        },
         Kind::IdCard => {
             if zh {
                 let region = ZH_REGIONS[p.region].code;
@@ -453,13 +470,18 @@ fn value(
         } else {
             EN_CITIES[p.region].1.into()
         }),
-        Kind::City => text(if zh {
-            ZH_REGIONS[p.region].city.into()
-        } else {
-            EN_CITIES[p.region].0.into()
+        Kind::City => text(match locale {
+            Locale::ZhCn => ZH_REGIONS[p.region].city.into(),
+            Locale::JaJp => {
+                let region = &JA_REGIONS[p.region % JA_REGIONS.len()];
+                format!("{}{}", region.0, region.1)
+            }
+            Locale::DeDe => DE_REGIONS[p.region % DE_REGIONS.len()].1.into(),
+            Locale::EnGb => GB_CITIES[p.region % GB_CITIES.len()].0.into(),
+            Locale::EnUs => EN_CITIES[p.region].0.into(),
         }),
-        Kind::Address => {
-            if zh {
+        Kind::Address => match locale {
+            Locale::ZhCn => {
                 let region = &ZH_REGIONS[p.region];
                 let city = if region.province == region.city {
                     ""
@@ -477,7 +499,47 @@ fn value(
                     rng.random_range(1..=30),
                     rng.random_range(101..=2808)
                 ))
-            } else {
+            }
+            Locale::JaJp => {
+                let region = &JA_REGIONS[p.region % JA_REGIONS.len()];
+                text(format!(
+                    "〒{}-{:04} {}{}{}{:01}丁目{:02}号",
+                    region.2,
+                    rng.random_range(0..10000u32),
+                    region.0,
+                    region.1,
+                    pick(rng, JA_STREETS),
+                    rng.random_range(1..=7),
+                    rng.random_range(1..=20)
+                ))
+            }
+            Locale::DeDe => {
+                let region = &DE_REGIONS[p.region % DE_REGIONS.len()];
+                text(format!(
+                    "{} {}{:02}, {} {}",
+                    pick(rng, DE_STREETS),
+                    p.street_no,
+                    rng.random_range(0..9),
+                    region.0,
+                    region.1
+                ))
+            }
+            Locale::EnGb => {
+                let region = &GB_CITIES[p.region % GB_CITIES.len()];
+                text(format!(
+                    "{} {} {}, {} {}{:01}{:01}{}{}",
+                    p.street_no,
+                    pick(rng, GB_STREETS),
+                    pick(rng, &["Road", "Street", "Avenue", "Lane"]),
+                    region.0,
+                    region.1,
+                    rng.random_range(0..9),
+                    rng.random_range(0..9),
+                    (b'A' + rng.random_range(0..26u8)) as char,
+                    (b'A' + rng.random_range(0..26u8)) as char,
+                ))
+            }
+            Locale::EnUs => {
                 let (city, _, state, zip, _) = EN_CITIES[p.region];
                 let street = pick(rng, EN_STREETS);
                 let suffix = pick(rng, EN_STREET_SUFFIXES);
@@ -487,16 +549,37 @@ fn value(
                     rng.random_range(0..100)
                 ))
             }
-        }
-        Kind::Zip => text(if zh {
-            format!(
+        },
+        Kind::Zip => match locale {
+            Locale::ZhCn => text(format!(
                 "{}{:02}",
                 ZH_REGIONS[p.region].zip,
                 rng.random_range(0..100)
-            )
-        } else {
-            format!("{}{:02}", EN_CITIES[p.region].3, rng.random_range(0..100))
-        }),
+            )),
+            Locale::JaJp => {
+                let region = &JA_REGIONS[p.region % JA_REGIONS.len()];
+                text(format!("{}-{:04}", region.2, rng.random_range(0..10000u32)))
+            }
+            Locale::DeDe => {
+                let region = &DE_REGIONS[p.region % DE_REGIONS.len()];
+                text(region.0.into())
+            }
+            Locale::EnGb => {
+                let region = &GB_CITIES[p.region % GB_CITIES.len()];
+                text(format!(
+                    "{}{:01}{}{}",
+                    region.1,
+                    rng.random_range(0..9),
+                    (b'A' + rng.random_range(0..26u8)) as char,
+                    (b'A' + rng.random_range(0..26u8)) as char
+                ))
+            }
+            Locale::EnUs => text(format!(
+                "{}{:02}",
+                EN_CITIES[p.region].3,
+                rng.random_range(0..100)
+            )),
+        },
         Kind::Company => text(if zh {
             let city = ZH_REGIONS[p.region].city.trim_end_matches('市');
             format!(
