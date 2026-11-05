@@ -8737,6 +8737,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "tfm-chat-mockup"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tf-plugin-api",
+ "tf-plugin-guest",
+]
+
+[[package]]
 name = "tfm-chores"
 version = "0.1.0"
 dependencies = [
@@ -8885,6 +8895,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "tfm-device-mockup"
+version = "0.1.0"
+dependencies = [
+ "image",
+ "serde",
+ "serde_json",
+ "tf-plugin-api",
+ "tf-plugin-guest",
+]
+
+[[package]]
 name = "tfm-dockerfile-lint"
 version = "0.1.0"
 dependencies = [
@@ -8965,6 +8986,17 @@ dependencies = [
 name = "tfm-expense-splitter"
 version = "0.1.0"
 dependencies = [
+ "serde",
+ "serde_json",
+ "tf-plugin-api",
+ "tf-plugin-guest",
+]
+
+[[package]]
+name = "tfm-festival-avatar"
+version = "0.1.0"
+dependencies = [
+ "image",
  "serde",
  "serde_json",
  "tf-plugin-api",
@@ -9084,6 +9116,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "tfm-git-hooks-manager"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tf-plugin-api",
+ "tf-plugin-guest",
+]
+
+[[package]]
 name = "tfm-gitignore"
 version = "0.1.0"
 dependencies = [
@@ -9191,6 +9233,16 @@ dependencies = [
 
 [[package]]
 name = "tfm-icu-lint"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tf-plugin-api",
+ "tf-plugin-guest",
+]
+
+[[package]]
+name = "tfm-idiom-reference"
 version = "0.1.0"
 dependencies = [
  "serde",
@@ -9517,6 +9569,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "tfm-name-generator"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tf-plugin-api",
+ "tf-plugin-guest",
+]
+
+[[package]]
+name = "tfm-native-deps-inspector"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tf-plugin-api",
+ "tf-plugin-guest",
+]
+
+[[package]]
 name = "tfm-nginx-config-generator"
 version = "0.1.0"
 dependencies = [
@@ -9808,6 +9880,18 @@ dependencies = [
 name = "tfm-robots-sitemap"
 version = "0.1.0"
 dependencies = [
+ "serde",
+ "serde_json",
+ "tf-plugin-api",
+ "tf-plugin-guest",
+]
+
+[[package]]
+name = "tfm-saml-inspector"
+version = "0.1.0"
+dependencies = [
+ "flate2",
+ "roxmltree",
  "serde",
  "serde_json",
  "tf-plugin-api",
@@ -10135,6 +10219,16 @@ dependencies = [
  "tf-plugin-guest",
  "ulid",
  "uuid",
+]
+
+[[package]]
+name = "tfm-verse-checker"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tf-plugin-api",
+ "tf-plugin-guest",
 ]
 
 [[package]]
