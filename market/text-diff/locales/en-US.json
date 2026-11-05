@@ -66,5 +66,8 @@
       "ignoreWhitespace": "Ignore whitespace changes",
       "ignorePatterns": "Regular expressions for lines to ignore"
     }
-  }
+  },
+  "openFile": "Open file",
+  "fileFilter": "Text files",
+  "loadFailed": "Failed to load"
 }
