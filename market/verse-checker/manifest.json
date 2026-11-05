@@ -1,0 +1,80 @@
+{
+  "id": "org.devlive.toolforge.verse-checker",
+  "version": "0.1.0",
+  "name": "i18n:name",
+  "description": "i18n:description",
+  "category": "text",
+  "keywords": [
+    "poetry",
+    "verse",
+    "格律",
+    "平仄",
+    "近体诗"
+  ],
+  "accent": "amber",
+  "locales": [
+    "zh-CN",
+    "en-US"
+  ],
+  "minAppVersion": "0.2.0",
+  "permissions": [],
+  "functions": {
+    "check": {
+      "history": true,
+      "interface": {
+        "expose": [
+          "cli",
+          "agent"
+        ],
+        "summary": "i18n:api.check.summary",
+        "effect": "read",
+        "params": {
+          "type": "object",
+          "required": [
+            "lines",
+            "form",
+            "start"
+          ],
+          "properties": {
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "i18n:api.check.lines"
+            },
+            "form": {
+              "type": "string",
+              "description": "i18n:api.check.form",
+              "enum": [
+                "wujue",
+                "qijue",
+                "wulu",
+                "qilu"
+              ],
+              "x-positional": 0
+            },
+            "start": {
+              "type": "string",
+              "description": "i18n:api.check.start",
+              "enum": [
+                "ping",
+                "ze"
+              ],
+              "default": "ping"
+            },
+            "firstRhyme": {
+              "type": "boolean",
+              "description": "i18n:api.check.firstRhyme",
+              "default": false
+            }
+          }
+        },
+        "examples": [
+          "tfp-verse-checker check wujue --lines 青山明月静 --lines 落日下江流"
+        ]
+      }
+    }
+  },
+  "sensitive": false
+}
