@@ -1,0 +1,31 @@
+{
+  "name": "伪静态规则生成器",
+  "description": "把动态 URL 映射为 SEO 友好的静态形式并生成重写规则：Nginx / Apache .htaccess / IIS web.config 三种输出，支持多参数、数字段 {name:d} 与可选段 {?name}，含动态→静态 301。",
+  "api": {
+    "generate": {
+      "summary": "由映射模式生成伪静态重写规则",
+      "rules": "映射规则（每条 动态URL|静态URL，占位符 {name} / {name:d} / {?name}）",
+      "namePrefix": "IIS 规则名前缀（默认 rule）"
+    }
+  },
+  "errors": {
+    "rewrite.empty_rules": "规则列表为空",
+    "rewrite.too_many": "规则超过 100 条",
+    "rewrite.bad_rule": "规则格式必须是 动态URL|静态URL",
+    "rewrite.empty_pattern": "模式为空",
+    "rewrite.empty_placeholder": "占位符为空",
+    "rewrite.unknown_param": "查询参数在静态形式中没有对应占位符"
+  },
+  "ui": {
+    "rules": "映射规则（每行 动态|静态）",
+    "hint": "示例：/product.php?id={id:d}|/product/{id}",
+    "generate": "生成",
+    "nginx": "Nginx",
+    "apache": "Apache .htaccess",
+    "iis": "IIS web.config",
+    "copy": "复制",
+    "empty": "输入规则后点「生成」",
+    "saved": "已保存",
+    "download": "下载"
+  }
+}
