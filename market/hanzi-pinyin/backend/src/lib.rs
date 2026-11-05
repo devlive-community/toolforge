@@ -421,7 +421,7 @@ pub fn variable(args: VariableArgs) -> PluginResult<VariableOutput> {
     // 分词：连续汉字段 → 每字一个拼音 token；连续 ASCII 字母/数字段 → 一个 token
     let mut hanzi_run: Vec<String> = Vec::new();
     let mut ascii_run: String = String::new();
-    let mut flush_hanzi = |tokens: &mut Vec<String>, run: &mut Vec<String>| {
+    let flush_hanzi = |tokens: &mut Vec<String>, run: &mut Vec<String>| {
         for syllable in run.drain(..) {
             tokens.push(tone_plain(&syllable));
         }
