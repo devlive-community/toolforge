@@ -25,7 +25,8 @@
     "energy": "Energy",
     "power": "Power",
     "angle": "Angle",
-    "frequency": "Frequency"
+    "frequency": "Frequency",
+    "currency": "Currency"
   },
   "units": {
     "nm": "Nanometer",
@@ -152,7 +153,27 @@
     "khz": "Kilohertz",
     "mhz": "Megahertz",
     "ghz": "Gigahertz",
-    "rpm": "Revolutions per minute"
+    "rpm": "Revolutions per minute",
+    "cny": "Chinese Yuan",
+    "usd": "US Dollar",
+    "eur": "Euro",
+    "gbp": "British Pound",
+    "jpy": "Japanese Yen",
+    "krw": "Korean Won",
+    "hkd": "Hong Kong Dollar",
+    "twd": "New Taiwan Dollar",
+    "sgd": "Singapore Dollar",
+    "aud": "Australian Dollar",
+    "cad": "Canadian Dollar",
+    "chf": "Swiss Franc",
+    "rub": "Russian Ruble",
+    "inr": "Indian Rupee",
+    "thb": "Thai Baht",
+    "myr": "Malaysian Ringgit",
+    "vnd": "Vietnamese Dong",
+    "php": "Philippine Peso",
+    "nzd": "New Zealand Dollar",
+    "brl": "Brazilian Real"
   },
   "input": {
     "value": "Value",
@@ -189,5 +210,13 @@
       "symbol": "Symbol",
       "value": "Value"
     }
+  },
+  "ui": {
+    "categories.label": "Category",
+    "fromUnit": "From",
+    "value": "Value",
+    "precision": "Digits",
+    "results": "Results",
+    "fxNote": "Currency uses built-in snapshot rates ({{date}}), estimates only"
   }
 }

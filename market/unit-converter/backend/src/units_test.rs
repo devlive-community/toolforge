@@ -116,3 +116,46 @@ fn rejects_unknown_ids() {
     assert_eq!(err("nope", "m"), "unit.unknown_category");
     assert_eq!(err("length", "kg"), "unit.unknown_unit");
 }
+
+#[test]
+fn currency_category_converts_via_cny() {
+    let out = convert(Args {
+        category: "currency".into(),
+        from: "usd".into(),
+        value: "100".into(),
+        precision: 2,
+    })
+    .unwrap();
+    assert_eq!(out.category, "currency");
+    let usd_to_cny = out.results.iter().find(|r| r.unit == "cny").unwrap();
+    assert_eq!(usd_to_cny.value, "710");
+}
+
+#[test]
+fn currency_rates_roundtrip_within_snapshot() {
+    let out = convert(Args {
+        category: "currency".into(),
+        from: "usd".into(),
+        value: "1".into(),
+        precision: 6,
+    })
+    .unwrap();
+    let to_eur = out
+        .results
+        .iter()
+        .find(|r| r.unit == "eur")
+        .unwrap()
+        .value
+        .parse::<f64>()
+        .unwrap();
+    // 1 USD = 7.1 CNY；1 EUR = 7.7 CNY → 0.922...；快照比例校验
+    assert!((to_eur - 7.1 / 7.7).abs() < 1e-4, "usd→eur = {to_eur}");
+}
+
+#[test]
+fn catalog_notes_currency_snapshot() {
+    let catalog = catalog();
+    let currency = catalog.iter().find(|c| c.id == "currency").unwrap();
+    assert_eq!(currency.note, "2026-11-04");
+    assert!(currency.units.len() >= 18);
+}
