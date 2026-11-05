@@ -1,0 +1,54 @@
+{
+  "name": "CSS Selector Inspector",
+  "description": "Parse CSS selector structure and specificity: compound splitting (descendant/child/sibling combinators), (a,b,c) specificity (:not/:is take the highest argument, :where is zero), per-item explanation and warnings for over-qualification and universal selectors.",
+  "api": {
+    "analyze": {
+      "summary": "Parse a selector and compute its specificity",
+      "selector": "Selector text"
+    }
+  },
+  "simple": {
+    "type": "Type/universal",
+    "id": "ID",
+    "class": "Class",
+    "attribute": "Attribute",
+    "pseudoClass": "Pseudo-class",
+    "pseudoElement": "Pseudo-element"
+  },
+  "combinator": {
+    "none": "",
+    "descendant": "descendant",
+    "child": "child",
+    "sibling": "subsequent sibling",
+    "next-sibling": "next sibling"
+  },
+  "warning": {
+    "deep_nesting": "Deep nesting ({{count}} compounds)",
+    "tag_with_id": "Tag before an ID is redundant",
+    "universal_selector": "Contains a universal selector"
+  },
+  "equals": {
+    "one_id": "Specificity equals one ID",
+    "one_class": "Specificity equals one class",
+    "two_classes": "Specificity equals two classes",
+    "one_type": "Specificity equals one type",
+    "zero": "Zero specificity",
+    "other": ""
+  },
+  "errors": {
+    "sel.empty_selector": "Selector is empty",
+    "sel.too_long": "Selector exceeds 1000 chars",
+    "sel.empty_simple": "Empty simple selector",
+    "sel.bad_attribute": "Attribute selector missing closing bracket",
+    "sel.bad_simple": "Unrecognized simple selector"
+  },
+  "ui": {
+    "input": "Selector",
+    "analyze": "Analyze",
+    "specificity": "Specificity (a,b,c)",
+    "compounds": "Structure",
+    "warnings": "Warnings",
+    "noWarnings": "No warnings",
+    "empty": "Enter a selector and press Analyze"
+  }
+}

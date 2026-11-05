@@ -1,0 +1,52 @@
+{
+  "id": "org.devlive.toolforge.css-selector-inspector",
+  "version": "0.1.0",
+  "name": "i18n:name",
+  "description": "i18n:description",
+  "category": "dev",
+  "keywords": [
+    "css",
+    "selector",
+    "specificity",
+    "选择器",
+    "特异性"
+  ],
+  "accent": "pink",
+  "locales": [
+    "zh-CN",
+    "en-US"
+  ],
+  "minAppVersion": "0.2.0",
+  "permissions": [],
+  "functions": {
+    "analyze": {
+      "history": true,
+      "interface": {
+        "expose": [
+          "cli",
+          "agent"
+        ],
+        "summary": "i18n:api.analyze.summary",
+        "effect": "read",
+        "params": {
+          "type": "object",
+          "required": [
+            "selector"
+          ],
+          "properties": {
+            "selector": {
+              "type": "string",
+              "description": "i18n:api.analyze.selector",
+              "x-stdin": true,
+              "x-positional": 0
+            }
+          }
+        },
+        "examples": [
+          "tfp-css-selector-inspector analyze '#app .list > li.active'"
+        ]
+      }
+    }
+  },
+  "sensitive": false
+}

@@ -1,0 +1,54 @@
+{
+  "name": "CSS 选择器检查器",
+  "description": "解析 CSS 选择器结构与特异性：复合段拆分（后代/子/相邻/兄弟组合器）、(a,b,c) 特异性计算（:not/:is 取参数最高值，:where 恒零）、逐项解释与过度限定/通用选择器等告警。",
+  "api": {
+    "analyze": {
+      "summary": "解析选择器并计算特异性",
+      "selector": "选择器文本"
+    }
+  },
+  "simple": {
+    "type": "类型/通配",
+    "id": "ID",
+    "class": "类",
+    "attribute": "属性",
+    "pseudoClass": "伪类",
+    "pseudoElement": "伪元素"
+  },
+  "combinator": {
+    "none": "",
+    "descendant": "后代",
+    "child": "子级",
+    "sibling": "后继兄弟",
+    "next-sibling": "相邻兄弟"
+  },
+  "warning": {
+    "deep_nesting": "嵌套过深（{{count}} 段），可考虑降低耦合",
+    "tag_with_id": "ID 前的标签是多余的",
+    "universal_selector": "包含通配选择器"
+  },
+  "equals": {
+    "one_id": "特异性等价于 1 个 ID",
+    "one_class": "特异性等价于 1 个类",
+    "two_classes": "特异性等价于 2 个类",
+    "one_type": "特异性等价于 1 个类型",
+    "zero": "零特异性",
+    "other": ""
+  },
+  "errors": {
+    "sel.empty_selector": "选择器为空",
+    "sel.too_long": "选择器超过 1000 字",
+    "sel.empty_simple": "空的简单选择器",
+    "sel.bad_attribute": "属性选择器缺少右括号",
+    "sel.bad_simple": "无法识别的简单选择器"
+  },
+  "ui": {
+    "input": "选择器",
+    "analyze": "分析",
+    "specificity": "特异性 (a,b,c)",
+    "compounds": "结构",
+    "warnings": "告警",
+    "noWarnings": "无告警",
+    "empty": "输入选择器后点「分析」"
+  }
+}
