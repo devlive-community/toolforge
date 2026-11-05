@@ -73,7 +73,7 @@ fn regional_word_wins_over_char_mapping() {
 fn unmapped_chars_pass_through() {
     let out = out("s2t", "AB12 你好");
     assert!(out.result.contains("AB12"));
-    assert_eq!(out.char_hits, 2);
+    assert_eq!(out.char_hits, 1, "好 is same-form; 爱-style pairs only");
 }
 
 #[test]
