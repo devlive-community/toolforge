@@ -1,0 +1,64 @@
+{
+  "id": "org.devlive.toolforge.saml-inspector",
+  "version": "0.1.0",
+  "name": "i18n:name",
+  "description": "i18n:description",
+  "category": "dev",
+  "keywords": [
+    "saml",
+    "sso",
+    "sso",
+    "单点登录",
+    "调试"
+  ],
+  "accent": "violet",
+  "locales": [
+    "zh-CN",
+    "en-US"
+  ],
+  "minAppVersion": "0.2.0",
+  "permissions": [],
+  "functions": {
+    "decode": {
+      "history": true,
+      "interface": {
+        "expose": [
+          "cli",
+          "agent"
+        ],
+        "summary": "i18n:api.decode.summary",
+        "effect": "read",
+        "params": {
+          "type": "object",
+          "required": [
+            "input"
+          ],
+          "properties": {
+            "input": {
+              "type": "string",
+              "description": "i18n:api.decode.input",
+              "x-stdin": true,
+              "x-positional": 0
+            },
+            "expectedAcs": {
+              "type": "string",
+              "description": "i18n:api.decode.expectedAcs"
+            },
+            "expectedAudience": {
+              "type": "string",
+              "description": "i18n:api.decode.expectedAudience"
+            },
+            "now": {
+              "type": "string",
+              "description": "i18n:api.decode.now"
+            }
+          }
+        },
+        "examples": [
+          "cat saml-response.txt | tfp-saml-inspector decode --expectedAcs https://sp.example.com/acs"
+        ]
+      }
+    }
+  },
+  "sensitive": false
+}
