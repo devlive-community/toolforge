@@ -1,2 +1,6 @@
 [alias]
 xtask = "run --quiet --package xtask --"
+
+[build]
+# Limit peak memory when compiling large Rust dependencies and linking.
+jobs = 2

@@ -36,6 +36,8 @@ const CALL_TICKS: u64 = 300;
 /// 任务不设超时（取消由插件轮询 is-cancelled 完成）
 const TASK_TICKS: u64 = u64::MAX / 2;
 const MEMORY_LIMIT: usize = 1 << 30;
+const MEMORY_RESERVATION: u64 = 32 << 20;
+const MEMORY_GROWTH_RESERVATION: u64 = 64 << 20;
 /// 单次 read-file 的上限
 const MAX_READ: u32 = 4 * 1024 * 1024;
 pub const FS_PERMISSION: &str = "fs:user-selected";
@@ -60,6 +62,12 @@ fn engine() -> &'static Engine {
         let mut config = Config::new();
         config.wasm_component_model(true);
         config.epoch_interruption(true);
+        // 每个已加载插件都保留实例。默认每个线性内存预留 4 GiB 地址空间，
+        // 插件多时会累积到数百 GiB。缩小预留，内存仍可增长至 Store 的上限。
+        config.memory_reservation(MEMORY_RESERVATION);
+        config.memory_reservation_for_growth(MEMORY_GROWTH_RESERVATION);
+        // 启动或升级时可能需要重编译大量插件，限制单次 JIT 编译的内存峰值。
+        config.parallel_compilation(false);
         let engine = Engine::new(&config).expect("valid wasmtime config");
         let ticker = engine.clone();
         std::thread::Builder::new()
@@ -450,14 +458,13 @@ fn write_cache(component: &Component, path: &Path) {
 }
 
 impl WasmPlugin {
-    /// 编译组件并检查导出；实例在第一次调用时创建
+    /// 编译组件并实例化，加载时即可发现不兼容的导入或导出
     pub fn load(manifest: Manifest, wasm: &[u8]) -> PluginResult<Self> {
         Self::load_cached(manifest, wasm, None)
     }
 
     /// 带编译缓存加载：cache 存在则直接反序列化（毫秒级），未命中时编译并写回。
-    /// 启动时要加载大量在线插件，Cranelift 编译每个都会占满所有核心，
-    /// 缓存把重复启动的编译成本降为零
+    /// 兼容的缓存可避免每次启动重新编译在线插件。
     pub fn load_cached(
         manifest: Manifest,
         wasm: &[u8],
