@@ -201,7 +201,7 @@ fn render_argument(
                     None => {
                         // 落到 other 或原样输出占位
                         match branches.iter().find(|(key, _)| key == "other") {
-                            Some((key, content)) => {
+                            Some((_, content)) => {
                                 used.push(format!("{name}=other(fallback)"));
                                 let inner_chars: Vec<char> = content.chars().collect();
                                 render(&inner_chars, sample, used, missing)
