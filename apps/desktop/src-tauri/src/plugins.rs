@@ -47,6 +47,7 @@ pub fn builtin_for(os: &str) -> PluginRegistry {
     registry.register_for(Arc::new(tfp_doc_converter::DocConverter::default()), os);
     registry.register_for(Arc::new(tfp_context_menu::ContextMenu::default()), os);
     registry.register_for(Arc::new(tfp_input_stats::InputStats::default()), os);
+    registry.register_for(Arc::new(tfp_ai_writer::AiWriter::default()), os);
     registry
 }
 

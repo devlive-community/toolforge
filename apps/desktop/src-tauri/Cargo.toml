@@ -37,6 +37,7 @@ httpdate = "1"
 tf-wasm.workspace = true
 tf-plugin-api.workspace = true
 tfp-archive.workspace = true
+tfp-ai-writer.workspace = true
 tfp-background-remover.workspace = true
 tfp-barcode.workspace = true
 tfp-batch-rename.workspace = true
