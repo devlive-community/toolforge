@@ -24,11 +24,22 @@ jobs:
           # 插件 manifest 检查以最近的 v* 标签为基准
           fetch-depth: 0
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          # 插件版本检查按插件后端的 WASM 目标解析依赖（cargo tree）
+          targets: wasm32-wasip2
       - uses: Swatinem/rust-cache@v2
         with:
           key: xtask
       - name: Scan conventions
         run: cargo xtask check rules
+      # 已发布的在线插件改了输入却没有递增版本，合入 dev 后发布必然失败：在 PR 里就报出来。
+      # 基准是 merge-base，只看本 PR 带来的改动；修复方式见失败输出（手动改版本或 --fix）
+      - name: Published plugins bump their version
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_REF: ${{ github.base_ref }}
+        run: cargo xtask plugin versions --base "$(git merge-base "origin/$BASE_REF" HEAD)"
       - name: Lint shell scripts
         run: shellcheck scripts/*.sh
 

@@ -92,7 +92,7 @@ jobs:
             echo '::error::Cannot read COS catalog through COSCLI; first publication requires a bootstrap run'; exit 1
           fi
           python3 - <<'PY'
-          import hashlib, json, os, pathlib, re, subprocess, tomllib
+          import hashlib, json, os, pathlib, re, subprocess
           root = pathlib.Path('dist/plugins')
           assets = {a['name'] for a in json.loads((root / 'previous-release.json').read_text())['assets']}
           prior_path = pathlib.Path(os.environ['RUNNER_TEMP']) / 'prior-catalog.json'
@@ -114,92 +114,16 @@ jobs:
                   if target.stat().st_size != item['size'] or hashlib.sha256(target.read_bytes()).hexdigest() != item['sha256']:
                       raise SystemExit('Cannot recover verified historical COS bytes')
                   assets.add(name)
-          # Compare what each WASM backend really compiles, not the workspace-wide
-          # Cargo.lock. The lock keys a crate by name only while one version
-          # exists, and merges every member's features into each entry: a second
-          # major version or a feature enabled by another crate (native App or
-          # another plugin) would otherwise force unrelated plugins to re-version.
-          # `xtask plugin pack` runs `cargo build -p <backend> --target
-          # wasm32-wasip2`, so `cargo tree` with the same selection resolves the
-          # same packages, versions and features, on both commits.
-          def build_inputs(checkout, slug):
-              checkout = pathlib.Path(checkout).resolve()
-              manifest = checkout / 'market' / slug / 'backend' / 'Cargo.toml'
-              if not manifest.exists():
-                  return None
-              crate = tomllib.loads(manifest.read_text())['package']['name']
-              tree = subprocess.check_output(['cargo', 'tree', '--locked', '-q', '-p', crate, '--target', 'wasm32-wasip2', '-e', 'normal,build', '--prefix', 'none', '-f', '{p}|{f}'], cwd=checkout, text=True)
-              result = set()
-              for line in tree.splitlines():
-                  line = line.removesuffix(' (*)').strip()
-                  if not line:
-                      continue
-                  package, features = line.rsplit('|', 1)
-                  # Local path crates carry release metadata versions and the
-                  # checkout path: neither changes compiled plugin bytes. A
-                  # registry or git release is always a real input change.
-                  if f'({checkout}/' in package or f'({checkout})' in package:
-                      package = package.split(' ', 1)[0] + ' (local)' + (' (proc-macro)' if package.endswith('(proc-macro)') else '')
-                  result.add((package, features))
-              return result
-          # crates/tf-plugin-*/Cargo.toml are ignored by the path comparison below
-          # (release version bumps), so their dependency edits are caught here.
-          prior_checkout = None
-          if prior:
-              changed = subprocess.check_output(['git', 'diff', '--name-only', prior['sourceCommit'], 'HEAD', '--', 'Cargo.lock', 'Cargo.toml', 'crates/tf-plugin-api/Cargo.toml', 'crates/tf-plugin-guest/Cargo.toml'], text=True)
-              if changed.strip():
-                  prior_checkout = pathlib.Path(os.environ['RUNNER_TEMP']) / 'prior-source'
-                  subprocess.run(['git', 'worktree', 'add', '--force', '--detach', str(prior_checkout), prior['sourceCommit']], check=True, stdout=subprocess.DEVNULL)
-          # SDK changes listed in .github/plugin-sdk-host-only.txt only affect the host;
-          # when every commit touching the SDK since the last publication is listed,
-          # those paths do not count as inputs of already published plugins.
-          sdk_paths = ['packages/plugin-ui-sdk', 'packages/plugin-build', 'crates/tf-plugin-api', 'crates/tf-plugin-guest', 'wit']
-          host_only = set()
-          ack = pathlib.Path('.github/plugin-sdk-host-only.txt')
-          for line in ack.read_text().splitlines() if ack.exists() else []:
-              line = line.strip()
-              if not line or line.startswith('#'):
-                  continue
-              sha = line.split()[0]
-              if not re.fullmatch(r'[a-f0-9]{40}', sha):
-                  raise SystemExit(f'Invalid commit in {ack}: {sha}')
-              host_only.add(sha)
-          sdk_host_only = False
-          if prior:
-              sdk_commits = subprocess.check_output(['git', 'log', '--format=%H', f"{prior['sourceCommit']}..HEAD", '--', *sdk_paths], text=True).split()
-              sdk_host_only = bool(sdk_commits) and set(sdk_commits) <= host_only
-              if sdk_host_only:
-                  print(f'SDK changes since the last publication are host-only: {len(sdk_commits)} commit(s)')
-          pending = []
-          for path in sorted(pathlib.Path('market').glob('*/manifest.json')):
-              manifest = json.loads(path.read_text())
-              slug = path.parent.name
-              if not slug.replace('-', '').isalnum():
-                  raise SystemExit('Unsafe plugin slug')
-              name = f"{manifest['id']}-{manifest['version']}.tfp"
-              if name not in assets:
-                  pending.append(slug)
-              elif prior:
-                  watched = [str(path.parent)] + ([] if sdk_host_only else sdk_paths)
-                  changed = subprocess.check_output(['git', 'diff', '--name-only', prior['sourceCommit'], 'HEAD', '--', *watched], text=True)
-                  # pnpm-lock.yaml is deliberately absent: shared UI dependencies
-                  # load from the host bundle (window.__TF_SHARED__) and never
-                  # enter plugin bytes, so one plugin's dependency additions must
-                  # not force every published plugin to re-version.
-                  inputs = [line for line in changed.splitlines() if line not in ('crates/tf-plugin-api/Cargo.toml', 'crates/tf-plugin-guest/Cargo.toml')]
-                  dependency_changed = False
-                  if not inputs and prior_checkout:
-                      before, after = build_inputs(prior_checkout, slug), build_inputs('.', slug)
-                      dependency_changed = before is None or before != after
-                      if dependency_changed:
-                          for package, features in sorted((before or set()) ^ after):
-                              print(f"{slug}: {'+' if (package, features) in after else '-'} {package} [{features}]")
-                  for line in inputs:
-                      print(f'{slug}: changed {line}')
-                  if inputs or dependency_changed:
-                      raise SystemExit(f'{slug}: published plugin inputs changed without a version bump')
-          (root / 'pending.txt').write_text(''.join(slug + '\n' for slug in pending))
           PY
+          # Same check authors run locally and PR CI runs against the merge-base.
+          # Without a prior catalog (bootstrap) HEAD is the base: only pending is computed.
+          base=HEAD
+          if [[ -f $RUNNER_TEMP/prior-catalog.json ]]; then
+            base=$(jq -r .sourceCommit "$RUNNER_TEMP/prior-catalog.json")
+          fi
+          target/release/xtask plugin versions --base "$base" \
+            --published dist/plugins/previous-release.json --published dist/plugins/previous \
+            --pending dist/plugins/pending.txt
       - name: Build unsigned candidates without signing credentials
         run: |
           mkdir -p dist/unsigned
