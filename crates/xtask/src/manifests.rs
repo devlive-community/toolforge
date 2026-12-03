@@ -5,6 +5,7 @@
 
 use std::path::Path;
 
+use regex::Regex;
 use serde_json::Value;
 
 use crate::interfaces::{self, Plugin};
@@ -77,6 +78,73 @@ pub fn require_interfaces(slug_path: &str, manifest: &Value, baseline: Baseline<
             .any(|(path, allowed)| *path == slug_path && version == Some(*allowed))
 }
 
+/// 在线插件后端调用宿主能力所需的权限：(权限, 匹配调用的正则)。
+/// 宿主只按 manifest 声明放行，漏写时每次调用都会被拒绝
+const CAPABILITIES: &[(&str, &str)] = &[
+    (
+        "fs:user-selected",
+        r"net::(read_to_end|read_file|write_file|file_size)\b|tf_plugin_guest::net::\{[^}]*\b(read_to_end|read_file|write_file|file_size)\b",
+    ),
+    (
+        "network",
+        r"net::(send|Stream|Callback)\b|tf_plugin_guest::net::\{[^}]*\b(send|Stream|Callback)\b",
+    ),
+];
+
+/// 一段后端源码用到、需要在 manifest 中声明的权限
+pub fn required_permissions(source: &str) -> Vec<&'static str> {
+    CAPABILITIES
+        .iter()
+        .filter(|(_, pattern)| Regex::new(pattern).expect("valid pattern").is_match(source))
+        .map(|(permission, _)| *permission)
+        .collect()
+}
+
+/// 在线插件后端（不含测试文件）用到了宿主能力却没有声明对应权限
+fn permission_violations(root: &Path, slug_path: &str, manifest: &Value) -> Vec<Violation> {
+    let declared: Vec<&str> = manifest
+        .get("permissions")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .collect();
+    let mut needed: Vec<(&'static str, String)> = Vec::new();
+    let sources = walkdir::WalkDir::new(root.join(slug_path).join("backend/src"))
+        .into_iter()
+        .flatten()
+        .filter(|entry| {
+            let name = entry.file_name().to_string_lossy();
+            name.ends_with(".rs") && !name.ends_with("_test.rs")
+        });
+    for entry in sources {
+        let Ok(source) = std::fs::read_to_string(entry.path()) else {
+            continue;
+        };
+        for permission in required_permissions(&source) {
+            if !declared.contains(&permission) && !needed.iter().any(|(p, _)| *p == permission) {
+                let file = entry
+                    .path()
+                    .strip_prefix(root)
+                    .unwrap_or(entry.path())
+                    .to_string_lossy()
+                    .replace('\\', "/");
+                needed.push((permission, file));
+            }
+        }
+    }
+    needed
+        .into_iter()
+        .map(|(permission, file)| Violation {
+            rule: "plugin-permission",
+            message: format!(
+                "{file} uses a host capability that needs the `{permission}` permission"
+            ),
+            location: format!("{slug_path}/manifest.json:1"),
+        })
+        .collect()
+}
+
 /// 读取插件声明的各语言包（locales/<语言>.json）
 fn locales(dir: &Path, manifest: &Value) -> Vec<(String, Value)> {
     manifest
@@ -141,6 +209,10 @@ pub fn scan(root: &Path) -> Vec<Violation> {
             };
             violations.extend(check(&relative, &manifest, baseline));
             let slug_path = format!("{base}/{slug}");
+            // 内置插件是原生代码、不经过 WASM 权限检查，只有在线插件需要声明
+            if *base == "market" {
+                violations.extend(permission_violations(root, &slug_path, &manifest));
+            }
             let locales = locales(&root.join(&slug_path), &manifest);
             let plugin = Plugin {
                 relative: &relative,

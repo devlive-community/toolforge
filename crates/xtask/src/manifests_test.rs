@@ -73,3 +73,31 @@ fn interfaces_are_required_for_changed_plugins_except_grandfathered_versions() {
         Baseline::Missing
     ));
 }
+
+#[test]
+fn file_and_network_calls_need_permissions() {
+    assert_eq!(
+        required_permissions("let bytes = net::read_to_end(&path, MAX)?;"),
+        vec!["fs:user-selected"]
+    );
+    assert_eq!(
+        required_permissions(
+            "use tf_plugin_guest::net::{self, HttpRequest};\nnet::send(&req, None)"
+        ),
+        vec!["network"]
+    );
+    assert_eq!(
+        required_permissions("use tf_plugin_guest::net::{Stream, StreamRequest};"),
+        vec!["network"]
+    );
+    assert_eq!(
+        required_permissions("net::file_size(p)?; net::send(&r, None)?;"),
+        vec!["fs:user-selected", "network"]
+    );
+}
+
+#[test]
+fn unrelated_code_needs_no_permission() {
+    assert!(required_permissions("fn read_file_name(x: &str) {} std::fs::read(path)").is_empty());
+    assert!(required_permissions("use tf_plugin_guest::net::StreamEvent;").is_empty());
+}
