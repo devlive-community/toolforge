@@ -1,0 +1,197 @@
+{
+  "name": "Domain Lookup",
+  "description": "Look up a domain's registrar, registration and expiry dates, status, DNS and DNSSEC over RDAP, with redacted privacy data marked, one at a time or in batches",
+  "help": [
+    "Uses RDAP, the successor to WHOIS: the IANA bootstrap file points to the registry server for the TLD, then the registrar's RDAP fills in contacts. The bootstrap file is cached by ETag and only downloaded again when it changes.",
+    "A 404 from the registry means it has no such domain, which usually means it is not registered; whether you can register it is up to the registrar.",
+    "Some TLDs (such as .de and .cn) have no RDAP service, and plugins run in a sandbox that cannot use WHOIS on port 43, so only the IANA record for the TLD is shown (manager, registration URL, name servers).",
+    "Privacy data is marked from RFC 9537 redaction declarations and placeholder text such as \"REDACTED FOR PRIVACY\", along with whether the registry or the registrar redacted it. A missing field does not mean it was redacted.",
+    "Batches queue per RDAP server with one request in flight per server. Rate limits wait for Retry-After and retry; 403 is not retried. Results are cached locally for 6 hours."
+  ],
+  "tabs": {
+    "single": "Single",
+    "batch": "Batch"
+  },
+  "bootstrap": {
+    "published": "Bootstrap file {{date}}"
+  },
+  "single": {
+    "title": "Domain",
+    "placeholder": "example.com, https://例子.中国/path …",
+    "lookup": "Look up",
+    "refresh": "Look up again",
+    "empty": "Enter a domain to start",
+    "hint": "You can paste a URL too; the host name is taken from it and internationalized names are converted to Punycode",
+    "cached": "From the local cache; choose Look up again for fresh data",
+    "footer": "Data comes from the registry's and registrar's RDAP services"
+  },
+  "batch": {
+    "input": "Domains",
+    "placeholder": "One per line, or separated by commas or spaces",
+    "start": "Start",
+    "stop": "Stop",
+    "hint": "Up to 500; batches query the registry only",
+    "result": "Results",
+    "progress": "{{done}} / {{total}}",
+    "duplicates_one": "{{count}} duplicate skipped",
+    "duplicates_other": "{{count}} duplicates skipped",
+    "pending": "Queued",
+    "running": "Looking up",
+    "waiting": "Attempt {{attempt}} failed, retrying in {{seconds}} s",
+    "export": "Export",
+    "copyCsv": "Copy as CSV",
+    "saveCsv": "Save as CSV…",
+    "copied": "Copied",
+    "saved": "Saved",
+    "empty": "No results yet",
+    "emptyHint": "Enter domains on the left and choose Start"
+  },
+  "table": {
+    "domain": "Domain",
+    "result": "Result",
+    "registrar": "Registrar",
+    "expiration": "Expires",
+    "daysLeft": "Days left",
+    "status": "Status",
+    "error": "Error"
+  },
+  "outcome": {
+    "found": "Registered",
+    "notFound": "Not found",
+    "noRdap": "No RDAP",
+    "notFoundHint": "The registry ({{server}}) has no record of this domain, which usually means it is not registered. Check with a registrar whether it can be registered."
+  },
+  "expiry": {
+    "unknown": "Expiry unknown",
+    "notPublished": "Not published",
+    "expired_one": "Expired {{count}} day ago",
+    "expired_other": "Expired {{count}} days ago",
+    "left_one": "{{count}} day left",
+    "left_other": "{{count}} days left"
+  },
+  "section": {
+    "dates": "Key dates",
+    "registrar": "Registrar",
+    "status": "Status",
+    "dns": "Name servers",
+    "contacts": "Contacts",
+    "privacy": "Privacy",
+    "sources": "Sources"
+  },
+  "date": {
+    "registration": "Registered",
+    "expiration": "Expires",
+    "lastChanged": "Last changed",
+    "lastRdapUpdate": "RDAP updated"
+  },
+  "registrar": {
+    "name": "Name",
+    "ianaId": "IANA ID",
+    "abuseEmail": "Abuse email",
+    "abusePhone": "Abuse phone",
+    "none": "The response has no registrar"
+  },
+  "dnssec": {
+    "signed": "DNSSEC: signed",
+    "unsigned": "DNSSEC: unsigned",
+    "unknown": "DNSSEC: unknown"
+  },
+  "party": {
+    "registry": "Registry",
+    "registrar": "Registrar"
+  },
+  "role": {
+    "registrant": "Registrant",
+    "administrative": "Admin contact",
+    "technical": "Tech contact",
+    "billing": "Billing contact"
+  },
+  "contact": {
+    "name": "Name",
+    "organization": "Organization",
+    "email": "Email",
+    "phone": "Phone",
+    "country": "Country",
+    "none": "Nothing published",
+    "noneListed": "The response lists no contacts"
+  },
+  "privacy": {
+    "placeholder": "Redacted by the {{party}}",
+    "remarks": "Remarks say data is redacted",
+    "redactedBy": "{{field}}: redacted by the {{party}}",
+    "noneDeclared": "The response declares no redacted fields",
+    "hint": "Based on RFC 9537 declarations and placeholder text; a missing field does not mean it was redacted."
+  },
+  "method": {
+    "removal": "Removed",
+    "emptyValue": "Emptied",
+    "partialValue": "Partly redacted",
+    "replacementValue": "Replaced"
+  },
+  "raw": {
+    "title": "Raw responses",
+    "copy": "Copy JSON"
+  },
+  "noRdap": {
+    "notice": ".{{tld}} has no RDAP service. Below is the IANA record for the TLD; look up registration data on the manager's website.",
+    "registry": "TLD manager",
+    "manager": "Manager",
+    "registrationUrl": "Registration URL",
+    "registered": "Created",
+    "dns": "TLD name servers"
+  },
+  "status": {
+    "active": "Active",
+    "ok": "OK",
+    "inactive": "Inactive",
+    "clientTransferProhibited": "Registrar transfer lock",
+    "clientDeleteProhibited": "Registrar delete lock",
+    "clientUpdateProhibited": "Registrar update lock",
+    "clientRenewProhibited": "Registrar renew lock",
+    "clientHold": "Registrar hold",
+    "serverTransferProhibited": "Registry transfer lock",
+    "serverDeleteProhibited": "Registry delete lock",
+    "serverUpdateProhibited": "Registry update lock",
+    "serverRenewProhibited": "Registry renew lock",
+    "serverHold": "Registry hold",
+    "transferProhibited": "Transfer prohibited",
+    "deleteProhibited": "Delete prohibited",
+    "updateProhibited": "Update prohibited",
+    "renewProhibited": "Renew prohibited",
+    "redemptionPeriod": "Redemption period",
+    "pendingDelete": "Pending delete",
+    "pendingRestore": "Pending restore",
+    "pendingTransfer": "Pending transfer",
+    "pendingCreate": "Pending create",
+    "pendingRenew": "Pending renew",
+    "pendingUpdate": "Pending update",
+    "addPeriod": "Add grace period",
+    "autoRenewPeriod": "Auto-renew grace period",
+    "renewPeriod": "Renew grace period",
+    "transferPeriod": "Transfer grace period",
+    "associated": "Associated",
+    "locked": "Locked"
+  },
+  "errors": {
+    "domain.empty": "Enter a domain",
+    "domain.invalid": "Not a valid domain: {{input}}",
+    "domain.too_many": "Up to {{limit}} domains at a time",
+    "domain.unknown_tld": "The TLD .{{tld}} does not exist",
+    "bootstrap.failed": "Could not fetch the RDAP bootstrap file ({{detail}})",
+    "bootstrap.bad_file": "The RDAP bootstrap file is malformed",
+    "rdap.network": "Could not connect to {{host}}",
+    "rdap.bad_response": "{{host}} did not return RDAP data",
+    "rdap.rate_limited": "{{host}} is rate limiting requests; try again later",
+    "rdap.forbidden": "{{host}} refused the request (403)",
+    "rdap.failed": "{{host}} returned HTTP {{status}}",
+    "rdap.no_server": "No RDAP server is available",
+    "rdap.not_found": "The registrar has no record of this domain"
+  },
+  "api": {
+    "lookup": {
+      "summary": "Look up a domain's registrar, registration and expiry dates, status, name servers and redacted privacy data over RDAP",
+      "domain": "Domain to look up; a URL works too",
+      "followRegistrar": "Also query the registrar's RDAP for contacts; defaults to true"
+    }
+  }
+}
