@@ -1,0 +1,40 @@
+{
+  "id": "org.devlive.toolforge.ai-writer",
+  "version": "0.1.0",
+  "name": "i18n:name",
+  "description": "i18n:description",
+  "category": "text",
+  "keywords": ["ai", "llm", "writing", "polish", "proofread", "rewrite", "summarize", "translate", "qwen", "offline", "写作", "润色", "纠错", "改写", "摘要", "翻译", "扩写", "精简", "本地模型", "模型管理"],
+  "accent": "purple",
+  "locales": ["zh-CN", "en-US"],
+  "minAppVersion": "0.2.6",
+  "permissions": ["clipboard:write", "network:resources"],
+  "functions": {
+    "generate": { "task": true, "interface": false }
+  },
+  "sensitive": false,
+  "resources": [
+    {
+      "id": "qwen2.5-0.5b-instruct",
+      "urls": [
+        "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf",
+        "https://hf-mirror.com/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf",
+        "https://www.modelscope.cn/models/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/master/qwen2.5-0.5b-instruct-q4_k_m.gguf"
+      ],
+      "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+      "size": 491400032,
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "qwen2.5-1.5b-instruct",
+      "urls": [
+        "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf",
+        "https://hf-mirror.com/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf",
+        "https://www.modelscope.cn/models/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/master/qwen2.5-1.5b-instruct-q4_k_m.gguf"
+      ],
+      "sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+      "size": 1117320736,
+      "license": "Apache-2.0"
+    }
+  ]
+}

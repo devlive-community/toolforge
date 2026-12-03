@@ -6,6 +6,7 @@ import {
   Code,
   Ellipsis,
   FileDown,
+  ImageDown,
   FilePlus,
   FileText,
   FolderOpen,
@@ -26,6 +27,7 @@ import {
   TextQuote,
   X,
 } from 'lucide-react'
+import { LongImageDialog } from './LongImageDialog'
 import type { AutoSaveMode, Draft, EditorStore, Heading as OutlineHeading, Rendered, ViewMode } from './types'
 import { AUTO_SAVE_MS } from './types'
 
@@ -68,6 +70,13 @@ const PROSE = cn(
   '[&_hr]:my-6 [&_hr]:border-border [&_img]:max-w-full [&_img]:rounded-control',
   '[&_.footnote-definition]:flex [&_.footnote-definition]:gap-2 [&_.footnote-definition]:text-xs [&_.footnote-definition]:text-fg-muted',
   '[&_.footnote-definition_p]:my-0 [&_sup]:text-[0.75em]',
+  // 块级公式居中，过长时横向滚动而不是撑破预览区
+  '[&_.math-display]:my-3 [&_.math-display]:block [&_.math-display]:overflow-x-auto [&_.math-display]:py-1 [&_.math]:text-[1.05em]',
+  // 图表是浅色主题的 SVG 图片，深色模式下也放在白底卡片上保证可读
+  '[&_.mermaid]:my-3 [&_.mermaid]:flex [&_.mermaid]:justify-center [&_.mermaid]:rounded-control [&_.mermaid]:border [&_.mermaid]:border-border [&_.mermaid]:bg-white [&_.mermaid]:p-3',
+  '[&_.mermaid_img]:max-w-full [&_.mermaid_img]:rounded-none',
+  '[&_.mermaid-error]:my-3 [&_.mermaid-error]:rounded-control [&_.mermaid-error]:border [&_.mermaid-error]:border-danger [&_.mermaid-error]:p-3',
+  '[&_.mermaid-error>p]:mt-0 [&_.mermaid-error>p]:text-xs [&_.mermaid-error>p]:text-danger [&_.mermaid-error_pre]:mb-0',
 )
 
 export function MarkdownEditor() {
@@ -85,6 +94,7 @@ export function MarkdownEditor() {
   const [cursor, setCursor] = useState({ line: 1, column: 1 })
   const [pendingClose, setPendingClose] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
+  const [longImageOpen, setLongImageOpen] = useState(false)
   /** 最近一次生成的目录（含锚点校验结果），随下次生成刷新 */
   const [tocOut, setTocOut] = useState<TocOut | null>(null)
 
@@ -331,6 +341,7 @@ export function MarkdownEditor() {
           items={[
             { key: 'saveAs', label: t('file.saveAs'), icon: <Save />, onSelect: saveAs },
             { key: 'export', label: t('file.export'), icon: <FileDown />, onSelect: exportHtml },
+            { key: 'longImage', label: t('longImage.menu'), icon: <ImageDown />, disabled: !draft.text.trim(), onSelect: () => setLongImageOpen(true) },
             { key: 'styled', label: t('styled.copy'), icon: <FileDown />, onSelect: copyStyled },
             { key: 'copy', label: t('file.copyHtml'), icon: <Code />, disabled: !result, onSelect: () => result && copy(result.html) },
             ...(draft.path
@@ -542,6 +553,8 @@ export function MarkdownEditor() {
             <span>{t('stats.lines', { count: stats.lines })}</span>
             {stats.readingMinutes > 0 && <span>{t('stats.reading', { count: stats.readingMinutes })}</span>}
             {stats.tasks > 0 && <span>{t('stats.tasks', { done: stats.tasksDone, total: stats.tasks })}</span>}
+            {stats.formulas > 0 && <span>{t('stats.formulas', { count: stats.formulas })}</span>}
+            {stats.diagrams > 0 && <span>{t('stats.diagrams', { count: stats.diagrams })}</span>}
           </>
         )}
         {view !== 'preview' && <span className="ml-auto">{t('stats.cursor', cursor)}</span>}
@@ -577,6 +590,13 @@ export function MarkdownEditor() {
             </Button>
           </>
         }
+      />
+      <LongImageDialog
+        open={longImageOpen}
+        onOpenChange={setLongImageOpen}
+        source={draft.text}
+        title={draft.path ? stem(draft.path) : undefined}
+        fileName={draft.path ? stem(draft.path) : (result?.title ?? t('file.untitled'))}
       />
     </div>
   )

@@ -227,3 +227,42 @@ fn writes_files() {
         "fs.io"
     );
 }
+
+#[test]
+fn unexpected_eof_is_found_anywhere_in_the_error_chain() {
+    use std::io::{Error, ErrorKind};
+    let tls = Error::new(
+        ErrorKind::UnexpectedEof,
+        "peer closed connection without sending TLS close_notify",
+    );
+    assert!(is_unexpected_eof(&tls));
+    let wrapped = Error::other(Error::other(tls));
+    assert!(is_unexpected_eof(&wrapped));
+    assert!(!is_unexpected_eof(&Error::new(
+        ErrorKind::ConnectionReset,
+        "reset"
+    )));
+}
+
+#[test]
+fn close_delimited_bodies_end_when_the_connection_closes() {
+    use std::io::{BufRead, BufReader, Write};
+    let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+    let port = listener.local_addr().unwrap().port();
+    std::thread::spawn(move || {
+        let (stream, _) = listener.accept().unwrap();
+        let mut reader = BufReader::new(stream.try_clone().unwrap());
+        let mut line = String::new();
+        while reader.read_line(&mut line).unwrap() > 2 {
+            line.clear();
+        }
+        let mut stream = stream;
+        // 没有 Content-Length 也没有 Transfer-Encoding：响应体读到连接关闭为止
+        stream
+            .write_all(b"HTTP/1.1 404 Not Found\r\nContent-Type: application/rdap+json\r\n\r\n{}")
+            .unwrap();
+    });
+    let response = run(&get(&format!("http://127.0.0.1:{port}/domain/x.com"))).unwrap();
+    assert_eq!(response.status, 404);
+    assert_eq!(text(&response), "{}");
+}

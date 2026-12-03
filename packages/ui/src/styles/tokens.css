@@ -63,18 +63,43 @@
 
   /* 工具图标底色（渐变两端）及其上的图标色 */
   --tf-on-tile: #ffffff;
+  /* 白色图标叠加在渐变中点上的对比度均 ≥ 3:1（图形元素的 WCAG 要求） */
   --tf-tile-violet-from: #8b5cf6;
   --tf-tile-violet-to: #6d28d9;
+  --tf-tile-purple-from: #a855f7;
+  --tf-tile-purple-to: #7e22ce;
+  --tf-tile-indigo-from: #6366f1;
+  --tf-tile-indigo-to: #4338ca;
   --tf-tile-blue-from: #3b82f6;
   --tf-tile-blue-to: #1d4ed8;
+  --tf-tile-sky-from: #0ea5e9;
+  --tf-tile-sky-to: #0369a1;
+  --tf-tile-cyan-from: #06b6d4;
+  --tf-tile-cyan-to: #0e7490;
+  --tf-tile-teal-from: #14b8a6;
+  --tf-tile-teal-to: #0f766e;
+  --tf-tile-emerald-from: #10b981;
+  --tf-tile-emerald-to: #047857;
   --tf-tile-green-from: #22c55e;
   --tf-tile-green-to: #15803d;
-  --tf-tile-orange-from: #fb923c;
-  --tf-tile-orange-to: #ea580c;
+  --tf-tile-lime-from: #65a30d;
+  --tf-tile-lime-to: #3f6212;
+  --tf-tile-yellow-from: #ca8a04;
+  --tf-tile-yellow-to: #854d0e;
+  --tf-tile-amber-from: #f59e0b;
+  --tf-tile-amber-to: #b45309;
+  --tf-tile-orange-from: #f97316;
+  --tf-tile-orange-to: #c2410c;
+  --tf-tile-red-from: #ef4444;
+  --tf-tile-red-to: #b91c1c;
+  --tf-tile-rose-from: #f43f5e;
+  --tf-tile-rose-to: #be123c;
   --tf-tile-pink-from: #f472b6;
   --tf-tile-pink-to: #db2777;
-  --tf-tile-cyan-from: #22d3ee;
-  --tf-tile-cyan-to: #0891b2;
+  --tf-tile-brown-from: #a8714a;
+  --tf-tile-brown-to: #6b4226;
+  --tf-tile-gray-from: #64748b;
+  --tf-tile-gray-to: #334155;
 
   /* 支付测试卡：固定深色卡面，明暗主题下保持读数与测试标记的对比度 */
   --tf-payment-card-from: #244c43;
@@ -277,24 +302,60 @@
   z-index: 70;
 }
 
-/* 工具图标底色：tile-violet / tile-blue … */
+/* 工具图标底色：tile-violet / tile-blue …，与 manifest.accent 的取值一一对应 */
 @utility tile-violet {
   background-image: linear-gradient(135deg, var(--tf-tile-violet-from), var(--tf-tile-violet-to));
+}
+@utility tile-purple {
+  background-image: linear-gradient(135deg, var(--tf-tile-purple-from), var(--tf-tile-purple-to));
+}
+@utility tile-indigo {
+  background-image: linear-gradient(135deg, var(--tf-tile-indigo-from), var(--tf-tile-indigo-to));
 }
 @utility tile-blue {
   background-image: linear-gradient(135deg, var(--tf-tile-blue-from), var(--tf-tile-blue-to));
 }
+@utility tile-sky {
+  background-image: linear-gradient(135deg, var(--tf-tile-sky-from), var(--tf-tile-sky-to));
+}
+@utility tile-cyan {
+  background-image: linear-gradient(135deg, var(--tf-tile-cyan-from), var(--tf-tile-cyan-to));
+}
+@utility tile-teal {
+  background-image: linear-gradient(135deg, var(--tf-tile-teal-from), var(--tf-tile-teal-to));
+}
+@utility tile-emerald {
+  background-image: linear-gradient(135deg, var(--tf-tile-emerald-from), var(--tf-tile-emerald-to));
+}
 @utility tile-green {
   background-image: linear-gradient(135deg, var(--tf-tile-green-from), var(--tf-tile-green-to));
+}
+@utility tile-lime {
+  background-image: linear-gradient(135deg, var(--tf-tile-lime-from), var(--tf-tile-lime-to));
+}
+@utility tile-yellow {
+  background-image: linear-gradient(135deg, var(--tf-tile-yellow-from), var(--tf-tile-yellow-to));
+}
+@utility tile-amber {
+  background-image: linear-gradient(135deg, var(--tf-tile-amber-from), var(--tf-tile-amber-to));
 }
 @utility tile-orange {
   background-image: linear-gradient(135deg, var(--tf-tile-orange-from), var(--tf-tile-orange-to));
 }
+@utility tile-red {
+  background-image: linear-gradient(135deg, var(--tf-tile-red-from), var(--tf-tile-red-to));
+}
+@utility tile-rose {
+  background-image: linear-gradient(135deg, var(--tf-tile-rose-from), var(--tf-tile-rose-to));
+}
 @utility tile-pink {
   background-image: linear-gradient(135deg, var(--tf-tile-pink-from), var(--tf-tile-pink-to));
 }
-@utility tile-cyan {
-  background-image: linear-gradient(135deg, var(--tf-tile-cyan-from), var(--tf-tile-cyan-to));
+@utility tile-brown {
+  background-image: linear-gradient(135deg, var(--tf-tile-brown-from), var(--tf-tile-brown-to));
+}
+@utility tile-gray {
+  background-image: linear-gradient(135deg, var(--tf-tile-gray-from), var(--tf-tile-gray-to));
 }
 
 @layer base {

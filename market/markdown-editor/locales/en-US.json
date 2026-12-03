@@ -3,6 +3,9 @@
   "description": "Write Markdown with live preview, outline and word count, and export to HTML",
   "help": [
     "Supports GitHub Flavored Markdown: tables, task lists, footnotes, strikethrough and alerts such as > [!NOTE].",
+    "LaTeX math: write $E=mc^2$ for inline math and $$ … $$ in its own paragraph for display math. It is converted to MathML locally, so exported HTML shows it offline.",
+    "Code blocks tagged mermaid render as diagrams: flowcharts, sequence, class, state, ER, pie and Gantt charts and more. They are drawn locally, so exported HTML works offline too.",
+    "Export long image in the More menu turns the document into one PNG with adjustable width, margin, 1x–3x resolution and theme; diagrams and math are captured after they finish rendering.",
     "The preview is rendered in Rust. Raw HTML is shown as text and unsafe links are removed, so documents from anywhere are safe to open.",
     "Edit multiple files at once with tabs; changes can be auto-saved to disk on a configurable interval.",
     "Shortcuts: ⌘/Ctrl+S save, ⌘/Ctrl+B bold, ⌘/Ctrl+I italic, ⌘/Ctrl+K link. Drop a .md file onto the window to open it."
@@ -11,7 +14,7 @@
     "render": "Render Markdown",
     "export_html": "Export HTML"
   },
-  "sample": "# Welcome to the Markdown Editor\n\nType on the left and the preview updates as you write. Your draft is **saved automatically**.\n\n## Features\n\n- [x] GitHub Flavored Markdown\n- [x] Outline, word count and reading time\n- [ ] Export to a standalone HTML file\n\n| Shortcut | Action |\n| --- | --- |\n| ⌘/Ctrl + S | Save |\n| ⌘/Ctrl + B | Bold |\n\n> [!TIP]\n> Click a heading in the outline to jump to it.\n\n```rust\nfn main() {\n    println!(\"Hello, ToolForge!\");\n}\n```\n",
+  "sample": "# Welcome to the Markdown Editor\n\nType on the left and the preview updates as you write. Your draft is **saved automatically**.\n\n## Features\n\n- [x] GitHub Flavored Markdown\n- [x] Outline, word count and reading time\n- [ ] Export to a standalone HTML file\n\n| Shortcut | Action |\n| --- | --- |\n| ⌘/Ctrl + S | Save |\n| ⌘/Ctrl + B | Bold |\n\n> [!TIP]\n> Click a heading in the outline to jump to it.\n\n```rust\nfn main() {\n    println!(\"Hello, ToolForge!\");\n}\n```\n\n## Math\n\nInline $E = mc^2$, and on its own line:\n\n$$\n\\int_0^1 x^2\\,dx = \\frac{1}{3}\n$$\n\n## Diagrams\n\n```mermaid\nflowchart LR\n  A[Write] --> B{Preview}\n  B -->|Happy| C[Export]\n  B -->|Edit| A\n```\n",
   "file": {
     "new": "New",
     "open": "Open",
@@ -81,6 +84,8 @@
     "chars": "{{count}} characters",
     "lines": "{{count}} lines",
     "reading": "{{count}} min read",
+    "formulas": "{{count}} formulas",
+    "diagrams": "{{count}} diagrams",
     "tasks": "{{done}}/{{total}} tasks",
     "cursor": "Ln {{line}}, Col {{column}}"
   },
@@ -88,7 +93,9 @@
     "empty": "Nothing to preview yet"
   },
   "errors": {
-    "md.too_large": "The document is larger than {{limit}}"
+    "md.too_large": "The document is larger than {{limit}}",
+    "md.bad_image": "The image data is invalid",
+    "md.write_failed": "Failed to write the file: {{detail}}"
   },
   "api": {
     "render": {
@@ -126,5 +133,28 @@
     "anchorsOk": "All anchors valid",
     "anchorsBad": "{{count}} broken anchors",
     "empty": "No headings"
+  },
+  "longImage": {
+    "menu": "Export long image…",
+    "title": "Export long image",
+    "hint": "Turns the preview into one PNG whose height follows the content, ready to share in chats and social apps.",
+    "width": "Width",
+    "margin": "Margin",
+    "scale": "Resolution",
+    "theme": "Theme",
+    "themeApp": "Follow app",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "save": "Save PNG",
+    "copy": "Copy image",
+    "close": "Close",
+    "saving": "Creating the image…",
+    "copying": "Creating and copying…",
+    "saved": "Saved {{name}}",
+    "copied": "Image copied to the clipboard",
+    "scaled": "The document is long, so it was exported at {{scale}}x to stay within the image size limit",
+    "tooTall": "The document is {{height}} px tall, more than one image can hold. Use a wider width or export it in parts",
+    "failed": "Could not create the image: {{detail}}",
+    "px": "px"
   }
 }

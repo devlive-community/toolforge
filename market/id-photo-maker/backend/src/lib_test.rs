@@ -144,3 +144,42 @@ fn declared_interfaces_match_backend_args() {
         tf_plugin_api::interface::check_declared_interfaces(&IdPhotoMaker::default()).unwrap();
     assert_eq!(checked, 2);
 }
+
+#[test]
+fn png_data_uri_round_trips() {
+    for data in [&b""[..], b"a", b"ab", b"abc", b"\x89PNG\r\n\x1a\n\x00\xff"] {
+        let uri = format!("data:image/png;base64,{}", base64_encode(data));
+        assert_eq!(decode_png_data_uri(&uri).unwrap(), data);
+    }
+}
+
+#[test]
+fn bad_data_uris_are_rejected() {
+    for uri in [
+        "data:image/jpeg;base64,AAAA",
+        "data:image/png;base64,AAA",
+        "data:image/png;base64,A$AA",
+        "data:image/png;base64,A===",
+    ] {
+        assert_eq!(decode_png_data_uri(uri).unwrap_err().code, "photo.bad_data");
+    }
+}
+
+#[test]
+fn save_writes_the_decoded_png() {
+    let path = tmp_png("save-src");
+    let out = compose(
+        serde_json::from_value(json!({ "spec": "one_inch", "imagePath": path.to_string_lossy() }))
+            .unwrap(),
+    )
+    .unwrap();
+    let target =
+        std::env::temp_dir().join(format!("tf-photo-test/saved-{}.png", std::process::id()));
+    save(SaveArgs {
+        data_uri: out.png.clone(),
+        path: target.to_string_lossy().into_owned(),
+    })
+    .unwrap();
+    let written = image::open(&target).unwrap();
+    assert_eq!((written.width(), written.height()), (out.width, out.height));
+}

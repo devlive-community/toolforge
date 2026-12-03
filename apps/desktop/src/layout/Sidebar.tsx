@@ -62,12 +62,22 @@ export function Sidebar() {
   const openTool = useApp((s) => s.openTool)
   const collapsed = usePrefs((s) => s.collapsed)
   const toggleCategory = usePrefs((s) => s.toggleCategory)
+  const sidebarHidden = usePrefs((s) => s.sidebarHidden)
 
   const is = (view: Route['view']) => route.view === view
   const activeTool = route.view === 'tool' ? route.pluginId : null
 
   return (
-    <aside className="flex w-56 shrink-0 flex-col border-r border-border bg-sidebar">
+    // 收起时只收窄外层宽度，内容保持固定宽度，过渡过程中不会被挤压换行
+    <aside
+      aria-hidden={sidebarHidden}
+      inert={sidebarHidden}
+      className={cn(
+        'shrink-0 overflow-hidden bg-sidebar transition-[width] duration-200 ease-out',
+        sidebarHidden ? 'w-0' : 'w-56 border-r border-border',
+      )}
+    >
+      <div className="flex h-full w-56 flex-col">
       <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-3">
         <NavItem icon={<House />} label={t('nav.home')} active={is('home')} onClick={() => navigate({ view: 'home' })} />
 
@@ -160,6 +170,7 @@ export function Sidebar() {
           </button>
         </div>
       </footer>
+      </div>
     </aside>
   )
 }

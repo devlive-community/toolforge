@@ -1,5 +1,6 @@
 import { Badge, Button, Kbd, Tooltip } from '@toolforge/ui'
-import { ArrowUpCircle, History, ListChecks, Moon, Search, Settings, Star, Sun } from 'lucide-react'
+import { ArrowUpCircle, History, ListChecks, Moon, PanelLeftClose, PanelLeftOpen, Search, Settings, Star, Sun } from 'lucide-react'
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isMac } from '../lib/boot'
 import { useApp } from '../stores/app'
@@ -20,6 +21,21 @@ export function TitleBar() {
   const openUpdate = useUpdate((s) => s.setDialogOpen)
   const running = useRunningCount()
   const openTasks = useTasks((s) => s.setOpen)
+  const sidebarHidden = usePrefs((s) => s.sidebarHidden)
+  const toggleSidebar = usePrefs((s) => s.toggleSidebar)
+  const sidebarLabel = t(sidebarHidden ? 'titlebar.showSidebar' : 'titlebar.hideSidebar')
+
+  // ⌘\ / Ctrl+\ 切换侧边栏；不用 ⌘B，避免与编辑器类插件的加粗冲突
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey && event.key === '\\') {
+        event.preventDefault()
+        usePrefs.getState().toggleSidebar()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
   return (
     <header
@@ -32,6 +48,18 @@ export function TitleBar() {
           ToolForge
         </span>
         {version && <Badge variant="primary">v{version}</Badge>}
+        <Tooltip content={`${sidebarLabel} (${isMac ? '⌘' : 'Ctrl+'}\\)`}>
+          <Button
+            variant="ghost"
+            size="icon-md"
+            className="ml-auto mr-2"
+            aria-label={sidebarLabel}
+            aria-pressed={!sidebarHidden}
+            onClick={toggleSidebar}
+          >
+            {sidebarHidden ? <PanelLeftOpen /> : <PanelLeftClose />}
+          </Button>
+        </Tooltip>
       </div>
 
       <button

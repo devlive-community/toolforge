@@ -30,7 +30,9 @@
     "photo.too_large": "照片超过 16MB",
     "photo.too_small": "照片太小（至少 50px）",
     "photo.bad_color": "背景色必须是 #rrggbb",
-    "photo.encode_failed": "PNG 编码失败"
+    "photo.encode_failed": "PNG 编码失败",
+    "photo.bad_data": "图片数据无效",
+    "photo.write_failed": "保存失败"
   },
   "ui": {
     "spec": "规格",
@@ -44,6 +46,7 @@
     "download": "下载 PNG",
     "downloadLayout": "下载排版",
     "corpusNote": "整图居中裁切，未做人像主体检测；发丝边缘未做羽化",
-    "empty": "选择照片后点「生成」"
+    "empty": "选择照片后点「生成」",
+    "saved": "已保存"
   }
 }

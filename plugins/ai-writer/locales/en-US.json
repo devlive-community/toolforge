@@ -1,0 +1,106 @@
+{
+  "name": "AI Writing Assistant",
+  "description": "Polish, proofread, rewrite, shorten, expand, summarize and translate text with a small language model that runs on this computer; your text never leaves it",
+  "help": [
+    "The model runs locally (Qwen2.5 Instruct, Apache-2.0). Download one on the left before first use; text is never sent to any server.",
+    "The 1.5B model gives better results, the 0.5B model is faster and lighter. With both downloaded, 1.5B is used by default; click a model card to switch.",
+    "The model is released from memory after 5 idle minutes and loaded again when needed.",
+    "Small models sometimes make mistakes or miss things, so check the result before using it. Tools such as the Markdown editor also use the models downloaded here."
+  ],
+  "model": {
+    "title": "Models",
+    "hint": "Models are stored on this computer and can be deleted at any time; click a downloaded model to use it.",
+    "needed": "Download a model on the left first"
+  },
+  "resources": {
+    "qwen2.5-0.5b-instruct": {
+      "name": "Qwen2.5 0.5B",
+      "description": "Fast and light; good for proofreading and simple rewrites"
+    },
+    "qwen2.5-1.5b-instruct": {
+      "name": "Qwen2.5 1.5B (recommended)",
+      "description": "Better results; good for polishing, summaries and translation"
+    }
+  },
+  "action": {
+    "title": "Action",
+    "instruction": "For example: make it a formal business tone",
+    "markdown": "Keep Markdown formatting"
+  },
+  "actions": {
+    "polish": "Polish",
+    "proofread": "Proofread",
+    "rewrite": "Rewrite",
+    "shorten": "Shorten",
+    "expand": "Expand",
+    "summarize": "Summarize",
+    "translate": "Translate",
+    "custom": "Custom"
+  },
+  "actionHints": {
+    "polish": "Smoother, more natural wording with the same meaning and tone",
+    "proofread": "Fix only typos, grammar and punctuation",
+    "rewrite": "Say the same thing in different words",
+    "shorten": "Keep the key points in fewer words",
+    "expand": "Add detail and explanation",
+    "summarize": "The key points in a few sentences",
+    "translate": "Translate into the chosen language",
+    "custom": "Process the text with your own instruction"
+  },
+  "languages": {
+    "Simplified Chinese": "Simplified Chinese",
+    "Traditional Chinese": "Traditional Chinese",
+    "English": "English",
+    "Japanese": "Japanese",
+    "Korean": "Korean",
+    "French": "French",
+    "German": "German",
+    "Spanish": "Spanish",
+    "Russian": "Russian"
+  },
+  "input": {
+    "title": "Original",
+    "count_one": "{{count}} character",
+    "count_other": "{{count}} characters",
+    "placeholder": "Paste or type the text to process…",
+    "footer": "Up to 12,000 characters at a time"
+  },
+  "run": {
+    "start": "Start",
+    "stop": "Stop"
+  },
+  "output": {
+    "title": "Result",
+    "stats": "{{tokens}} tokens in {{seconds}} s",
+    "truncated": "length limit reached",
+    "useAsInput": "Use as original",
+    "placeholder": "The result appears here"
+  },
+  "stages": {
+    "ai": {
+      "load": "Loading the model…",
+      "read": "Reading the text…",
+      "write": "Writing…"
+    }
+  },
+  "logs": {
+    "ai": {
+      "model_loaded": "Model loaded in {{ms}} ms",
+      "partial": "So far: {{text}}",
+      "done": "{{tokens}} tokens in {{ms}} ms ({{model}})"
+    }
+  },
+  "errors": {
+    "ai.empty": "Enter some text to process",
+    "ai.too_long": "The text is longer than {{max}} characters; process it in parts",
+    "ai.too_long_tokens": "The text is too long (over {{max}} tokens); process it in parts",
+    "ai.no_language": "Choose a target language",
+    "ai.no_instruction": "Enter an instruction",
+    "ai.instruction_too_long": "The instruction can be at most {{max}} characters",
+    "ai.no_model": "No model is downloaded yet; download one in the AI Writing Assistant first",
+    "ai.unknown_model": "Unknown model: {{id}}",
+    "ai.model_invalid": "The model file could not be read: {{detail}}",
+    "ai.inference_failed": "Generation failed: {{detail}}",
+    "ai.empty_output": "The model produced no text; try again"
+  }
+}

@@ -9,6 +9,7 @@ ToolForge 里的每个工具都是插件，包括随应用内置的工具。本�
 - **manifest.json**：插件的身份、权限、函数和接口声明。
 - **Rust 后端**：编译为 `wasm32-wasip2` 组件，在 wasmtime 沙箱中运行。**所有数据处理都在这里完成**。
 - **React 界面**：只负责输入和展示，不做数据处理。
+- **icon.svg**：24×24 的线性图标，使用 `stroke="currentColor"`、不带底色和固定颜色；底色由 `accent` 决定，`cargo xtask check rules` 会检查。
 - **locales**：中英文文案。界面、错误信息和接口说明都从这里取。
 
 ```text
@@ -56,6 +57,7 @@ market/my-tool/
 | `version` | 每次发布递增一次；同一个发布周期内多次修改共用一次递增 |
 | `name` / `description` | 写成 `i18n:键名`，真实文案在 locales 中 |
 | `category` | `dev`、`text`、`encode`、`convert`、`image`、`network`、`system`、`calc`、`life`、`other` 之一 |
+| `accent` | 图标底色，`violet`、`purple`、`indigo`、`blue`、`sky`、`cyan`、`teal`、`emerald`、`green`、`lime`、`yellow`、`amber`、`orange`、`red`、`rose`、`pink`、`brown`、`gray` 之一，不写时为 `green`；`cargo xtask check rules` 会检查 |
 | `minAppVersion` | 插件需要的最低应用版本，新插件和修改过的插件必须填写 |
 | `permissions` | 插件代码需要的能力，由宿主强制检查，见下文 |
 | `functions` | 后端提供的函数；`task: true` 表示耗时任务，`history: true` 表示调用成功后记入历史 |
@@ -67,7 +69,7 @@ market/my-tool/
 | --- | --- |
 | `fs:user-selected` | 读写用户选择的文件（宿主函数 `read-file` / `write-file`） |
 | `network` | 由宿主发送 HTTP 请求、监听一次性本地回调 |
-| `clipboard:read` / `clipboard:write` | 界面读取或写入剪贴板 |
+| `clipboard:read` / `clipboard:write` | 界面读取或写入剪贴板；`host.clipboard.writeImage(png)` 写入 PNG 图片（应用 0.2.6 起，调用前先判断是否存在） |
 
 ## 第二步：实现 Rust 后端
 

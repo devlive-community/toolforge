@@ -9,6 +9,7 @@ interface PrefsState extends Prefs {
   setTheme: (theme: ThemeMode) => void
   setLocale: (locale: Locale) => void
   toggleCategory: (category: string) => void
+  toggleSidebar: () => void
   setAutoUpdate: (value: boolean) => void
   skipVersion: (version: string | null) => void
   setConfirmQuit: (value: boolean) => void
@@ -77,6 +78,7 @@ const snapshot = (state: PrefsState): Prefs => ({
   theme: state.theme,
   locale: state.locale,
   collapsed: state.collapsed,
+  sidebarHidden: state.sidebarHidden,
   autoUpdate: state.autoUpdate,
   skippedVersion: state.skippedVersion,
   confirmQuit: state.confirmQuit,
@@ -92,6 +94,7 @@ export const usePrefs = create<PrefsState>((set, get) => ({
   theme: boot.prefs.theme ?? 'system',
   locale: boot.prefs.locale ?? null,
   collapsed: boot.prefs.collapsed ?? {},
+  sidebarHidden: boot.prefs.sidebarHidden ?? false,
   autoUpdate: boot.prefs.autoUpdate ?? true,
   skippedVersion: boot.prefs.skippedVersion ?? null,
   confirmQuit: boot.prefs.confirmQuit ?? true,
@@ -117,6 +120,10 @@ export const usePrefs = create<PrefsState>((set, get) => ({
   },
   toggleCategory: (category) => {
     set((state) => ({ collapsed: { ...state.collapsed, [category]: !state.collapsed[category] } }))
+    persist(snapshot(get()))
+  },
+  toggleSidebar: () => {
+    set((state) => ({ sidebarHidden: !state.sidebarHidden }))
     persist(snapshot(get()))
   },
   setAutoUpdate: (autoUpdate) => {

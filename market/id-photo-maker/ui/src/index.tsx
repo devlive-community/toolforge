@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Button, Input, Panel, Spinner } from '@toolforge/ui'
+import { Button, Input, Panel, Spinner, toast } from '@toolforge/ui'
 import { host, usePlugin } from '@toolforge/plugin-ui-sdk'
 import { IdCard, ImagePlus, Download } from 'lucide-react'
 
@@ -21,13 +21,6 @@ interface ComposeOut {
   replacedPercent: number
 }
 
-const download = (dataUri: string, name: string) => {
-  const anchor = document.createElement('a')
-  anchor.href = dataUri
-  anchor.download = name
-  anchor.click()
-}
-
 export default function IdPhotoMaker() {
   const { call, t, errorMessage } = usePlugin()
   const [specs, setSpecs] = useState<Spec[] | null>(null)
@@ -38,6 +31,18 @@ export default function IdPhotoMaker() {
   const [layout, setLayout] = useState(false)
   const [out, setOut] = useState<ComposeOut | null>(null)
   const [pending, setPending] = useState(false)
+
+  // WebView 不支持 <a download>：选择保存路径后由后端把 PNG 写成文件
+  const download = async (dataUri: string, name: string) => {
+    try {
+      const path = await host.dialog.saveFile(name, [{ name: 'PNG', extensions: ['png'] }])
+      if (!path) return
+      await call('save', { dataUri, path })
+      toast.success(t('ui.saved'))
+    } catch (caught) {
+      toast.error(errorMessage(caught))
+    }
+  }
   const [error, setError] = useState<unknown>(null)
 
   useEffect(() => {
@@ -136,12 +141,12 @@ export default function IdPhotoMaker() {
         {out ? (
           <>
             <div className="flex gap-2">
-              <Button size="sm" variant="secondary" onClick={() => download(out.png, `id-photo-${out.spec}.png`)}>
+              <Button size="sm" variant="secondary" onClick={() => void download(out.png, `id-photo-${out.spec}.png`)}>
                 <Download />
                 {t('ui.download')}
               </Button>
               {out.layoutPng && (
-                <Button size="sm" variant="secondary" onClick={() => download(out.layoutPng!, `id-photo-layout.png`)}>
+                <Button size="sm" variant="secondary" onClick={() => void download(out.layoutPng!, `id-photo-layout.png`)}>
                   <Download />
                   {t('ui.downloadLayout')}
                 </Button>

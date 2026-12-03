@@ -15,7 +15,7 @@ use std::sync::{Arc, Mutex, Once};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
-use reqwest::header::{HeaderMap, HeaderName, HeaderValue, USER_AGENT};
+use reqwest::header::{HeaderMap, HeaderName, HeaderValue, TRANSFER_ENCODING, USER_AGENT};
 use reqwest::redirect::Policy;
 use tf_plugin_api::net::{HttpRequest, HttpResponse};
 use tf_plugin_api::{PluginError, PluginResult, cancelled};
@@ -78,6 +78,25 @@ fn too_large(limit: u64) -> PluginError {
     PluginError::new("net.too_large").with("limit", limit)
 }
 
+/// 没有长度、也不分块的 HTTP/1 响应体以关闭连接结束。部分服务器（如 Verisign RDAP 的 404）
+/// 关闭 TLS 连接时不发 close_notify，rustls 报 UnexpectedEof；这种响应本身无法区分截断，
+/// curl 与浏览器都按正常结束处理，这里也一样。有长度或分块的响应仍然报错。
+fn is_unexpected_eof(error: &std::io::Error) -> bool {
+    let mut current: Option<&(dyn std::error::Error + 'static)> = Some(error);
+    while let Some(inner) = current {
+        current = match inner.downcast_ref::<std::io::Error>() {
+            Some(io) if io.kind() == std::io::ErrorKind::UnexpectedEof => return true,
+            // io::Error 的 source() 跳过它包着的错误本身，要用 get_ref 取出来继续找
+            Some(io) => match io.get_ref() {
+                Some(wrapped) => Some(wrapped as &(dyn std::error::Error + 'static)),
+                None => inner.source(),
+            },
+            None => inner.source(),
+        };
+    }
+    false
+}
+
 /// 发送请求并读取完整响应；`cancelled` 在读取响应体时检查，`progress` 报告已读字节
 pub fn send(
     request: &HttpRequest,
@@ -138,15 +157,20 @@ pub fn send(
     if expected.is_some_and(|len| len > max_body) {
         return Err(too_large(max_body));
     }
+    let close_delimited = expected.is_none()
+        && response.version() <= reqwest::Version::HTTP_11
+        && !response.headers().contains_key(TRANSFER_ENCODING);
     let mut body = Vec::with_capacity(expected.unwrap_or(0).min(max_body) as usize);
     let mut buffer = vec![0u8; CHUNK];
     loop {
         if cancel() {
             return Err(cancelled());
         }
-        let read = response
-            .read(&mut buffer)
-            .map_err(|e| PluginError::new("net.failed").with("detail", e.to_string()))?;
+        let read = match response.read(&mut buffer) {
+            Ok(read) => read,
+            Err(e) if close_delimited && is_unexpected_eof(&e) => 0,
+            Err(e) => return Err(PluginError::new("net.failed").with("detail", e.to_string())),
+        };
         if read == 0 {
             break;
         }

@@ -1,0 +1,41 @@
+{
+  "id": "org.devlive.toolforge.domain-lookup",
+  "version": "0.1.0",
+  "name": "i18n:name",
+  "description": "i18n:description",
+  "category": "network",
+  "keywords": ["rdap", "whois", "domain", "registrar", "expiry", "expiration", "dns", "域名", "域名查询", "注册商", "到期", "过期", "注册信息"],
+  "accent": "sky",
+  "locales": ["zh-CN", "en-US"],
+  "minAppVersion": "0.2.6",
+  "permissions": ["network", "clipboard:write"],
+  "functions": {
+    "bootstrap": { "interface": false },
+    "plan": { "interface": false },
+    "lookup": {
+      "history": true,
+      "interface": {
+        "expose": ["cli", "agent"],
+        "summary": "i18n:api.lookup.summary",
+        "effect": "external",
+        "params": {
+          "type": "object",
+          "required": ["domain"],
+          "properties": {
+            "domain": {
+              "type": "string",
+              "description": "i18n:api.lookup.domain",
+              "x-positional": 0
+            },
+            "followRegistrar": {
+              "type": "boolean",
+              "description": "i18n:api.lookup.followRegistrar"
+            }
+          }
+        },
+        "examples": ["tfp-domain-lookup lookup example.com --json"]
+      }
+    }
+  },
+  "sensitive": false
+}

@@ -1,0 +1,196 @@
+{
+  "name": "域名信息查询",
+  "description": "通过 RDAP 查询域名的注册商、注册与到期日期、状态、DNS 与 DNSSEC，并标注被隐去的隐私信息，支持批量查询",
+  "help": [
+    "使用 RDAP（WHOIS 的继任协议）查询：先按 IANA 引导文件找到顶级域的注册局服务器，再查注册商的 RDAP 补充联系人信息。引导文件按 ETag 缓存，没有变化时不会重复下载。",
+    "注册局返回 404 表示没有这个域名，通常意味着尚未注册；但域名是否可以注册仍以注册商为准。",
+    "部分顶级域（如 .de、.cn）没有 RDAP 服务，插件在沙箱中也不能使用 43 端口的 WHOIS，这时只显示 IANA 的顶级域信息（管理机构、注册信息网址、DNS 服务器）。",
+    "隐私信息依据响应中的 RFC 9537 隐去声明，以及「REDACTED FOR PRIVACY」等占位文本标注，并注明是注册局还是注册商隐去的；字段缺失不代表被隐去。",
+    "批量查询按 RDAP 服务器排队，同一服务器一次只发一个请求；遇到限流时按 Retry-After 等待后重试，403 不重试。结果在本地缓存 6 小时。"
+  ],
+  "tabs": {
+    "single": "单个查询",
+    "batch": "批量查询"
+  },
+  "bootstrap": {
+    "published": "引导文件 {{date}}"
+  },
+  "single": {
+    "title": "域名",
+    "placeholder": "example.com、https://例子.中国/path …",
+    "lookup": "查询",
+    "refresh": "重新查询",
+    "empty": "输入域名开始查询",
+    "hint": "也可以粘贴网址，会自动取出主机名；国际化域名会转换为 Punycode",
+    "cached": "来自本地缓存，点「重新查询」获取最新数据",
+    "footer": "数据来自注册局与注册商的 RDAP 服务"
+  },
+  "batch": {
+    "input": "域名列表",
+    "placeholder": "每行一个，也可以用逗号、空格分隔",
+    "start": "开始",
+    "stop": "停止",
+    "hint": "最多 500 个；批量查询只查注册局",
+    "result": "查询结果",
+    "progress": "{{done}} / {{total}}",
+    "duplicates": "已跳过 {{count}} 个重复",
+    "pending": "排队中",
+    "running": "查询中",
+    "waiting": "第 {{attempt}} 次失败，{{seconds}} 秒后重试",
+    "export": "导出",
+    "copyCsv": "复制为 CSV",
+    "saveCsv": "保存为 CSV…",
+    "copied": "已复制",
+    "saved": "已保存",
+    "empty": "还没有结果",
+    "emptyHint": "在左侧输入域名后点击「开始」"
+  },
+  "table": {
+    "domain": "域名",
+    "result": "结果",
+    "registrar": "注册商",
+    "expiration": "到期",
+    "daysLeft": "剩余天数",
+    "status": "状态",
+    "error": "错误"
+  },
+  "outcome": {
+    "found": "已注册",
+    "notFound": "未找到",
+    "noRdap": "无 RDAP",
+    "notFoundHint": "注册局（{{server}}）没有这个域名的记录，通常表示尚未注册。是否可以注册请以注册商为准。"
+  },
+  "expiry": {
+    "unknown": "到期未知",
+    "notPublished": "未公布",
+    "expired_one": "已过期 {{count}} 天",
+    "expired_other": "已过期 {{count}} 天",
+    "left_one": "剩余 {{count}} 天",
+    "left_other": "剩余 {{count}} 天"
+  },
+  "section": {
+    "dates": "关键日期",
+    "registrar": "注册商",
+    "status": "状态",
+    "dns": "DNS 服务器",
+    "contacts": "联系人",
+    "privacy": "隐私信息",
+    "sources": "数据来源"
+  },
+  "date": {
+    "registration": "注册",
+    "expiration": "到期",
+    "lastChanged": "最后修改",
+    "lastRdapUpdate": "RDAP 更新"
+  },
+  "registrar": {
+    "name": "名称",
+    "ianaId": "IANA 编号",
+    "abuseEmail": "投诉邮箱",
+    "abusePhone": "投诉电话",
+    "none": "响应中没有注册商信息"
+  },
+  "dnssec": {
+    "signed": "DNSSEC：已签名",
+    "unsigned": "DNSSEC：未签名",
+    "unknown": "DNSSEC：未知"
+  },
+  "party": {
+    "registry": "注册局",
+    "registrar": "注册商"
+  },
+  "role": {
+    "registrant": "注册人",
+    "administrative": "管理联系人",
+    "technical": "技术联系人",
+    "billing": "付费联系人"
+  },
+  "contact": {
+    "name": "姓名",
+    "organization": "单位",
+    "email": "邮箱",
+    "phone": "电话",
+    "country": "国家/地区",
+    "none": "没有公开的信息",
+    "noneListed": "响应中没有联系人"
+  },
+  "privacy": {
+    "placeholder": "已被{{party}}隐去",
+    "remarks": "备注说明已隐去",
+    "redactedBy": "{{field}}：已被{{party}}隐去",
+    "noneDeclared": "响应没有声明隐去的字段",
+    "hint": "依据 RFC 9537 隐去声明与占位文本判断；字段缺失不代表被隐去。"
+  },
+  "method": {
+    "removal": "移除",
+    "emptyValue": "置空",
+    "partialValue": "部分隐去",
+    "replacementValue": "替换"
+  },
+  "raw": {
+    "title": "原始响应",
+    "copy": "复制 JSON"
+  },
+  "noRdap": {
+    "notice": ".{{tld}} 没有 RDAP 服务，以下是 IANA 的顶级域信息。注册信息请到管理机构的网站查询。",
+    "registry": "顶级域管理机构",
+    "manager": "管理机构",
+    "registrationUrl": "注册信息网址",
+    "registered": "设立日期",
+    "dns": "顶级域 DNS 服务器"
+  },
+  "status": {
+    "active": "正常",
+    "ok": "正常",
+    "inactive": "未激活",
+    "clientTransferProhibited": "注册商禁止转移",
+    "clientDeleteProhibited": "注册商禁止删除",
+    "clientUpdateProhibited": "注册商禁止修改",
+    "clientRenewProhibited": "注册商禁止续费",
+    "clientHold": "注册商暂停解析",
+    "serverTransferProhibited": "注册局禁止转移",
+    "serverDeleteProhibited": "注册局禁止删除",
+    "serverUpdateProhibited": "注册局禁止修改",
+    "serverRenewProhibited": "注册局禁止续费",
+    "serverHold": "注册局暂停解析",
+    "transferProhibited": "禁止转移",
+    "deleteProhibited": "禁止删除",
+    "updateProhibited": "禁止修改",
+    "renewProhibited": "禁止续费",
+    "redemptionPeriod": "赎回期",
+    "pendingDelete": "待删除",
+    "pendingRestore": "待恢复",
+    "pendingTransfer": "转移中",
+    "pendingCreate": "创建中",
+    "pendingRenew": "续费中",
+    "pendingUpdate": "修改中",
+    "addPeriod": "新注册宽限期",
+    "autoRenewPeriod": "自动续费宽限期",
+    "renewPeriod": "续费宽限期",
+    "transferPeriod": "转移宽限期",
+    "associated": "已关联",
+    "locked": "已锁定"
+  },
+  "errors": {
+    "domain.empty": "请输入域名",
+    "domain.invalid": "不是有效的域名：{{input}}",
+    "domain.too_many": "一次最多查询 {{limit}} 个域名",
+    "domain.unknown_tld": "顶级域 .{{tld}} 不存在",
+    "bootstrap.failed": "无法获取 RDAP 引导文件（{{detail}}）",
+    "bootstrap.bad_file": "RDAP 引导文件格式不正确",
+    "rdap.network": "连接 {{host}} 失败",
+    "rdap.bad_response": "{{host}} 返回的不是 RDAP 数据",
+    "rdap.rate_limited": "{{host}} 请求过于频繁，请稍后再试",
+    "rdap.forbidden": "{{host}} 拒绝了请求（403）",
+    "rdap.failed": "{{host}} 返回 HTTP {{status}}",
+    "rdap.no_server": "没有可用的 RDAP 服务器",
+    "rdap.not_found": "注册商没有这个域名的记录"
+  },
+  "api": {
+    "lookup": {
+      "summary": "经 RDAP 查询域名的注册商、注册与到期日期、状态、DNS 服务器与隐去的隐私信息",
+      "domain": "要查询的域名，也可以是网址",
+      "followRegistrar": "是否再查注册商的 RDAP 补充联系人信息，默认是"
+    }
+  }
+}

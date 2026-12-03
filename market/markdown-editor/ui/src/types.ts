@@ -15,6 +15,8 @@ export interface Stats {
   codeBlocks: number
   tasks: number
   tasksDone: number
+  formulas: number
+  diagrams: number
 }
 
 export interface Rendered {

@@ -1,6 +1,9 @@
-//! Markdown 编辑器插件后端：GFM 渲染、安全过滤、目录与统计，以及导出独立 HTML。
+//! Markdown 编辑器插件后端：GFM 渲染、安全过滤、目录与统计，导出独立 HTML 与保存长图。
 
 mod export;
+mod image;
+mod math;
+mod mermaid;
 mod render;
 mod styled;
 mod toc;
@@ -33,6 +36,7 @@ impl ToolPlugin for MarkdownEditor {
             "export_html" => to_value(export::export_html(parse_args(args)?)?),
             "export_styled" => to_value(styled::styled_html(parse_args(args)?)?),
             "toc" => to_value(toc::toc(parse_args(args)?)?),
+            "save_image" => to_value(image::save_image(parse_args(args)?)?),
             other => Err(unknown_function(other)),
         }
     }

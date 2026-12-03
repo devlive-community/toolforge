@@ -19,7 +19,8 @@ const HELP: &str = "\
 Usage: cargo xtask <command>
 
 Commands:
-  check [part] [--fast]   Run the checks CI runs; part = rules | rust | web (default: all)
+  check [part] [--fast]   Run the checks CI runs; part = rules | rust | web | app (default: all)
+                          app checks everything except online plugins (market/), for app releases
                           --fast skips the web build
   rules                   Scan the repository for convention violations only
   version                 Print the current app version
@@ -59,6 +60,7 @@ fn main() -> ExitCode {
                 Some("rules") => check::run(check::Part::Rules, fast),
                 Some("rust") => check::run(check::Part::Rust, fast),
                 Some("web") => check::run(check::Part::Web, fast),
+                Some("app") => check::run(check::Part::App, fast),
                 Some(other) => Err(format!("unknown check part `{other}`\n\n{HELP}")),
             }
         }

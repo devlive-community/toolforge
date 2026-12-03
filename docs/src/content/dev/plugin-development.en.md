@@ -9,6 +9,7 @@ A plugin has four parts and ships as an ed25519-signed `.tfp` file:
 - **manifest.json**: identity, permissions, functions and interface declarations.
 - **Rust backend**: compiled to a `wasm32-wasip2` component and run in the wasmtime sandbox. **All data processing happens here.**
 - **React user interface**: input and display only, no data processing.
+- **icon.svg**: a 24×24 line icon drawn with `stroke="currentColor"`, without its own background or fixed colors; the tile color comes from `accent`, and `cargo xtask check rules` checks it.
 - **locales**: Chinese and English text for the interface, error messages and interface docs.
 
 ```text
@@ -56,6 +57,7 @@ market/my-tool/
 | `version` | Bump once per release; several changes in one release cycle share one bump |
 | `name` / `description` | Written as `i18n:key`; the real text lives in the locales |
 | `category` | One of `dev`, `text`, `encode`, `convert`, `image`, `network`, `system`, `calc`, `life`, `other` |
+| `accent` | Icon tile color, one of `violet`, `purple`, `indigo`, `blue`, `sky`, `cyan`, `teal`, `emerald`, `green`, `lime`, `yellow`, `amber`, `orange`, `red`, `rose`, `pink`, `brown`, `gray`; defaults to `green` and is checked by `cargo xtask check rules` |
 | `minAppVersion` | The lowest app version the plugin needs; required for new and changed plugins |
 | `permissions` | Capabilities the plugin code needs, enforced by the host (see below) |
 | `functions` | Functions the backend provides; `task: true` marks long-running tasks, `history: true` records successful calls in history |
@@ -67,7 +69,7 @@ Common permissions:
 | --- | --- |
 | `fs:user-selected` | Reading and writing files the user chose (host functions `read-file` / `write-file`) |
 | `network` | HTTP requests sent by the host and one-off local callbacks |
-| `clipboard:read` / `clipboard:write` | Reading or writing the clipboard from the interface |
+| `clipboard:read` / `clipboard:write` | Reading or writing the clipboard from the interface; `host.clipboard.writeImage(png)` copies a PNG image (app 0.2.6 and later, so check that it exists before calling) |
 
 ## Step 2: Implement the Rust backend
 

@@ -2,7 +2,7 @@
 #
 # ToolForge 发布脚本
 #
-# 流程：预检 → 运行检查 → （需要时）更新版本号并提交 → 创建附注标签（内容为该版本的提交历史）
+# 流程：预检 → 检查（复用发布目标仓库上已通过的 CI，否则在本地检查应用部分） → （需要时）更新版本号并提交 → 创建附注标签（内容为该版本的提交历史）
 #      → 推送标签触发 GitHub Actions release 工作流 → 立即把版本号更新为下一个开发版本并提交
 #      → 推送分支 → （可选）等待工作流完成。
 #
@@ -20,6 +20,7 @@ REMOTE="origin"
 DRY_RUN=0
 ASSUME_YES=0
 SKIP_CHECKS=0
+FULL_CHECKS=0
 WAIT=0
 PUSH_BRANCH=1
 NOTES_ONLY=0
@@ -68,13 +69,20 @@ Version:
                           0.1.10 → 0.2.0, 0.10.10 → 1.0.0)
 
 Options:
+Checks:
+  The commit is released without local checks when CI (ci.yml) already passed
+  on it in the remote's repository: CI covers every platform. Otherwise the app
+  is checked locally (cargo xtask check app): online plugins in market/ are
+  built and published separately, so they are left to PR CI and plugins.yml.
+
   -n, --dry-run           Show the plan and release notes, change nothing
   -y, --yes               Do not ask for confirmation
       --next <v|kind>     Next development version: patch (default), minor, major,
                           an exact version, or "none" to keep the released version
       --wait              Wait for the GitHub release workflow afterwards (needs gh)
       --no-push           Do not push the branch (release and bump commits stay local)
-      --skip-checks       Skip cargo xtask check (not recommended)
+      --full-checks       Always run the full cargo xtask check locally, online plugins included
+      --skip-checks       Skip all checks, including the CI status (not recommended)
       --remote <name>     Git remote to push to (default: origin)
       --notes             Only print the release notes for the target version
   -h, --help              Show this help
@@ -98,6 +106,7 @@ while [ $# -gt 0 ]; do
     --push) PUSH_BRANCH=1 ;;
     --no-push) PUSH_BRANCH=0 ;;
     --skip-checks) SKIP_CHECKS=1 ;;
+    --full-checks) FULL_CHECKS=1 ;;
     --notes) NOTES_ONLY=1 ;;
     --next)
       [ $# -ge 2 ] || die "--next requires a value"
@@ -200,6 +209,38 @@ start_next() {
   ok "committed chore(release): start $next development"
 }
 
+# 发布目标仓库（owner/repo），由 remote 地址解析；不是 GitHub 地址时为空
+GITHUB_REMOTE_RE='github\.com[:/]([^/]+/[^/]+)$'
+remote_repo() {
+  local url
+  url="$(git remote get-url "$REMOTE")"
+  if [[ "$url" =~ $GITHUB_REMOTE_RE ]]; then
+    echo "${BASH_REMATCH[1]%.git}"
+  fi
+}
+
+# 提交在仓库中推送触发的 CI（ci.yml）结论：success / running / failure / none / unknown
+ci_status() {
+  local repo="$1" sha="$2" result
+  command -v gh >/dev/null 2>&1 || {
+    echo unknown
+    return
+  }
+  for _ in 1 2 3; do
+    if result="$(gh api "repos/$repo/actions/runs?head_sha=$sha&event=push&per_page=100" --jq '
+      [.workflow_runs[] | select(.path == ".github/workflows/ci.yml")]
+      | if length == 0 then "none"
+        elif any(.[]; .conclusion == "success") then "success"
+        elif any(.[]; .status != "completed") then "running"
+        else "failure" end' 2>/dev/null)"; then
+      echo "$result"
+      return
+    fi
+    sleep 2
+  done
+  echo unknown
+}
+
 push_branch() {
   local branch="$1"
   step "Pushing $branch to $REMOTE"
@@ -279,6 +320,25 @@ else
 fi
 ok "$TAG is available and $BRANCH is up to date"
 
+# 合入时 CI 已在全部平台上检查过这个提交（含在线插件），通过就不必在本机重复
+CI_STATUS=""
+if [ "$SKIP_CHECKS" -eq 1 ]; then
+  CHECKS_PLAN="skipped"
+elif [ "$FULL_CHECKS" -eq 1 ]; then
+  CHECKS_PLAN="cargo xtask check (full, online plugins included)"
+else
+  HEAD_SHA="$(git rev-parse HEAD)"
+  CI_REPO="$(remote_repo)"
+  CI_STATUS="unknown"
+  [ -z "$CI_REPO" ] || CI_STATUS="$(ci_status "$CI_REPO" "$HEAD_SHA")"
+  CI_WHERE="${CI_REPO:-$REMOTE}@$(git rev-parse --short HEAD)"
+  if [ "$CI_STATUS" = "success" ]; then
+    CHECKS_PLAN="CI passed on $CI_WHERE; no local checks"
+  else
+    CHECKS_PLAN="cargo xtask check app (CI on $CI_WHERE: $CI_STATUS)"
+  fi
+fi
+
 # ---------------------------------------------------------------- 计划
 
 step "Release plan"
@@ -290,7 +350,7 @@ else
   info "version       $CURRENT → ${C_BOLD}$VERSION${C_RESET} (commit: chore(release): $TAG)"
 fi
 info "tag           ${C_BOLD}$TAG${C_RESET} → push to $REMOTE (triggers $WORKFLOW)"
-info "checks        $([ "$SKIP_CHECKS" -eq 1 ] && echo skipped || echo 'cargo xtask check')"
+info "checks        $CHECKS_PLAN"
 if [ -n "$NEXT_VERSION" ]; then
   info "next version  ${C_BOLD}$NEXT_VERSION${C_RESET} right after the tag is pushed (commit: chore(release): start $NEXT_VERSION development)"
 else
@@ -335,8 +395,17 @@ on_error() {
 trap on_error ERR
 
 if [ "$SKIP_CHECKS" -eq 0 ]; then
-  step "Running checks"
-  cargo xtask check
+  if [ "$FULL_CHECKS" -eq 1 ]; then
+    step "Running checks"
+    cargo xtask check
+  elif [ "$CI_STATUS" = "success" ]; then
+    step "Checks"
+    ok "CI passed on $CI_WHERE; skipping local checks"
+  else
+    step "Running app checks"
+    info "CI on $CI_WHERE: $CI_STATUS; online plugins are checked by PR CI and plugins.yml"
+    cargo xtask check app
+  fi
 fi
 
 if [ "$VERSION" != "$CURRENT" ]; then

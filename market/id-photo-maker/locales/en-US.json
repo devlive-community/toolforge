@@ -30,7 +30,9 @@
     "photo.too_large": "Photo exceeds 16MB",
     "photo.too_small": "Photo too small (at least 50px)",
     "photo.bad_color": "Background must be #rrggbb",
-    "photo.encode_failed": "PNG encoding failed"
+    "photo.encode_failed": "PNG encoding failed",
+    "photo.bad_data": "Invalid image data",
+    "photo.write_failed": "Could not save the file"
   },
   "ui": {
     "spec": "Spec",
@@ -44,6 +46,7 @@
     "download": "Download PNG",
     "downloadLayout": "Download layout",
     "corpusNote": "Center cropping without subject detection; no hair-edge feathering",
-    "empty": "Pick a photo and press Generate"
+    "empty": "Pick a photo and press Generate",
+    "saved": "Saved"
   }
 }

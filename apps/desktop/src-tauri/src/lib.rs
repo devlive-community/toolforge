@@ -175,6 +175,7 @@ pub fn run() {
             commands::plugin_state_set,
             commands::fs_read_text,
             commands::fs_write_text,
+            commands::clipboard_write_png,
             tasks::task_start,
             tasks::task_cancel,
             tasks::task_list,

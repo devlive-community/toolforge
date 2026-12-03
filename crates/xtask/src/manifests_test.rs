@@ -73,3 +73,68 @@ fn interfaces_are_required_for_changed_plugins_except_grandfathered_versions() {
         Baseline::Missing
     ));
 }
+
+#[test]
+fn file_and_network_calls_need_permissions() {
+    assert_eq!(
+        required_permissions("let bytes = net::read_to_end(&path, MAX)?;"),
+        vec!["fs:user-selected"]
+    );
+    assert_eq!(
+        required_permissions(
+            "use tf_plugin_guest::net::{self, HttpRequest};\nnet::send(&req, None)"
+        ),
+        vec!["network"]
+    );
+    assert_eq!(
+        required_permissions("use tf_plugin_guest::net::{Stream, StreamRequest};"),
+        vec!["network"]
+    );
+    assert_eq!(
+        required_permissions("net::file_size(p)?; net::send(&r, None)?;"),
+        vec!["fs:user-selected", "network"]
+    );
+}
+
+#[test]
+fn unrelated_code_needs_no_permission() {
+    assert!(required_permissions("fn read_file_name(x: &str) {} std::fs::read(path)").is_empty());
+    assert!(required_permissions("use tf_plugin_guest::net::StreamEvent;").is_empty());
+}
+
+#[test]
+fn accents_must_have_a_tile_color() {
+    assert!(check_accent(PATH, &json!({ "accent": "teal" })).is_none());
+    assert!(check_accent(PATH, &json!({})).is_none());
+    assert!(check_accent(PATH, &json!({ "accent": "magenta" })).is_some());
+}
+
+#[test]
+fn desktop_and_ui_know_every_accent() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let tiles =
+        std::fs::read_to_string(root.join("apps/desktop/src/plugins/ToolIcon.tsx")).unwrap();
+    let tokens = std::fs::read_to_string(root.join("packages/ui/src/styles/tokens.css")).unwrap();
+    for accent in ACCENTS {
+        assert!(
+            tiles.contains(&format!("{accent}: 'tile-{accent}'")),
+            "accentTiles lacks {accent}"
+        );
+        assert!(
+            tokens.contains(&format!("@utility tile-{accent} ")),
+            "tokens.css lacks tile-{accent}"
+        );
+    }
+}
+
+#[test]
+fn icons_are_24px_current_color_line_icons() {
+    let icon = "market/demo/icon.svg";
+    let good =
+        r#"<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 4h16"/></svg>"#;
+    assert!(check_icon(icon, good).is_none());
+    let tile = r##"<svg viewBox="0 0 64 64"><rect fill="#2563eb"/></svg>"##;
+    assert!(check_icon(icon, tile).is_some());
+    let colored = r##"<svg viewBox="0 0 24 24" stroke="currentColor"><path fill="#fff"/></svg>"##;
+    assert!(check_icon(icon, colored).is_some());
+}

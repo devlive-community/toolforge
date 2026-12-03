@@ -119,3 +119,65 @@ fn rejects_huge_documents() {
         "md.too_large"
     );
 }
+
+#[test]
+fn math_renders_as_mathml() {
+    let out = render(Args {
+        source: "Euler: $e^{i\\pi}+1=0$\n\n$$\n\\int_0^1 x\\,dx\n$$\n".to_owned(),
+    })
+    .unwrap();
+    assert!(out.html.contains("<span class=\"math math-inline\"><math"));
+    assert!(
+        out.html
+            .contains("<span class=\"math math-display\"><math display=\"block\"")
+    );
+    assert_eq!(out.stats.formulas, 2);
+}
+
+#[test]
+fn math_is_left_alone_in_code_and_prices() {
+    let out = render(Args {
+        source: "`$x$` costs $5 and $6\n\n```\n$$a$$\n```\n".to_owned(),
+    })
+    .unwrap();
+    assert!(!out.html.contains("<math"));
+    assert_eq!(out.stats.formulas, 0);
+}
+
+#[test]
+fn raw_html_stays_text_next_to_math() {
+    let out = render(Args {
+        source: "Note <img src=x onerror=1> and $a<b$".to_owned(),
+    })
+    .unwrap();
+    assert!(!out.html.contains("<img"));
+    assert!(out.html.contains("<mo>&lt;</mo>"));
+}
+
+#[test]
+fn mermaid_blocks_become_diagrams() {
+    let out = render(Args {
+        source:
+            "# Flow\n\n```mermaid\nflowchart LR\n  A --> B\n```\n\n```rust\nfn main() {}\n```\n"
+                .to_owned(),
+    })
+    .unwrap();
+    assert!(
+        out.html
+            .contains("<figure class=\"mermaid\"><img alt=\"mermaid: flowchart LR\"")
+    );
+    assert!(out.html.contains("<code class=\"language-rust\">"));
+    assert!(!out.html.contains("language-mermaid"));
+    assert_eq!(out.stats.diagrams, 1);
+    assert_eq!(out.stats.code_blocks, 1);
+}
+
+#[test]
+fn broken_mermaid_keeps_its_source() {
+    let out = render(Args {
+        source: "```mermaid\nnot a diagram <b>\n```\n".to_owned(),
+    })
+    .unwrap();
+    assert!(out.html.contains("mermaid-error"));
+    assert!(out.html.contains("not a diagram &lt;b&gt;"));
+}

@@ -2,7 +2,9 @@
   "app": {
     "titlebar": {
       "search": "Search tools…",
-      "toggleTheme": "Toggle theme"
+      "toggleTheme": "Toggle theme",
+      "hideSidebar": "Hide sidebar",
+      "showSidebar": "Show sidebar"
     },
     "window": {
       "minimize": "Minimize",
@@ -268,6 +270,7 @@
         "hidden": "Hidden {{count}}"
       },
       "markSeen": "Mark all as seen",
+      "selectRemovable": "Select removable ({{count}})",
       "empty": "No tools match",
       "version": "v{{version}}",
       "builtin": "Built-in",
@@ -464,6 +467,8 @@
       "plugin.crashed": "The plugin crashed",
       "state.invalid_key": "Invalid storage key: {{key}}",
       "state.too_large": "The data is too large to save (over {{limit}})",
+      "clipboard.bad_image": "Cannot read the image: {{detail}}",
+      "clipboard.write_failed": "Failed to write to the clipboard: {{detail}}",
       "fs.not_utf8": "The file is not UTF-8 encoded text",
       "update.check_failed": "Failed to check for updates; check your network and try again",
       "update.install_failed": "Failed to install the update",

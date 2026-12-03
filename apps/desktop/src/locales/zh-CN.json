@@ -2,7 +2,9 @@
   "app": {
     "titlebar": {
       "search": "搜索工具…",
-      "toggleTheme": "切换主题"
+      "toggleTheme": "切换主题",
+      "hideSidebar": "收起侧边栏",
+      "showSidebar": "展开侧边栏"
     },
     "window": {
       "minimize": "最小化",
@@ -266,6 +268,7 @@
         "hidden": "已隐藏 {{count}}"
       },
       "markSeen": "全部标为已读",
+      "selectRemovable": "全选可卸载（{{count}}）",
       "empty": "没有符合条件的工具",
       "version": "v{{version}}",
       "builtin": "内置",
@@ -462,6 +465,8 @@
       "plugin.crashed": "插件执行异常",
       "state.invalid_key": "无效的存储键：{{key}}",
       "state.too_large": "数据过大，无法保存（超过 {{limit}}）",
+      "clipboard.bad_image": "无法读取图片：{{detail}}",
+      "clipboard.write_failed": "写入剪贴板失败：{{detail}}",
       "fs.not_utf8": "文件不是 UTF-8 编码的文本",
       "update.check_failed": "检查更新失败，请检查网络后重试",
       "update.install_failed": "更新安装失败",

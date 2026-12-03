@@ -33,6 +33,7 @@ impl ToolPlugin for IdPhotoMaker {
         match function {
             "specs" => to_value(specs()),
             "compose" => to_value(compose(parse_args(args)?)?),
+            "save" => to_value(save(parse_args(args)?)?),
             other => Err(unknown_function(other)),
         }
     }
@@ -81,6 +82,62 @@ pub fn specs() -> Vec<Spec> {
             height_px: px(*height_mm, DEFAULT_DPI),
         })
         .collect()
+}
+
+/// 解码 `data:image/png;base64,...`；只接受标准 base64 字母表
+pub fn decode_png_data_uri(uri: &str) -> PluginResult<Vec<u8>> {
+    let encoded = uri
+        .strip_prefix("data:image/png;base64,")
+        .ok_or_else(|| PluginError::new("photo.bad_data"))?;
+    let value = |c: u8| -> Option<u32> {
+        match c {
+            b'A'..=b'Z' => Some((c - b'A') as u32),
+            b'a'..=b'z' => Some((c - b'a' + 26) as u32),
+            b'0'..=b'9' => Some((c - b'0' + 52) as u32),
+            b'+' => Some(62),
+            b'/' => Some(63),
+            _ => None,
+        }
+    };
+    let bytes = encoded.as_bytes();
+    if bytes.len() % 4 != 0 {
+        return Err(PluginError::new("photo.bad_data"));
+    }
+    let mut out = Vec::with_capacity(bytes.len() / 4 * 3);
+    for chunk in bytes.chunks(4) {
+        let pad = chunk.iter().rev().take_while(|&&c| c == b'=').count();
+        if pad > 2 {
+            return Err(PluginError::new("photo.bad_data"));
+        }
+        let mut triple = 0u32;
+        for (index, &c) in chunk.iter().enumerate() {
+            let digit = if index >= 4 - pad {
+                0
+            } else {
+                value(c).ok_or_else(|| PluginError::new("photo.bad_data"))?
+            };
+            triple = (triple << 6) | digit;
+        }
+        let decoded = [(triple >> 16) as u8, (triple >> 8) as u8, triple as u8];
+        out.extend_from_slice(&decoded[..3 - pad]);
+    }
+    Ok(out)
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SaveArgs {
+    /// compose 返回的 png / layoutPng
+    pub data_uri: String,
+    /// 用户在保存对话框中选择的路径
+    pub path: String,
+}
+
+/// 保存 compose 生成的 PNG：界面无法直接写二进制文件，由后端解码后写入
+pub fn save(args: SaveArgs) -> PluginResult<()> {
+    let bytes = decode_png_data_uri(&args.data_uri)?;
+    net::write_file(&args.path, &bytes)
+        .map_err(|e| PluginError::new("photo.write_failed").with("detail", e.code))
 }
 
 /// 标准 base64（无依赖实现，输出不换行）
