@@ -68,6 +68,8 @@ const PROSE = cn(
   '[&_hr]:my-6 [&_hr]:border-border [&_img]:max-w-full [&_img]:rounded-control',
   '[&_.footnote-definition]:flex [&_.footnote-definition]:gap-2 [&_.footnote-definition]:text-xs [&_.footnote-definition]:text-fg-muted',
   '[&_.footnote-definition_p]:my-0 [&_sup]:text-[0.75em]',
+  // 块级公式居中，过长时横向滚动而不是撑破预览区
+  '[&_.math-display]:my-3 [&_.math-display]:block [&_.math-display]:overflow-x-auto [&_.math-display]:py-1 [&_.math]:text-[1.05em]',
 )
 
 export function MarkdownEditor() {
@@ -542,6 +544,7 @@ export function MarkdownEditor() {
             <span>{t('stats.lines', { count: stats.lines })}</span>
             {stats.readingMinutes > 0 && <span>{t('stats.reading', { count: stats.readingMinutes })}</span>}
             {stats.tasks > 0 && <span>{t('stats.tasks', { done: stats.tasksDone, total: stats.tasks })}</span>}
+            {stats.formulas > 0 && <span>{t('stats.formulas', { count: stats.formulas })}</span>}
           </>
         )}
         {view !== 'preview' && <span className="ml-auto">{t('stats.cursor', cursor)}</span>}

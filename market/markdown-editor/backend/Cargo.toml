@@ -16,3 +16,4 @@ serde_json.workspace = true
 tf-plugin-api.workspace = true
 tf-plugin-guest = { path = "../../../crates/tf-plugin-guest" }
 pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }
+pulldown-latex = "0.8"

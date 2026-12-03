@@ -1,6 +1,7 @@
 //! Markdown 编辑器插件后端：GFM 渲染、安全过滤、目录与统计，以及导出独立 HTML。
 
 mod export;
+mod math;
 mod render;
 mod styled;
 mod toc;

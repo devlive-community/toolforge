@@ -69,3 +69,5 @@ img { max-width: 100%; }
 .markdown-alert-important { border-color: var(--important); }
 .markdown-alert-warning { border-color: var(--warning); }
 .markdown-alert-caution { border-color: var(--caution); }
+.math { font-size: 1.05em; }
+.math-display { display: block; margin: 0 0 1em; padding: 0.25em 0; overflow-x: auto; }

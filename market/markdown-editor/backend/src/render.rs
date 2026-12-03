@@ -1,4 +1,4 @@
-//! Markdown 渲染：GFM 扩展（表格、任务列表、脚注、删除线、提示块），
+//! Markdown 渲染：GFM 扩展（表格、任务列表、脚注、删除线、提示块）与 LaTeX 公式，
 //! 原始 HTML 按文本显示，不安全的链接协议被移除；同时生成目录与统计信息。
 
 use std::collections::HashMap;
@@ -6,6 +6,8 @@ use std::collections::HashMap;
 use pulldown_cmark::{CowStr, Event, Options, Parser, Tag, TagEnd, html};
 use serde::{Deserialize, Serialize};
 use tf_plugin_api::{PluginError, PluginResult};
+
+use crate::math;
 
 pub const MAX_SOURCE: usize = 5 * 1024 * 1024;
 
@@ -38,6 +40,8 @@ pub struct Stats {
     pub code_blocks: usize,
     pub tasks: usize,
     pub tasks_done: usize,
+    /// `$…$` 与 `$$…$$` 公式数
+    pub formulas: usize,
 }
 
 #[derive(Debug, Serialize)]
@@ -58,6 +62,7 @@ fn options() -> Options {
         | Options::ENABLE_HEADING_ATTRIBUTES
         | Options::ENABLE_YAML_STYLE_METADATA_BLOCKS
         | Options::ENABLE_GFM
+        | Options::ENABLE_MATH
 }
 
 /// 链接是否可以保留：允许 http(s)、mailto、页内锚点与相对路径；图片额外允许位图 data URI
@@ -144,10 +149,22 @@ pub fn render(args: Args) -> PluginResult<Rendered> {
     let mut plain = String::new();
     let mut in_metadata = false;
 
-    // 原始 HTML 不执行，按文本显示（先转换，标题文字才完整）
+    // 原始 HTML 不执行，按文本显示（先转换，标题文字才完整）；
+    // 公式在这之后才转成 MathML，它是唯一由插件自己生成、原样输出的标记
     for (event, _) in events.iter_mut() {
-        if let Event::Html(raw) | Event::InlineHtml(raw) = event {
-            *event = Event::Text(std::mem::replace(raw, CowStr::Borrowed("")));
+        match event {
+            Event::Html(raw) | Event::InlineHtml(raw) => {
+                *event = Event::Text(std::mem::replace(raw, CowStr::Borrowed("")));
+            }
+            Event::InlineMath(latex) => {
+                stats.formulas += 1;
+                *event = Event::InlineHtml(math::to_html(latex, false).into());
+            }
+            Event::DisplayMath(latex) => {
+                stats.formulas += 1;
+                *event = Event::InlineHtml(math::to_html(latex, true).into());
+            }
+            _ => {}
         }
     }
 

@@ -119,3 +119,37 @@ fn rejects_huge_documents() {
         "md.too_large"
     );
 }
+
+#[test]
+fn math_renders_as_mathml() {
+    let out = render(Args {
+        source: "Euler: $e^{i\\pi}+1=0$\n\n$$\n\\int_0^1 x\\,dx\n$$\n".to_owned(),
+    })
+    .unwrap();
+    assert!(out.html.contains("<span class=\"math math-inline\"><math"));
+    assert!(
+        out.html
+            .contains("<span class=\"math math-display\"><math display=\"block\"")
+    );
+    assert_eq!(out.stats.formulas, 2);
+}
+
+#[test]
+fn math_is_left_alone_in_code_and_prices() {
+    let out = render(Args {
+        source: "`$x$` costs $5 and $6\n\n```\n$$a$$\n```\n".to_owned(),
+    })
+    .unwrap();
+    assert!(!out.html.contains("<math"));
+    assert_eq!(out.stats.formulas, 0);
+}
+
+#[test]
+fn raw_html_stays_text_next_to_math() {
+    let out = render(Args {
+        source: "Note <img src=x onerror=1> and $a<b$".to_owned(),
+    })
+    .unwrap();
+    assert!(!out.html.contains("<img"));
+    assert!(out.html.contains("<mo>&lt;</mo>"));
+}
