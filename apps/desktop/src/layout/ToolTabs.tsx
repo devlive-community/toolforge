@@ -1,8 +1,8 @@
-import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DropdownMenu, cn } from '@toolforge/ui'
 import { X } from 'lucide-react'
-import { useApp, type Route } from '../stores/app'
+import { usePluginText } from '../plugins/usePluginText'
+import { pluginById, routeKey, useApp, type Route } from '../stores/app'
 
 /** 标签标题：工具显示插件名，页面视图用导航文案 */
 function tabLabel(route: Route, t: (key: string) => string, pluginName: (id: string) => string | null): string {
@@ -10,24 +10,25 @@ function tabLabel(route: Route, t: (key: string) => string, pluginName: (id: str
     case 'tool':
       return pluginName(route.pluginId) ?? route.pluginId
     case 'home':
-      return t('app.nav.home')
+      return t('nav.home')
     case 'favorites':
-      return t('app.nav.favorites')
+      return t('nav.favorites')
     case 'recent':
-      return t('app.nav.recent')
+      return t('nav.recent')
     case 'history':
-      return t('app.nav.history')
+      return t('nav.history')
     case 'market':
-      return t('app.tabs.market')
+      return t('nav.market')
     case 'settings':
-      return t('app.tabs.settings')
+      return t('nav.settings')
     case 'about':
-      return t('app.tabs.about')
+      return t('tabs.about')
   }
 }
 
 export function ToolTabs() {
-  const { t } = useTranslation()
+  const { t } = useTranslation('app')
+  const text = usePluginText()
   const tabs = useApp((s) => s.tabs)
   const activeTab = useApp((s) => s.activeTab)
   const navigate = useApp((s) => s.navigate)
@@ -35,11 +36,9 @@ export function ToolTabs() {
   const closeOthers = useApp((s) => s.closeOthers)
   const closeRight = useApp((s) => s.closeRight)
   const plugins = useApp((s) => s.plugins)
-  const menuRef = useRef<HTMLButtonElement | null>(null)
-
   const pluginName = (id: string) => {
-    const manifest = plugins.find((p) => p.id === id)
-    return manifest ? manifest.name : null
+    const manifest = pluginById(plugins, id)
+    return manifest ? text(manifest, manifest.name) : null
   }
 
   if (tabs.length <= 1) {
@@ -49,7 +48,7 @@ export function ToolTabs() {
   return (
     <div
       role="tablist"
-      aria-label={t('app.tabs.label')}
+      aria-label={t('tabs.label')}
       className="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-border bg-surface px-2"
     >
       {tabs.map((tab, index) => {
@@ -58,14 +57,14 @@ export function ToolTabs() {
         const label = tabLabel(tab, (key) => t(key), pluginName)
         return (
           <div
-            key={`${tab.view}-${tab.view === 'tool' ? tab.pluginId : ''}`}
+            key={routeKey(tab)}
             className={cn(
               'group relative flex shrink-0 items-center gap-1 rounded-t-control border border-b-0 px-2.5 py-1.5 text-[12.5px]',
               active ? 'border-border bg-active text-fg' : 'border-transparent text-fg-muted hover:bg-hover',
             )}
             onContextMenu={(event) => {
               event.preventDefault()
-              menuRef.current?.click()
+              event.currentTarget.querySelector<HTMLButtonElement>('[data-tab-menu]')?.click()
             }}
           >
             <button
@@ -88,7 +87,7 @@ export function ToolTabs() {
             {closable && (
               <button
                 type="button"
-                aria-label={t('app.tabs.close', { name: label })}
+                aria-label={t('tabs.close', { name: label })}
                 onClick={(event) => {
                   event.stopPropagation()
                   closeTab(index)
@@ -101,9 +100,9 @@ export function ToolTabs() {
             <DropdownMenu
               trigger={
                 <button
-                  ref={menuRef}
+                  data-tab-menu
                   type="button"
-                  aria-label={t('app.tabs.menu', { name: label })}
+                  aria-label={t('tabs.menu', { name: label })}
                   className="rounded-sm p-0.5 text-fg-subtle outline-none hover:bg-active hover:text-fg"
                 >
                   {'⋯'}
@@ -111,9 +110,9 @@ export function ToolTabs() {
               }
               placement="bottom-start"
               items={[
-                { key: 'close', label: t('app.tabs.close', { name: label }), disabled: !closable, onSelect: () => closeTab(index) },
-                { key: 'closeOthers', label: t('app.tabs.closeOthers'), onSelect: () => closeOthers(index) },
-                { key: 'closeRight', label: t('app.tabs.closeRight'), onSelect: () => closeRight(index) },
+                { key: 'close', label: t('tabs.close', { name: label }), disabled: !closable, onSelect: () => closeTab(index) },
+                { key: 'closeOthers', label: t('tabs.closeOthers'), onSelect: () => closeOthers(index) },
+                { key: 'closeRight', label: t('tabs.closeRight'), onSelect: () => closeRight(index) },
               ]}
             />
           </div>

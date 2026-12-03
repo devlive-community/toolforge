@@ -11,7 +11,7 @@ import { TitleBar } from './layout/TitleBar'
 import { ToolTabs } from './layout/ToolTabs'
 import { QuitDialog } from './layout/QuitDialog'
 import { UpdateDialog } from './layout/UpdateDialog'
-import { useApp, pluginById, type LoadProgress, type Route } from './stores/app'
+import { useApp, pluginById, routeKey, type LoadProgress, type Route } from './stores/app'
 import { usePrefs } from './stores/prefs'
 import { subscribeTasks, useTasks } from './stores/tasks'
 import { useUpdate } from './stores/update'
@@ -60,7 +60,7 @@ function TabbedContent() {
   return (
     <>
       {tabs.map((tab, index) => (
-        <div key={index} className="h-full" hidden={index !== activeTab}>
+        <div key={routeKey(tab)} className="h-full" hidden={index !== activeTab}>
           <View route={tab} />
         </div>
       ))}
@@ -75,17 +75,35 @@ export function App() {
   const load = useApp((s) => s.load)
 
   useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const refresh = () => {
+      clearTimeout(timer)
+      timer = undefined
+      useApp.getState().reloadPlugins().catch((error) => {
+        invoke('app_log', { level: 'error', message: `plugin list refresh failed: ${String(error)}` }).catch(() => {})
+      })
+    }
+    const offLoading = listen<LoadProgress>('plugins://loading', ({ payload }) => {
+      useApp.getState().setPluginProgress(payload)
+      // 每批刷新一次，让已加载的工具先出现，避免逐条事件都读取整个列表。
+      timer ??= setTimeout(refresh, 250)
+    })
+    const offPlugins = listen('plugins://changed', () => {
+      refresh()
+      void useApp.getState().refreshPluginProgress()
+    })
+    return () => {
+      clearTimeout(timer)
+      offLoading.then((off) => off())
+      offPlugins.then((off) => off())
+    }
+  }, [])
+
+  useEffect(() => {
     // 退出请求：先应答 Rust（否则超时后直接退出），再弹出确认框
     const offQuit = listen<number>('app://close-requested', ({ payload }) => {
       invoke('app_close_ack', { seq: payload }).catch(() => {})
       useApp.getState().setQuitRequest(payload)
-    })
-    // 在线插件加载完成、安装或卸载后刷新插件列表；进度事件驱动侧边栏的加载提示
-    const offPlugins = listen('plugins://changed', () => {
-      void useApp.getState().reloadPlugins()
-    })
-    const offLoading = listen<LoadProgress>('plugins://loading', ({ payload }) => {
-      useApp.getState().setPluginProgress(payload)
     })
     // 官网 toolforge:// 一键安装完成后的结果提示；名称优先用索引里的本地化名称，
     // 内置工具回退到插件列表中的名称
@@ -119,8 +137,6 @@ export function App() {
     })
     return () => {
       offQuit.then((off) => off())
-      offPlugins.then((off) => off())
-      offLoading.then((off) => off())
       offNavigate.then((off) => off())
       offPalette.then((off) => off())
       offInstall.then((off) => off())

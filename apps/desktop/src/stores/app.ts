@@ -1,7 +1,7 @@
 import { invoke } from '@tauri-apps/api/core'
 import { create } from 'zustand'
 import type { Manifest } from '@toolforge/plugin-ui-sdk'
-import { registerInstalled } from '../plugins/modules'
+import { hasPluginResources, registerInstalled } from '../plugins/modules'
 import { usePrefs } from './prefs'
 
 export type Route =
@@ -13,6 +13,8 @@ export type Route =
   | { view: 'market' }
   | { view: 'settings' }
   | { view: 'about' }
+
+export const routeKey = (route: Route) => (route.view === 'tool' ? `tool:${route.pluginId}` : route.view)
 
 export interface AppInfo {
   version: string
@@ -39,7 +41,6 @@ interface AppState {
   pluginProgress: LoadProgress | null
   favorites: string[]
   recent: string[]
-  route: Route
   /** 打开的标签页（首个固定为首页，不可关闭） */
   tabs: Route[]
   activeTab: number
@@ -50,8 +51,9 @@ interface AppState {
   quitRequest: number
   setQuitRequest: (seq: number) => void
   load: () => Promise<void>
-  /** 在线插件安装、更新或卸载后重新读取插件列表 */
+  /** 同步宿主已经可以使用的工具 */
   reloadPlugins: () => Promise<void>
+  refreshPluginProgress: () => Promise<void>
   setPluginProgress: (progress: LoadProgress | null) => void
   navigate: (route: Route) => void
   closeTab: (index: number) => void
@@ -64,6 +66,17 @@ interface AppState {
   setPaletteOpen: (open: boolean) => void
 }
 
+let pluginRefresh: Promise<void> | undefined
+let refreshRequested = false
+let progressRevision = 0
+
+function withPlugins(state: AppState, plugins: Manifest[]) {
+  const ids = new Set(plugins.map((plugin) => plugin.id))
+  const tabs = state.tabs.filter((tab) => tab.view !== 'tool' || ids.has(tab.pluginId))
+  if (tabs.length === state.tabs.length) return { plugins }
+  return { plugins, tabs, activeTab: Math.max(0, tabs.indexOf(state.tabs[state.activeTab])) }
+}
+
 export const useApp = create<AppState>((set, get) => ({
   ready: false,
   info: null,
@@ -71,7 +84,6 @@ export const useApp = create<AppState>((set, get) => ({
   pluginProgress: null,
   favorites: [],
   recent: [],
-  route: { view: 'home' },
   tabs: [{ view: 'home' }],
   activeTab: 0,
   paletteOpen: false,
@@ -80,46 +92,63 @@ export const useApp = create<AppState>((set, get) => ({
   setQuitRequest: (quitRequest) => set({ quitRequest }),
 
   load: async () => {
-    const [info, plugins, favorites, recent] = await Promise.all([
+    const [info, favorites, recent] = await Promise.all([
       invoke<AppInfo>('app_info'),
-      invoke<Manifest[]>('plugin_list'),
       invoke<string[]>('favorites_list'),
       invoke<string[]>('recent_list'),
     ])
-    await registerInstalled(plugins).catch(() => {})
-    set({ info, plugins, favorites, recent, ready: true })
-    // 后台线程可能在界面监听进度事件前就开始了，主动查询一次兜底
-    try {
-      const progress = await invoke<LoadProgress>('plugin_load_progress')
-      if (!progress.finished) set({ pluginProgress: progress })
-    } catch {
-      // 旧版本宿主没有这个命令，忽略
-    }
+    set({ info, favorites, recent, ready: true })
+    await Promise.all([get().reloadPlugins(), get().refreshPluginProgress()])
     // 首次启动时把现有工具记为已看过，之后新增或更新的工具在工具市场中标出
     const prefs = usePrefs.getState()
-    if (!prefs.seenVersions) prefs.markToolsSeen(plugins)
+    if (!prefs.seenVersions) prefs.markToolsSeen(get().plugins)
   },
 
-  reloadPlugins: async () => {
-    const plugins = await invoke<Manifest[]>('plugin_list')
-    await registerInstalled(plugins).catch(() => {})
-    const route = get().route
-    // 当前打开的插件被卸载时回到首页
-    const gone = route.view === 'tool' && !plugins.some((p) => p.id === route.pluginId)
-    set({ plugins, pluginProgress: null, ...(gone ? { route: { view: 'home' } as Route } : {}) })
+  reloadPlugins: () => {
+    refreshRequested = true
+    pluginRefresh ??= (async () => {
+      try {
+        while (refreshRequested) {
+          refreshRequested = false
+          const plugins = await invoke<Manifest[]>('plugin_list')
+          // 新在线工具的界面资源在后台注册，内置和已打开的工具可以继续使用。
+          const previous = new Map(get().plugins.map((plugin) => [plugin.id, plugin]))
+          const publishAvailable = () => {
+            const available = plugins.flatMap((plugin) => {
+              if (hasPluginResources(plugin)) return [plugin]
+              const existing = previous.get(plugin.id)
+              return existing ? [existing] : []
+            })
+            set((state) => withPlugins(state, available))
+          }
+          publishAvailable()
+          await registerInstalled(plugins, publishAvailable)
+        }
+      } finally {
+        pluginRefresh = undefined
+      }
+    })()
+    return pluginRefresh
   },
 
-  setPluginProgress: (pluginProgress) => set({ pluginProgress }),
+  refreshPluginProgress: async () => {
+    const revision = progressRevision
+    const progress = await invoke<LoadProgress>('plugin_load_progress').catch(() => null)
+    if (revision === progressRevision) get().setPluginProgress(progress)
+  },
+
+  setPluginProgress: (progress) => {
+    progressRevision += 1
+    set({ pluginProgress: progress?.finished ? null : progress })
+  },
 
   navigate: (route) =>
     set((state) => {
-      const same = (a: Route, b: Route) =>
-        a.view === b.view && (a.view !== 'tool' || b.view !== 'tool' || a.pluginId === b.pluginId)
-      const index = state.tabs.findIndex((tab) => same(tab, route))
+      const index = state.tabs.findIndex((tab) => routeKey(tab) === routeKey(route))
       if (index >= 0) {
-        return { route, tabs: state.tabs, activeTab: index, paletteOpen: false }
+        return { activeTab: index, paletteOpen: false }
       }
-      return { route, tabs: [...state.tabs, route], activeTab: state.tabs.length, paletteOpen: false }
+      return { tabs: [...state.tabs, route], activeTab: state.tabs.length, paletteOpen: false }
     }),
 
   closeTab: (index) =>
@@ -130,31 +159,29 @@ export const useApp = create<AppState>((set, get) => ({
       let activeTab = state.activeTab
       if (index < state.activeTab) activeTab -= 1
       else if (index === state.activeTab) activeTab = Math.min(activeTab, tabs.length - 1)
-      return { tabs, activeTab, route: tabs[activeTab] ?? { view: 'home' } }
+      return { tabs, activeTab }
     }),
 
   closeOthers: (index) =>
     set((state) => {
-      const sameTab = (a: Route, b: Route) =>
-        a.view === b.view && (a.view !== 'tool' || b.view !== 'tool' || a.pluginId === b.pluginId)
-      const keep = state.tabs.filter((_, i) => i === 0 || i === index)
-      const activeTab = Math.max(keep.findIndex((tab) => sameTab(tab, state.tabs[index])), 0)
-      return { tabs: keep, activeTab: Math.max(activeTab, 0), route: keep[Math.max(activeTab, 0)] ?? state.route }
+      if (!state.tabs[index]) return state
+      const tabs = state.tabs.filter((_, i) => i === 0 || i === index)
+      return { tabs, activeTab: tabs.length - 1 }
     }),
 
   closeRight: (index) =>
     set((state) => {
+      if (!state.tabs[index]) return state
       const tabs = state.tabs.filter((_, i) => i <= index)
       const activeTab = Math.min(state.activeTab, tabs.length - 1)
-      return { tabs, activeTab, route: tabs[activeTab] ?? state.route }
+      return { tabs, activeTab }
     }),
 
   openTool: (pluginId) => {
     const manifest = pluginById(get().plugins, pluginId)
     if (manifest) usePrefs.getState().markToolsSeen([manifest])
+    get().navigate({ view: 'tool', pluginId })
     set((state) => ({
-      route: { view: 'tool', pluginId },
-      paletteOpen: false,
       recent: [pluginId, ...state.recent.filter((id) => id !== pluginId)].slice(0, 12),
     }))
     invoke('recent_touch', { pluginId }).catch(() => {})

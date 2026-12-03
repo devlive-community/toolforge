@@ -424,6 +424,7 @@
     },
     "tabs": {
       "label": "标签页",
+      "menu": "「{{name}}」标签页操作",
       "close": "关闭「{{name}}」",
       "closeOthers": "关闭其他标签页",
       "closeRight": "关闭右侧标签页",

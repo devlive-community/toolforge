@@ -56,7 +56,7 @@ export function Sidebar() {
   const seen = usePrefs((s) => s.seenVersions)
   const plugins = all.filter((p) => !hidden.includes(p.id))
   const changed = all.filter((p) => toolStatus(p, seen) !== 'seen').length
-  const route = useApp((s) => s.route)
+  const route = useApp((s) => s.tabs[s.activeTab])
   const info = useApp((s) => s.info)
   const navigate = useApp((s) => s.navigate)
   const openTool = useApp((s) => s.openTool)

@@ -426,6 +426,7 @@
     },
     "tabs": {
       "label": "Tabs",
+      "menu": "Actions for {{name}} tab",
       "close": "Close \"{{name}}\"",
       "closeOthers": "Close other tabs",
       "closeRight": "Close tabs to the right",
