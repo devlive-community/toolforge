@@ -1,0 +1,46 @@
+{
+  "name": "Nginx 日志分析器",
+  "description": "解析 nginx combined 日志：状态码分布、Top IP/URL/UA、按分钟 QPS 与慢请求清单。",
+  "api": {
+    "analyze": {
+      "summary": "解析 nginx combined 日志并聚合统计",
+      "log": "日志文本",
+      "slowSeconds": "慢请求阈值秒（默认 1.0）"
+    }
+  },
+  "table": {
+    "key": "名称",
+    "count": "次数"
+  },
+  "sections": {
+    "status": "状态码分布",
+    "ips": "Top IP",
+    "urls": "Top URL",
+    "uas": "Top UA",
+    "slow": "慢请求",
+    "classes": "状态分类",
+    "perMinute": "按分钟请求"
+  },
+  "slow": {
+    "line": "行号",
+    "time": "耗时 {{value}}s",
+    "entry": "行 {{line}}：{{url}}（{{time}}s）"
+  },
+  "errors": {
+    "nginxlog.empty": "日志为空",
+    "nginxlog.too_large": "日志超过 16MB"
+  },
+  "ui": {
+    "parsed": "解析 {{count}} 行",
+    "skipped": "跳过 {{count}} 行",
+    "valid": "有效",
+    "invalid": "无效",
+    "province": "省份",
+    "office": "发牌机关",
+    "kind": "类型",
+    "energy": "能源",
+    "input": "日志文本",
+    "delete": "删除",
+    "copy": "复制"
+  }
+}

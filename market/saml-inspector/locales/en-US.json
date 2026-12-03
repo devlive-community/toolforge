@@ -1,0 +1,53 @@
+{
+  "name": "SAML Message Inspector",
+  "description": "Offline SAML 2.0 message parsing: detect raw XML / HTTP-POST base64 / HTTP-Redirect query strings, extract Issuer, ACS, Audience, Conditions and NameID, and compare against expected configuration.",
+  "api": {
+    "decode": {
+      "summary": "Decode a SAML message and check its context",
+      "input": "Raw XML, POST base64 text or Redirect query string/URL",
+      "expectedAcs": "Expected ACS URL",
+      "expectedAudience": "Expected Audience",
+      "now": "Current time (ISO-8601, for the validity window check)"
+    }
+  },
+  "issue": {
+    "acs_mismatch": "ACS mismatch",
+    "audience_mismatch": "Audience mismatch",
+    "no_acs": "No ACS/Destination in the message to compare",
+    "expired": "Past the NotOnOrAfter window",
+    "not_yet_valid": "Before the NotBefore window",
+    "unsigned": "No Signature element in the message"
+  },
+  "errors": {
+    "saml.empty_input": "Input is empty",
+    "saml.too_large": "Input exceeds 2MB",
+    "saml.bad_base64": "Not valid base64",
+    "saml.bad_deflate": "deflate decompression failed",
+    "saml.bad_xml": "The decoded payload is not valid XML",
+    "saml.missing_parameter": "SAMLRequest/SAMLResponse missing from the query string"
+  },
+  "ui": {
+    "input": "SAML message",
+    "binding": "Binding",
+    "relayState": "RelayState",
+    "issues": "Findings",
+    "ok": "No mismatches against the expected configuration",
+    "signed": "Signed",
+    "fields": "Key fields",
+    "copyXml": "Copy XML",
+    "root": "Message type",
+    "issuer": "Issuer",
+    "destination": "Destination",
+    "acs": "ACS",
+    "audience": "Audience",
+    "conditions": "Conditions",
+    "nameId": "NameID",
+    "status": "Status",
+    "session": "SessionIndex"
+  },
+  "binding": {
+    "xml": "Raw XML",
+    "post": "HTTP-POST",
+    "redirect": "HTTP-Redirect"
+  }
+}

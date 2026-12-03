@@ -150,6 +150,15 @@
     "lookup": {
       "summary": "Look up a character by itself, its code point or its name and show escapes for common languages",
       "query": "A character, a code point such as U+1F600, or a name"
+    },
+    "emoji": {
+      "summary": "Search emojis by semantic keywords",
+      "query": "Keyword (zh/en, empty lists popular)",
+      "limit": "Limit (default 50)"
     }
+  },
+  "ui": {
+    "emojiTab": "Emoji",
+    "copyEmoji": "Copy"
   }
 }

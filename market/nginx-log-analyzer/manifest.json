@@ -1,0 +1,58 @@
+{
+  "id": "org.devlive.toolforge.nginx-log-analyzer",
+  "version": "0.1.0",
+  "name": "i18n:name",
+  "description": "i18n:description",
+  "category": "dev",
+  "keywords": [
+    "nginx",
+    "log",
+    "access",
+    "日志",
+    "分析"
+  ],
+  "accent": "green",
+  "locales": [
+    "zh-CN",
+    "en-US"
+  ],
+  "minAppVersion": "0.2.0",
+  "permissions": [
+    "fs:user-selected"
+  ],
+  "functions": {
+    "analyze": {
+      "history": true,
+      "interface": {
+        "expose": [
+          "cli",
+          "agent"
+        ],
+        "summary": "i18n:api.analyze.summary",
+        "effect": "read",
+        "params": {
+          "type": "object",
+          "required": [
+            "log"
+          ],
+          "properties": {
+            "log": {
+              "type": "string",
+              "description": "i18n:api.analyze.log",
+              "x-stdin": true,
+              "x-positional": 0
+            },
+            "slowSeconds": {
+              "type": "number",
+              "description": "i18n:api.analyze.slowSeconds"
+            }
+          }
+        },
+        "examples": [
+          "cat access.log | tfp-nginx-log-analyzer analyze --slowSeconds 2"
+        ]
+      }
+    }
+  },
+  "sensitive": false
+}

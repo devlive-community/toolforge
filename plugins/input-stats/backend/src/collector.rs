@@ -1,7 +1,7 @@
 //! 后台采集：一个聚合线程负责启动平台采集、每秒更新时钟与前台应用、定时落盘。
 
 use std::collections::HashSet;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::{self, RecvTimeoutError};
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
@@ -30,6 +30,12 @@ pub struct Status {
     /// 最近一次失败的错误码
     pub error: Option<String>,
     pub app: Option<App>,
+    /// 当前连续活跃秒数（未在会话中为 0）
+    pub session_secs: u64,
+    /// 久坐提醒触发中
+    pub should_break: bool,
+    /// 今日已完成的会话秒数列表
+    pub sessions_today: Vec<u64>,
 }
 
 /// 聚合线程与插件调用共享的数据
@@ -37,6 +43,8 @@ pub struct Shared {
     pub store: Mutex<Store>,
     pub recorder: Mutex<Recorder>,
     pub status: Mutex<Status>,
+    /// 久坐提醒阈值（连续活跃秒数，0 = 关闭）
+    pub break_after_secs: AtomicU64,
 }
 
 impl Shared {
@@ -45,6 +53,7 @@ impl Shared {
             store: Mutex::new(store),
             recorder: Mutex::new(Recorder::default()),
             status: Mutex::new(Status::default()),
+            break_after_secs: AtomicU64::new(2700),
         }
     }
 
@@ -100,6 +109,7 @@ fn run(shared: &Shared, stop: &AtomicBool) {
     let mut last_tick = Instant::now();
     let mut last_flush = Instant::now();
     let mut last_displays: Option<Instant> = None;
+    const BREAK_REST_SECS: u64 = 300;
 
     let tick = |recorder: &mut Recorder, elapsed: u64| {
         let (day, hour) = clock();
@@ -156,6 +166,15 @@ fn run(shared: &Shared, stop: &AtomicBool) {
             shared.status.lock().expect("status poisoned").capturing = false;
         }
 
+        {
+            let mut recorder = shared.recorder.lock().expect("recorder poisoned");
+            let break_after = shared.break_after_secs.load(Ordering::Relaxed);
+            let (should_break, _in_session) = recorder.break_state(break_after, BREAK_REST_SECS);
+            let mut status = shared.status.lock().expect("status poisoned");
+            status.session_secs = recorder.current_session_secs();
+            status.should_break = should_break;
+            status.sessions_today = recorder.sessions_today.clone();
+        }
         if last_displays.is_none_or(|t| t.elapsed() >= DISPLAYS_EVERY) {
             last_displays = Some(Instant::now());
             let displays = platform::displays();

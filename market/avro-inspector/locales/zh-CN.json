@@ -1,0 +1,32 @@
+{
+  "name": "Avro 检查器",
+  "description": "Avro OCF 头部与 .avsc schema 离线检查：容器元数据、schema 类型树与编解码器标注。",
+  "api": {
+    "inspect": {
+      "summary": "离线检查 Avro OCF 头部或 avsc schema",
+      "path": "文件路径（.avro 或 .avsc）"
+    }
+  },
+  "errors": {
+    "avro.bad_schema": "Schema 不是合法 JSON",
+    "avro.read_failed": "文件读取失败",
+    "avro.too_large": "文件超过 8MB",
+    "avro.bad_magic": "不是 Avro OCF 文件",
+    "avro.bad_header": "OCF 头部损坏"
+  },
+  "ui": {
+    "path": "文件路径",
+    "inspect": "检查",
+    "format": "格式",
+    "avsc": "AVSC Schema",
+    "ocf": "OCF 容器",
+    "version": "版本",
+    "codec": "编解码器",
+    "metadata": "元数据",
+    "blocks": "数据块 {{count}}",
+    "sync": "同步标记",
+    "schemaType": "类型",
+    "fields": "字段",
+    "validJson": "合法 JSON"
+  }
+}

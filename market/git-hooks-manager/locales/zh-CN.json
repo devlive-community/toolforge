@@ -1,0 +1,64 @@
+{
+  "name": "Git Hooks 管理器",
+  "description": "Git Hooks 模板库与排查：内置 lint/commit-msg/大文件拦截等模板，识别粘贴脚本的来源（husky/pre-commit）并摘要行为与风险。",
+  "api": {
+    "templates": {
+      "summary": "列出内置 hook 模板"
+    },
+    "explain": {
+      "summary": "识别 hook 脚本来源并摘要行为",
+      "content": "hook 脚本内容"
+    },
+    "generate": {
+      "summary": "按模板生成可安装的 hook 脚本",
+      "template": "模板 id",
+      "maxMb": "pre-push 大文件上限（MiB）"
+    }
+  },
+  "templates": {
+    "lint_staged": "pre-commit：对暂存文件跑 eslint 与 cargo fmt --check",
+    "commit_msg_convention": "commit-msg：校验 Conventional Commits 规范",
+    "pre_push_large_files": "pre-push：拒绝超过大小上限的文件",
+    "no_secrets": "pre-commit：拦截疑似密钥与私钥文件",
+    "cargo_test": "pre-push：推送前跑测试套件"
+  },
+  "source": {
+    "husky": "husky 管理",
+    "pre_commit": "pre-commit 框架",
+    "plain": "普通 shell 脚本",
+    "unknown": "未知来源"
+  },
+  "notes": {
+    "blocks_commit": "非零退出会阻断提交流程",
+    "reads_staged": "读取暂存区内容",
+    "runs_build_tool": "调用构建/测试工具链",
+    "batch_files": "批量处理文件列表"
+  },
+  "risk": {
+    "destructive_command": "包含 rm -rf 等破坏性命令",
+    "remote_script": "从远程下载脚本直接执行",
+    "uses_eval": "使用 eval 执行拼接命令",
+    "force_flag": "包含 --force 强制标志"
+  },
+  "errors": {
+    "hooks.empty_content": "脚本内容为空",
+    "hooks.too_large": "脚本超过 256KB",
+    "hooks.unknown_template": "未知模板"
+  },
+  "ui": {
+    "templates": "模板库",
+    "install": "生成脚本",
+    "hook": "挂载点",
+    "path": "安装路径",
+    "maxMb": "大文件上限（MiB）",
+    "paste": "粘贴排查",
+    "content": "脚本内容",
+    "diagnose": "分析",
+    "commands": "执行命令",
+    "notes": "行为",
+    "risks": "风险",
+    "noRisks": "未发现风险",
+    "staged": "读取暂存区",
+    "copy": "复制脚本"
+  }
+}

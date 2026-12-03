@@ -1,0 +1,50 @@
+{
+  "name": "Idiom & Poetry Reference",
+  "description": "Chinese study quick reference: idiom dictionary (meaning/origin/example/synonyms), idiom chaining, famous quote search and citation copying, with an offline corpus.",
+  "api": {
+    "search_idiom": {
+      "summary": "Search idioms by phrase, pinyin or meaning",
+      "query": "Keyword (empty returns all)",
+      "initial": "Initial letter filter (a-z)",
+      "length": "Character count filter"
+    },
+    "chain": {
+      "summary": "Chain idioms by last character",
+      "start": "Starting idiom",
+      "maxLength": "Max chain length (default 10, cap 50)"
+    },
+    "search_quote": {
+      "summary": "Search famous quotes by fragment, author or title",
+      "query": "Quote fragment (at least 2 chars)"
+    }
+  },
+  "errors": {
+    "idiom.query_too_long": "Keyword too long",
+    "idiom.query_too_short": "Keyword needs at least 2 characters",
+    "idiom.bad_initial": "Initial must be a single a-z letter",
+    "idiom.bad_idiom_length": "An idiom must be four characters",
+    "idiom.unknown_idiom": "The idiom is not in the corpus",
+    "idiom.empty_query": "Keyword is empty"
+  },
+  "ui": {
+    "tabIdiom": "Idioms",
+    "tabChain": "Chain",
+    "tabQuote": "Quotes",
+    "search": "Search",
+    "start": "Starting idiom",
+    "chainLength": "Length",
+    "chain": "Chain",
+    "stuckOn": "Stuck on {{char}}: no continuation",
+    "quote": "Quote",
+    "fullText": "Full text",
+    "citation": "Citation",
+    "copyCitation": "Copy citation",
+    "meaning": "Meaning",
+    "origin": "Origin",
+    "example": "Example",
+    "synonyms": "Synonyms",
+    "antonyms": "Antonyms",
+    "corpus": "{{count}} entries (sample corpus)",
+    "empty": "No matches"
+  }
+}

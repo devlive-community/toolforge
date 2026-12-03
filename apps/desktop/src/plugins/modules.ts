@@ -64,6 +64,8 @@ function installedUrl(id: string, file: string) {
 
 export const isBuiltin = (id: string) => uiById.has(id)
 
+export const hasPluginResources = (plugin: Manifest) => isBuiltin(plugin.id) || installedVersions.get(plugin.id) === plugin.version
+
 interface InstalledAssets {
   locales: Record<string, object>
   icon: string | null
@@ -71,10 +73,10 @@ interface InstalledAssets {
 }
 
 /** 注册在线插件的语言包、图标与样式（启动时与安装、更新后调用） */
-export async function registerInstalled(plugins: Manifest[]) {
-  await Promise.all(
+export async function registerInstalled(plugins: Manifest[], onRegistered: () => void) {
+  await Promise.allSettled(
     plugins
-      .filter((p) => !isBuiltin(p.id) && installedVersions.get(p.id) !== p.version)
+      .filter((p) => !hasPluginResources(p))
       .map(async (p) => {
         const assets = await invoke<InstalledAssets>('plugin_assets', { pluginId: p.id })
         addPluginResources(p.id, assets.locales)
@@ -90,6 +92,7 @@ export async function registerInstalled(plugins: Manifest[]) {
         // 更新后重新加载界面模块（带版本参数避免命中旧模块）
         components.delete(p.id)
         installedVersions.set(p.id, p.version)
+        onRegistered()
       }),
   )
 }

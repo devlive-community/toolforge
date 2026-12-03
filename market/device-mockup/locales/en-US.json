@@ -1,0 +1,45 @@
+{
+  "name": "Device Mockup",
+  "description": "Put screenshots inside device frames: iPhone/Android/tablet/laptop/browser vector mockups with cover cropping, transparent or solid background, exported as SVG.",
+  "api": {
+    "templates": {
+      "summary": "List device templates"
+    },
+    "compose": {
+      "summary": "Compose a device mockup from a template",
+      "template": "Template id (iphone / android / tablet / laptop / browser)",
+      "imagePath": "Screenshot path",
+      "background": "Background color (#rgb/#rrggbb, transparent when omitted)",
+      "scale": "Scale (0.25-2, default 1)"
+    }
+  },
+  "templates": {
+    "iphone": "iPhone frame",
+    "android": "Android frame",
+    "tablet": "Tablet frame",
+    "laptop": "Laptop",
+    "browser": "Browser window"
+  },
+  "errors": {
+    "mockup.unknown_template": "Unknown template",
+    "mockup.unknown_format": "Unrecognized image format",
+    "mockup.read_failed": "Failed to read the screenshot",
+    "mockup.bad_image": "Failed to decode the screenshot",
+    "mockup.too_large": "Screenshot exceeds 12MB",
+    "mockup.too_small": "Screenshot too small (at least 16px)",
+    "mockup.bad_color": "Background must be #rgb or #rrggbb"
+  },
+  "ui": {
+    "template": "Template",
+    "pick": "Pick screenshot",
+    "path": "Screenshot path",
+    "background": "Background",
+    "transparent": "Transparent",
+    "scale": "Scale",
+    "compose": "Compose",
+    "copySvg": "Copy SVG",
+    "download": "Download SVG",
+    "empty": "Pick a screenshot and press Compose",
+    "saved": "Saved"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "name": "CSS 生成器",
+  "description": "可视化调参生成 CSS 片段：渐变（linear/radial 多色标+角度）、多层 box-shadow、逐角圆角（含 iOS 平滑圆角说明）与 Flex 容器，附 SVG 预览。",
+  "api": {
+    "render": {
+      "summary": "按参数生成 CSS 片段",
+      "kind": "片段类型（gradient / shadow / radius / flex）",
+      "params": "扁平参数串（key:value 分号分隔，如 type:linear;angle:90;stop1:#ff0000 0%）"
+    }
+  },
+  "errors": {
+    "css.bad_kind": "未知片段类型",
+    "css.missing_param": "缺少参数",
+    "css.bad_color": "颜色必须是 #rgb/#rrggbb/#rrggbbaa 或 rgba()/hsla()",
+    "css.bad_number": "参数不是合法数字",
+    "css.out_of_range": "参数超出取值范围",
+    "css.bad_gradient_type": "渐变类型必须是 linear / radial",
+    "css.need_two_stops": "渐变至少需要两个色标",
+    "css.need_one_layer": "阴影至少需要一层",
+    "css.bad_layer": "阴影层格式必须是 x y blur [spread] color",
+    "css.bad_value": "参数取值非法"
+  },
+  "ui": {
+    "kind": "类型",
+    "gradient": "渐变",
+    "shadow": "阴影",
+    "radius": "圆角",
+    "flex": "Flex",
+    "type": "渐变类型",
+    "linear": "线性",
+    "radial": "径向",
+    "angle": "角度",
+    "stop1": "色标 1",
+    "stop2": "色标 2",
+    "stop3": "色标 3",
+    "layer1": "阴影层 1",
+    "layer2": "阴影层 2",
+    "layerHint": "x y blur [spread] color",
+    "tl": "左上",
+    "tr": "右上",
+    "br": "右下",
+    "bl": "左下",
+    "smooth": "平滑（iOS 圆角）",
+    "direction": "方向",
+    "justify": "主轴",
+    "align": "交叉轴",
+    "wrap": "换行",
+    "gap": "间距",
+    "generate": "生成",
+    "copy": "复制 CSS",
+    "preview": "预览",
+    "empty": "调整参数后点「生成」"
+  }
+}

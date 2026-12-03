@@ -1,4 +1,4 @@
-export type Locale = 'zh-cn' | 'en-us'
+export type Locale = 'zh-cn' | 'en-us' | 'ja-jp' | 'de-de' | 'en-gb'
 export type Format = 'json' | 'jsonl' | 'csv' | 'sql'
 export type Dialect = 'mysql' | 'postgres' | 'sqlite'
 

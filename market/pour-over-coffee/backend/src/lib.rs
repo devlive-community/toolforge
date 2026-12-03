@@ -52,24 +52,32 @@ pub struct PlanArgs {
     pub coffee_g: f64,
     /// 粉水比（如 15 表示 1:15）
     pub ratio: f64,
-    /// 分段：占总量比例（0-1）或毫升数，二选一；两者都缺的段按剩余量填
+    /// 分段："占比 段名" 或 "毫升 段名"（如 "0.15 闷蒸"、"90ml 第二段"）
     #[serde(default)]
-    pub stages: Vec<StageInput>,
+    pub stages: Vec<String>,
 }
 
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct StageInput {
-    #[serde(default)]
-    pub fraction: Option<f64>,
-    #[serde(default)]
-    pub ml: Option<f64>,
-    /// 段名（如 bloom / pour2），原样返回
-    #[serde(default)]
-    pub label: Option<String>,
-    /// 该段持续时间（秒，可选）
-    #[serde(default)]
-    pub seconds: Option<f64>,
+/// 扁平段解析："0.15 闷蒸"（占比）或 "90ml 第二段"（毫升）
+fn parse_stage(text: &str, index: usize) -> PluginResult<(Option<f64>, Option<f64>, String)> {
+    let text = text.trim();
+    if text.is_empty() {
+        return Err(PluginError::new("coffee.stage_empty").with("index", index as u64));
+    }
+    let (head, label) = match text.find(' ') {
+        Some(pos) => (&text[..pos], text[pos + 1..].trim().to_owned()),
+        None => (text, format!("{}", index + 1)),
+    };
+    let lower = head.to_lowercase();
+    let value: f64 = lower
+        .trim_end_matches("ml")
+        .trim()
+        .parse()
+        .map_err(|_| PluginError::new("coffee.bad_stage").with("index", index as u64))?;
+    if lower.ends_with("ml") {
+        Ok((None, Some(value), label))
+    } else {
+        Ok((Some(value), None, label))
+    }
 }
 
 #[derive(Debug, Serialize)]
@@ -101,18 +109,20 @@ pub fn plan(args: PlanArgs) -> PluginResult<PlanOutput> {
     let total = coffee * ratio;
     let mut stages = Vec::new();
     let mut used = 0.0f64;
-    for (index, input) in args.stages.iter().enumerate() {
-        let target = match (input.fraction, input.ml) {
-            (Some(_), Some(_)) => {
-                return Err(PluginError::new("coffee.both_fraction_ml").with("index", index as u64));
-            }
+    for (index, text) in args.stages.iter().enumerate() {
+        let (fraction, ml, label) = parse_stage(text, index)?;
+        let target = match (fraction, ml) {
             (Some(fraction), None) => {
                 if !(0.0..=1.0).contains(&fraction) {
                     return Err(PluginError::new("coffee.bad_fraction").with("index", index as u64));
                 }
                 total * fraction
             }
-            (_, Some(ml)) => positive(ml, "ml")?,
+            (None, Some(ml)) => positive(ml, "ml")?,
+            // 字符串编码下此分支不可达，保留以防实现回退
+            (Some(_), Some(_)) => {
+                return Err(PluginError::new("coffee.both_fraction_ml").with("index", index as u64));
+            }
             (None, None) => {
                 return Err(PluginError::new("coffee.stage_empty").with("index", index as u64));
             }
@@ -122,13 +132,10 @@ pub fn plan(args: PlanArgs) -> PluginResult<PlanOutput> {
             return Err(PluginError::new("coffee.stage_overflow").with("index", index as u64));
         }
         stages.push(Stage {
-            label: input
-                .label
-                .clone()
-                .unwrap_or_else(|| format!("{}", index + 1)),
+            label,
             target_ml: round2(target),
             cumulative_ml: round2(used),
-            seconds: input.seconds,
+            seconds: None,
         });
     }
     Ok(PlanOutput {

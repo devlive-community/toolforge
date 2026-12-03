@@ -1,0 +1,51 @@
+{
+  "id": "org.devlive.toolforge.license-plate",
+  "version": "0.1.0",
+  "name": "i18n:name",
+  "description": "i18n:description",
+  "category": "dev",
+  "keywords": [
+    "license plate",
+    "车牌",
+    "新能源",
+    "解析"
+  ],
+  "accent": "blue",
+  "locales": [
+    "zh-CN",
+    "en-US"
+  ],
+  "minAppVersion": "0.2.0",
+  "permissions": [],
+  "functions": {
+    "parse": {
+      "history": true,
+      "interface": {
+        "expose": [
+          "cli",
+          "agent"
+        ],
+        "summary": "i18n:api.parse.summary",
+        "effect": "read",
+        "params": {
+          "type": "object",
+          "required": [
+            "plate"
+          ],
+          "properties": {
+            "plate": {
+              "type": "string",
+              "description": "i18n:api.parse.plate",
+              "x-positional": 0
+            }
+          }
+        },
+        "examples": [
+          "tfp-license-plate parse 京A12345",
+          "tfp-license-plate parse 沪AD12345"
+        ]
+      }
+    }
+  },
+  "sensitive": false
+}

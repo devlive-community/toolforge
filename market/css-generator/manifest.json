@@ -1,0 +1,63 @@
+{
+  "id": "org.devlive.toolforge.css-generator",
+  "version": "0.1.0",
+  "name": "i18n:name",
+  "description": "i18n:description",
+  "category": "dev",
+  "keywords": [
+    "css",
+    "gradient",
+    "shadow",
+    "渐变",
+    "阴影"
+  ],
+  "accent": "indigo",
+  "locales": [
+    "zh-CN",
+    "en-US"
+  ],
+  "minAppVersion": "0.2.0",
+  "permissions": [],
+  "functions": {
+    "render": {
+      "history": true,
+      "interface": {
+        "expose": [
+          "cli",
+          "agent"
+        ],
+        "summary": "i18n:api.render.summary",
+        "effect": "read",
+        "params": {
+          "type": "object",
+          "required": [
+            "kind",
+            "params"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "description": "i18n:api.render.kind",
+              "enum": [
+                "gradient",
+                "shadow",
+                "radius",
+                "flex"
+              ],
+              "x-positional": 0
+            },
+            "params": {
+              "type": "string",
+              "description": "i18n:api.render.params",
+              "x-positional": 1
+            }
+          }
+        },
+        "examples": [
+          "tfp-css-generator render gradient 'type:linear;angle:135;stop1:#ff0000 0%;stop2:#0000ff 100%'"
+        ]
+      }
+    }
+  },
+  "sensitive": false
+}

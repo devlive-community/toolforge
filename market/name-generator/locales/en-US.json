@@ -1,0 +1,52 @@
+{
+  "name": "Chinese Name Generator",
+  "description": "Generate candidate names for a surname with scoring rationale: phonetic tone curve, meaning keyword hits, gender fit and bad-homophone exclusion, backed by an offline character library.",
+  "api": {
+    "characters": {
+      "summary": "List the built-in character library"
+    },
+    "generate": {
+      "summary": "Generate candidate names",
+      "surname": "Surname (1-2 chars)",
+      "expectation": "Meaning keywords (comma separated)",
+      "gender": "Gender preference (male / female / neutral)",
+      "generational": "Generational character (fixed first char)",
+      "avoid": "Characters to avoid",
+      "single": "Generate single-character given names",
+      "limit": "Candidate limit (default 12)",
+      "folk": "Enable wuxing/folk reference scoring"
+    }
+  },
+  "reason": {
+    "tone_variety": "Varied tones with a good contour",
+    "same_initial": "Repeated initials are hard to pronounce (penalty)",
+    "meaning_match": "Matches expected meaning",
+    "gender_fit": "Fits the gender preference",
+    "folk_wuxing": "Generating wuxing cycle (folk reference)"
+  },
+  "errors": {
+    "name.bad_surname": "Surname must be 1-2 characters",
+    "name.bad_gender": "Gender must be male / female / neutral",
+    "name.no_candidates": "No candidates available (too many avoided chars or strict gender filter)"
+  },
+  "ui": {
+    "surname": "Surname",
+    "expectation": "Expectation",
+    "gender": "Gender",
+    "generational": "Generational char",
+    "avoid": "Avoid",
+    "single": "Single name",
+    "folk": "Wuxing reference",
+    "generate": "Generate",
+    "male": "Male",
+    "female": "Female",
+    "neutral": "Any",
+    "candidates": "Candidates ({{count}})",
+    "pinyin": "Pinyin",
+    "score": "Score",
+    "reasons": "Rationale",
+    "chars": "Characters",
+    "strokes": "{{count}} strokes",
+    "empty": "No candidates available"
+  }
+}

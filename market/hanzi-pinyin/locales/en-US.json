@@ -1,0 +1,57 @@
+{
+  "name": "Hanzi-Pinyin Suite",
+  "description": "Convert between Chinese characters and pinyin: tone-mark/number/plain formats, polyphonic expansion, homophone lookup and Chinese-to-variable-name conversion. The dictionary is a curated sample (~260 chars); the full Unihan readings are a data extension.",
+  "api": {
+    "to_pinyin": {
+      "summary": "Convert Chinese characters to pinyin",
+      "text": "Chinese text",
+      "format": "Output format (tone marks / numbered / plain)",
+      "polyphonic": "Expand all readings of polyphonic characters"
+    },
+    "from_pinyin": {
+      "summary": "Find homophones for a pinyin syllable",
+      "pinyin": "Syllable (toneless matches all tones; numbered matches exactly)",
+      "limit": "Limit (default 30)"
+    },
+    "variable": {
+      "summary": "Convert Chinese to a variable name",
+      "text": "Chinese phrase",
+      "style": "Naming style (camel / pascal / snake / kebab / upperSnake)",
+      "prefix": "Optional prefix"
+    }
+  },
+  "style": {
+    "camel": "camelCase",
+    "pascal": "PascalCase",
+    "snake": "snake_case",
+    "kebab": "kebab-case",
+    "upperSnake": "UPPER_SNAKE_CASE"
+  },
+  "errors": {
+    "pinyin.empty_text": "Text is empty",
+    "pinyin.too_long": "Text exceeds 2000 chars",
+    "pinyin.bad_format": "Format must be tone / number / plain",
+    "pinyin.empty_query": "Pinyin is empty",
+    "pinyin.query_too_long": "Pinyin exceeds 10 chars",
+    "pinyin.empty_variable": "Nothing to convert",
+    "pinyin.variable_too_long": "Variable name exceeds 64 chars",
+    "pinyin.bad_style": "Unknown naming style"
+  },
+  "ui": {
+    "tabTo": "To Pinyin",
+    "tabFrom": "Homophones",
+    "tabVariable": "Variable",
+    "text": "Chinese text",
+    "format": "Format",
+    "tone": "Tone marks",
+    "number": "Numbered",
+    "plain": "Plain",
+    "polyphonic": "Expand polyphones",
+    "pinyin": "Pinyin",
+    "variable": "Variable",
+    "style": "Style",
+    "prefix": "Prefix",
+    "copy": "Copy",
+    "corpusNote": "Dictionary is a curated sample ({{count}} chars); unknown chars pass through"
+  }
+}

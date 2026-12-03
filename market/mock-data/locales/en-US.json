@@ -21,7 +21,10 @@
     "table": "Table name",
     "seed": "Seed",
     "seedHint": "The same seed and fields always give the same data",
-    "shuffle": "New random seed"
+    "shuffle": "New random seed",
+    "japanese": "Japanese",
+    "german": "German",
+    "gb": "English (UK)"
   },
   "fields": {
     "title": "Fields",
@@ -131,6 +134,11 @@
       "table": "Table name for SQL output",
       "seed": "Random seed; the same seed gives the same data",
       "path": "File to write"
+    },
+    "payment": {
+      "summary": "Generate payment test fields (test-bin Luhn-valid cards, expiry, CVV, order ids and status enums; test bins only)",
+      "count": "Count 1-100",
+      "seed": "Random seed"
     }
   }
 }

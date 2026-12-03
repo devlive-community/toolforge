@@ -65,6 +65,11 @@
     "palette": {
       "summary": "查询中国传统色卡，按色名、拼音或色值过滤",
       "query": "过滤关键词（可选）"
+    },
+    "convert": {
+      "summary": "解析任意 CSS 颜色写法，输出各格式、WCAG 对比度与配色",
+      "input": "颜色字符串（如 #3b82f6、rebeccapurple）",
+      "compare": "可选对比色"
     }
   },
   "view": {

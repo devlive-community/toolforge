@@ -1,0 +1,52 @@
+{
+  "name": "诗词格律检查",
+  "description": "近体诗格律离线检查（五绝/七绝/五律/七律首版）：标准句式逐字平仄诊断（一三五不论、二四六分明）、孤平/三平尾/三仄尾与偶数句韵脚校验，字典为平水韵精选样例。",
+  "api": {
+    "check": {
+      "summary": "按诗体与起式检查格律",
+      "lines": "诗行（不含标点，每行一句）",
+      "form": "诗体（wujue / qijue / wulu / qilu）",
+      "start": "起式（ping 平起 / ze 仄起）",
+      "firstRhyme": "首句入韵"
+    }
+  },
+  "issue": {
+    "wrong_tone": "平仄不符（二四六位必严）",
+    "three_ping_ending": "三平尾",
+    "three_ze_ending": "三仄尾",
+    "isolated_ping": "孤平",
+    "rhyme_missing": "韵脚不是平声",
+    "rhyme_mismatch": "韵部不一致",
+    "rhyme_unknown_char": "韵脚字典外，无法判韵"
+  },
+  "errors": {
+    "verse.bad_form": "诗体必须是 wujue / qijue / wulu / qilu",
+    "verse.bad_start": "起式必须是 ping / ze",
+    "verse.bad_line_count": "行数与诗体不符",
+    "verse.bad_line_length": "句长与诗体不符",
+    "verse.line_too_long": "单行超过 16 字"
+  },
+  "ui": {
+    "form": "诗体",
+    "wujue": "五绝",
+    "qijue": "七绝",
+    "wulu": "五律",
+    "qilu": "七律",
+    "start": "起式",
+    "ping": "平起",
+    "ze": "仄起",
+    "firstRhyme": "首句入韵",
+    "lines": "诗行",
+    "check": "检查",
+    "template": "句式",
+    "char": "字",
+    "actual": "实际",
+    "expected": "应作",
+    "flexible": "可平可仄",
+    "unknown": "字典外",
+    "rhymes": "韵脚",
+    "issues": "问题",
+    "ok": "未发现问题（以字典样例为准）",
+    "corpusNote": "平仄字典与韵部为精选样例数据，供教学演示"
+  }
+}

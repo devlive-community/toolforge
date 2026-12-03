@@ -1,0 +1,29 @@
+{
+  "name": "Dependency Graph",
+  "description": "Parse Cargo.toml and package.json direct dependencies into a graph: cycle detection, fan-in/out and Mermaid export.",
+  "api": {
+    "parse": {
+      "summary": "Parse a dependency manifest into a graph",
+      "manifestText": "Manifest file content",
+      "kind": "Manifest kind (cargo / npm)",
+      "projectName": "Project name (inferred from manifest when omitted)"
+    }
+  },
+  "errors": {
+    "deps.bad_json": "package.json is not valid JSON",
+    "deps.too_large": "Manifest exceeds 1MB",
+    "deps.bad_kind": "Unknown manifest kind"
+  },
+  "ui": {
+    "input": "Manifest content",
+    "kind": "Kind",
+    "project": "Project",
+    "nodes": "{{count}} nodes",
+    "edges": "{{count}} edges",
+    "cycles": "Dependency cycles",
+    "noCycles": "No dependency cycles",
+    "topFanIn": "Top fan-in",
+    "mermaid": "Mermaid diagram",
+    "copy": "Copy"
+  }
+}

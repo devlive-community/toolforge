@@ -50,29 +50,12 @@
             },
             "stages": {
               "type": "array",
-              "description": "i18n:api.plan.stages",
               "items": {
-                "type": "object",
-                "properties": {
-                  "fraction": {
-                    "type": "number"
-                  },
-                  "ml": {
-                    "type": "number"
-                  },
-                  "label": {
-                    "type": "string"
-                  },
-                  "seconds": {
-                    "type": "number"
-                  }
-                }
+                "type": "string"
               },
+              "description": "i18n:api.plan.stages",
               "default": [
-                {
-                  "fraction": 0.2,
-                  "label": "bloom"
-                }
+                "0.2 bloom"
               ]
             }
           }

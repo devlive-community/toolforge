@@ -1,0 +1,39 @@
+{
+  "name": "手机号归属地查询",
+  "description": "批量查询手机号归属地与运营商：离线号段样例库，自动清洗输入（空格/横线/+86 前缀），去重保序输出省/市/运营商/卡类型。",
+  "api": {
+    "lookup": {
+      "summary": "批量查询手机号归属地",
+      "phones": "手机号列表（自动清洗）",
+      "limit": "数量上限（默认 200）"
+    }
+  },
+  "reason": {
+    "empty": "输入为空",
+    "non_digit": "包含非数字字符",
+    "bad_length": "长度不是 11 位",
+    "bad_leading": "不以 1 开头",
+    "bad_second": "第二位不是 3-9"
+  },
+  "errors": {
+    "phone.empty_list": "号码列表为空"
+  },
+  "ui": {
+    "input": "手机号列表（每行一个，自动清洗）",
+    "lookup": "查询",
+    "result": "结果（{{count}}）",
+    "valid": "有效 {{count}}",
+    "invalid": "无效 {{count}}",
+    "duplicates": "去重 {{count}}",
+    "province": "省份",
+    "city": "城市",
+    "carrier": "运营商",
+    "cardType": "卡类型",
+    "prefix": "号段",
+    "source": "来源",
+    "db": "号段库",
+    "carrierOnly": "运营商段推断",
+    "unknown": "未知",
+    "corpusNote": "号段库为精选样例（{{count}} 条），完整库为数据扩充项"
+  }
+}

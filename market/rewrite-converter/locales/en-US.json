@@ -1,0 +1,21 @@
+{
+  "name": "Rewrite Converter",
+  "description": "Convert between Apache .htaccess and nginx rewrite rules with per-rule semantic notes and caveats.",
+  "api": {
+    "convert": {
+      "summary": "Convert between Apache and nginx rewrite rules",
+      "source": "Source format (apache / nginx)",
+      "rules": "Rules text"
+    }
+  },
+  "errors": {
+    "rewrite.empty_rules": "Rules are empty",
+    "rewrite.too_large": "Rules exceed 256KB",
+    "rewrite.bad_source": "Unknown direction"
+  },
+  "ui": {
+    "input": "Rules input",
+    "result": "Converted result",
+    "copy": "Copy"
+  }
+}

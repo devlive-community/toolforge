@@ -1,0 +1,87 @@
+{
+  "id": "org.devlive.toolforge.icu-lint",
+  "version": "0.1.1",
+  "name": "i18n:name",
+  "description": "i18n:description",
+  "category": "dev",
+  "keywords": [
+    "icu",
+    "i18n",
+    "messageformat",
+    "国际化",
+    "语法检查"
+  ],
+  "accent": "indigo",
+  "locales": [
+    "zh-CN",
+    "en-US"
+  ],
+  "minAppVersion": "0.2.0",
+  "permissions": [],
+  "functions": {
+    "check": {
+      "history": true,
+      "interface": {
+        "expose": [
+          "cli",
+          "agent"
+        ],
+        "summary": "i18n:api.check.summary",
+        "effect": "read",
+        "params": {
+          "type": "object",
+          "required": [
+            "message"
+          ],
+          "properties": {
+            "message": {
+              "type": "string",
+              "description": "i18n:api.check.message",
+              "x-stdin": true,
+              "x-positional": 0
+            }
+          }
+        },
+        "examples": [
+          "cat message.txt | tfp-icu-lint check"
+        ]
+      }
+    },
+    "preview": {
+      "history": true,
+      "interface": {
+        "expose": [
+          "cli",
+          "agent"
+        ],
+        "summary": "i18n:api.preview.summary",
+        "effect": "read",
+        "params": {
+          "type": "object",
+          "required": [
+            "message"
+          ],
+          "properties": {
+            "message": {
+              "type": "string",
+              "description": "i18n:api.preview.message",
+              "x-stdin": true,
+              "x-positional": 0
+            },
+            "sample": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "i18n:api.preview.sample"
+            }
+          }
+        },
+        "examples": [
+          "printf '{n, plural, other {# items}}' | tfp-icu-lint preview --sample n=5"
+        ]
+      }
+    }
+  },
+  "sensitive": false
+}

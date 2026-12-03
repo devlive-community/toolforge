@@ -1,0 +1,87 @@
+{
+  "id": "org.devlive.toolforge.chat-mockup",
+  "version": "0.1.0",
+  "name": "i18n:name",
+  "description": "i18n:description",
+  "category": "image",
+  "keywords": [
+    "chat",
+    "danmaku",
+    "mockup",
+    "聊天",
+    "弹幕",
+    "模拟"
+  ],
+  "accent": "green",
+  "locales": [
+    "zh-CN",
+    "en-US"
+  ],
+  "minAppVersion": "0.2.0",
+  "permissions": [],
+  "functions": {
+    "render": {
+      "history": true,
+      "interface": {
+        "expose": [
+          "cli",
+          "agent"
+        ],
+        "summary": "i18n:api.render.summary",
+        "effect": "read",
+        "params": {
+          "type": "object",
+          "required": [
+            "mode",
+            "messages"
+          ],
+          "properties": {
+            "mode": {
+              "type": "string",
+              "description": "i18n:api.render.mode",
+              "enum": [
+                "chat",
+                "danmaku"
+              ],
+              "default": "chat"
+            },
+            "messages": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "i18n:api.render.messages"
+            },
+            "style": {
+              "type": "string",
+              "description": "i18n:api.render.style",
+              "enum": [
+                "light",
+                "dark"
+              ],
+              "default": "light"
+            },
+            "title": {
+              "type": "string",
+              "description": "i18n:api.render.title"
+            },
+            "watermark": {
+              "type": "boolean",
+              "description": "i18n:api.render.watermark",
+              "default": true
+            },
+            "textColor": {
+              "type": "string",
+              "description": "i18n:api.render.textColor",
+              "default": "#ffffff"
+            }
+          }
+        },
+        "examples": [
+          "printf 'l|text|你好\\nr|text|收到\\n' | tfp-chat-mockup render chat"
+        ]
+      }
+    }
+  },
+  "sensitive": false
+}

@@ -1,0 +1,49 @@
+{
+  "name": "Festival Avatar Maker",
+  "description": "Add festival decorations to avatars: built-in national day/spring festival/christmas/birthday/mid-autumn templates with circle cropping, rings and vector accents, composed offline into exportable SVG.",
+  "api": {
+    "templates": {
+      "summary": "List festival templates"
+    },
+    "compose": {
+      "summary": "Compose a festival avatar from a template",
+      "template": "Template id",
+      "imagePath": "Avatar image path",
+      "size": "Output size (128-1024, default 512)"
+    }
+  },
+  "templates": {
+    "national_day": "National day - red ring with gold accents",
+    "spring_festival": "Spring festival - red ring with lantern",
+    "christmas": "Christmas - green ring with snowflakes",
+    "birthday": "Birthday - pink ring with party hat",
+    "mid_autumn": "Mid-autumn - gold ring with crescent"
+  },
+  "festival": {
+    "national": "National day",
+    "spring": "Spring festival",
+    "christmas": "Christmas",
+    "birthday": "Birthday",
+    "mid_autumn": "Mid-autumn"
+  },
+  "errors": {
+    "avatar.unknown_template": "Unknown template",
+    "avatar.unknown_format": "Unrecognized image format",
+    "avatar.read_failed": "Failed to read the image",
+    "avatar.bad_image": "Failed to decode the image",
+    "avatar.too_large": "Image exceeds 12MB",
+    "avatar.too_small": "Image too small (at least 16px)"
+  },
+  "ui": {
+    "template": "Template",
+    "pick": "Pick avatar",
+    "path": "Avatar path",
+    "size": "Size",
+    "compose": "Compose",
+    "copySvg": "Copy SVG",
+    "download": "Download SVG",
+    "empty": "Pick an avatar and press Compose",
+    "accent": "Accent",
+    "saved": "Saved"
+  }
+}

@@ -9,6 +9,7 @@ use std::time::{Duration, Instant};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use tf_plugin_api::{LogLevel, PluginError, PluginResult, TaskContext, cancelled};
+use tf_plugin_guest::net;
 use tiny_http::{Header, Response, Server, StatusCode};
 
 use crate::addresses;
@@ -22,6 +23,9 @@ const MAX_URL: usize = 300;
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Args {
+    /// access.log 输出路径（可选；停止或每 50 条刷一次）
+    #[serde(default)]
+    pub log_file: Option<String>,
     pub root: String,
     pub port: u16,
     #[serde(default)]
@@ -127,6 +131,36 @@ pub fn run(args: Args, ctx: &dyn TaskContext) -> PluginResult<Summary> {
 
     let requests = AtomicU64::new(0);
     let bytes = AtomicU64::new(0);
+    // access.log 缓冲：Mutex<Vec<String>>，每 50 条或停止时落盘
+    let access_log: Option<(String, std::sync::Mutex<Vec<String>>, AtomicU64)> =
+        args.log_file.as_deref().map(|path| {
+            (
+                path.to_owned(),
+                std::sync::Mutex::new(Vec::new()),
+                AtomicU64::new(0),
+            )
+        });
+    let flush_log = |access_log: &Option<(String, std::sync::Mutex<Vec<String>>, AtomicU64)>| {
+        if let Some((path, buffer, written)) = access_log {
+            let mut pending = buffer
+                .lock()
+                .unwrap_or_else(|poisoned| poisoned.into_inner());
+            if pending.is_empty() {
+                return;
+            }
+            // 追加语义：读旧 + 写全量（沙箱内无 append 句柄）
+            let mut all = net::read_to_end(path, 2 * 1024 * 1024)
+                .map(|bytes| String::from_utf8_lossy(&bytes).to_string())
+                .unwrap_or_default();
+            for line in pending.drain(..) {
+                all.push_str(&line);
+                all.push('\n');
+            }
+            if net::write_file(path, all.as_bytes()).is_ok() {
+                written.fetch_add(1, Ordering::Relaxed);
+            }
+        }
+    };
     std::thread::scope(|scope| {
         for _ in 0..WORKERS {
             scope.spawn(|| {
@@ -173,11 +207,29 @@ pub fn run(args: Args, ctx: &dyn TaskContext) -> PluginResult<Summary> {
                             "remote": remote,
                         }),
                     );
+                    if let Some((_, buffer, _)) = &access_log {
+                        // combined 格式：remote - - [time] "METHOD url" status size
+                        let line = format!(
+                            "{} - - [{ts}] \"{method} {url}\" {status} {sent}",
+                            remote,
+                            ts = jiff::Timestamp::now().strftime("%d/%b/%Y:%H:%M:%S %z"),
+                        );
+                        let mut pending = buffer
+                            .lock()
+                            .unwrap_or_else(|poisoned| poisoned.into_inner());
+                        pending.push(line);
+                        let should_flush = pending.len() >= 50;
+                        drop(pending);
+                        if should_flush {
+                            flush_log(&access_log);
+                        }
+                    }
                 }
             });
         }
     });
     drop(server);
+    flush_log(&access_log);
     let summary = Summary {
         requests: requests.into_inner(),
         bytes: bytes.into_inner(),

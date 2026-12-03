@@ -74,6 +74,9 @@ export function MockData() {
           options={[
             { value: 'zh-cn', label: t('settings.chinese') },
             { value: 'en-us', label: t('settings.english') },
+            { value: 'ja-jp', label: t('settings.japanese') },
+            { value: 'de-de', label: t('settings.german') },
+            { value: 'en-gb', label: t('settings.gb') },
           ]}
         />
         <label className="flex items-center gap-1.5 text-xs text-fg-muted">

@@ -1,0 +1,43 @@
+{
+  "name": "聊天与弹幕模拟",
+  "description": "生成聊天与弹幕界面的模拟 SVG 配图（演示/教学/产品文档用）：明暗风格、气泡与时间分割线排版，默认带「模拟内容」水印。",
+  "api": {
+    "render": {
+      "summary": "把消息列表排版为模拟界面 SVG",
+      "mode": "模式（chat / danmaku）",
+      "messages": "消息列表（side|kind|text：side 为 l/r/c，kind 为 text/time/image/dm）",
+      "style": "风格（light / dark）",
+      "title": "群名/标题",
+      "watermark": "模拟内容水印（默认开）",
+      "textColor": "弹幕文字颜色"
+    }
+  },
+  "errors": {
+    "mock.bad_message": "消息格式必须是 side|kind|text",
+    "mock.bad_side": "side 必须是 l / r / c",
+    "mock.bad_kind": "kind 必须是 text / time / image / dm",
+    "mock.empty_text": "消息文本为空",
+    "mock.text_too_long": "单条消息超过 500 字",
+    "mock.too_many": "消息超过 100 条",
+    "mock.empty_messages": "消息列表为空",
+    "mock.bad_mode": "模式必须是 chat / danmaku"
+  },
+  "ui": {
+    "mode": "模式",
+    "chat": "聊天",
+    "danmaku": "弹幕",
+    "style": "风格",
+    "light": "浅色",
+    "dark": "深色",
+    "title": "群名/标题",
+    "messages": "消息列表（每行 side|kind|text）",
+    "watermark": "水印",
+    "textColor": "弹幕颜色",
+    "render": "生成",
+    "copySvg": "复制 SVG",
+    "download": "下载 SVG",
+    "hint": "示例：l|text|你好 / r|text|收到 / c|time|12:30 / l|image|截图占位",
+    "empty": "填写消息后点「生成」",
+    "saved": "已保存"
+  }
+}

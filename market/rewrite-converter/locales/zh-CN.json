@@ -1,0 +1,21 @@
+{
+  "name": "Rewrite 规则转换",
+  "description": "Apache .htaccess 与 nginx rewrite 规则互转，逐条输出语义说明与注意事项。",
+  "api": {
+    "convert": {
+      "summary": "Apache 与 nginx rewrite 规则互转",
+      "source": "源格式（apache / nginx）",
+      "rules": "规则文本"
+    }
+  },
+  "errors": {
+    "rewrite.empty_rules": "规则为空",
+    "rewrite.too_large": "规则超过 256KB",
+    "rewrite.bad_source": "未知转换方向"
+  },
+  "ui": {
+    "input": "规则输入",
+    "result": "转换结果",
+    "copy": "复制"
+  }
+}

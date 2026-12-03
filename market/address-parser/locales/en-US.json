@@ -1,0 +1,30 @@
+{
+  "name": "Address Parser",
+  "description": "Parse free-text Chinese addresses into province/city/district/street/detail: built-in sample division database, omittable suffixes (Guangdong-Guangzhou-Tianhe resolves fully), for batch data cleaning.",
+  "api": {
+    "parse": {
+      "summary": "Parse Chinese addresses into structured fields",
+      "addresses": "Address list (one per line)",
+      "limit": "Result limit (default 100)"
+    }
+  },
+  "errors": {
+    "addr.empty_list": "Address list is empty",
+    "addr.too_long": "A single address exceeds 500 chars"
+  },
+  "ui": {
+    "input": "Addresses (one per line)",
+    "parse": "Parse",
+    "result": "Results ({{count}})",
+    "matched": "{{count}} matched",
+    "province": "Province",
+    "city": "City",
+    "district": "District",
+    "street": "Street/Town",
+    "detail": "Detail",
+    "unmatched": "Unmatched text",
+    "corpusNote": "Division database is a curated sample ({{count}} provinces); full database is a data extension; no aliases or renamed-division mapping",
+    "matchedOne": "Matched",
+    "unmatchedOne": "Unmatched"
+  }
+}

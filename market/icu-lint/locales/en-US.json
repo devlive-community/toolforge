@@ -1,0 +1,40 @@
+{
+  "name": "ICU Message Lint",
+  "description": "ICU MessageFormat syntax lint: brace/quote escaping, duplicate branches, missing other and argument extraction.",
+  "api": {
+    "check": {
+      "summary": "Lint an ICU MessageFormat string",
+      "message": "ICU message text"
+    },
+    "preview": {
+      "summary": "Render ICU message branches with sample parameters",
+      "message": "ICU message text",
+      "sample": "Sample params (name=value, numbers feed plural matching)"
+    }
+  },
+  "rules": {
+    "unbalanced_brace": "Unbalanced brace",
+    "unclosed_quote": "Unclosed quote",
+    "duplicate_branch": "Duplicate branch",
+    "missing_other": "Missing other branch"
+  },
+  "errors": {
+    "icu.empty_message": "Message is empty",
+    "icu.too_large": "Message exceeds 1MB"
+  },
+  "ui": {
+    "input": "ICU message",
+    "valid": "Syntax OK",
+    "invalid": "{{count}} issues found",
+    "args": "Arguments",
+    "branches": "Branches",
+    "unsupported": "Unsupported features",
+    "position": "Position",
+    "previewTitle": "Branch preview",
+    "sample": "Samples (name=value per line)",
+    "output": "Output",
+    "used": "Branches taken",
+    "missing": "Missing params",
+    "addSample": "Add param"
+  }
+}

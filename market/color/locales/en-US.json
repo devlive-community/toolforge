@@ -65,6 +65,11 @@
     "palette": {
       "summary": "Browse the Chinese traditional color palette, filter by name, pinyin or hex",
       "query": "Filter keyword (optional)"
+    },
+    "convert": {
+      "summary": "Parse any CSS color into formats, WCAG contrast and harmonies",
+      "input": "Color string (e.g. #3b82f6, rebeccapurple)",
+      "compare": "Optional comparison color"
     }
   },
   "view": {

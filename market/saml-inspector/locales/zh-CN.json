@@ -1,0 +1,53 @@
+{
+  "name": "SAML 消息检查器",
+  "description": "离线解析 SAML 2.0 消息：识别原始 XML / HTTP-POST base64 / HTTP-Redirect 查询串，提取 Issuer、ACS、Audience、Conditions、NameID 等节点并对照期望配置定位错位字段。",
+  "api": {
+    "decode": {
+      "summary": "解码 SAML 消息并检查上下文",
+      "input": "原始 XML、POST base64 文本或 Redirect 查询串/URL",
+      "expectedAcs": "期望的 ACS URL",
+      "expectedAudience": "期望的 Audience",
+      "now": "当前时间（ISO-8601，用于时间窗校验）"
+    }
+  },
+  "issue": {
+    "acs_mismatch": "ACS 不匹配",
+    "audience_mismatch": "Audience 不匹配",
+    "no_acs": "消息中没有 ACS/Destination 可比对",
+    "expired": "已超出 NotOnOrAfter 时间窗",
+    "not_yet_valid": "尚未到 NotBefore 时间窗",
+    "unsigned": "消息中没有 Signature 节点"
+  },
+  "errors": {
+    "saml.empty_input": "输入为空",
+    "saml.too_large": "输入超过 2MB",
+    "saml.bad_base64": "不是合法的 base64",
+    "saml.bad_deflate": "deflate 解压失败",
+    "saml.bad_xml": "解析出的内容不是合法 XML",
+    "saml.missing_parameter": "查询串中缺少 SAMLRequest/SAMLResponse"
+  },
+  "ui": {
+    "input": "SAML 消息",
+    "binding": "绑定",
+    "relayState": "RelayState",
+    "issues": "检查结果",
+    "ok": "未发现与期望配置的错位",
+    "signed": "含签名",
+    "fields": "关键字段",
+    "copyXml": "复制 XML",
+    "root": "消息类型",
+    "issuer": "Issuer",
+    "destination": "Destination",
+    "acs": "ACS",
+    "audience": "Audience",
+    "conditions": "Conditions",
+    "nameId": "NameID",
+    "status": "Status",
+    "session": "SessionIndex"
+  },
+  "binding": {
+    "xml": "原始 XML",
+    "post": "HTTP-POST",
+    "redirect": "HTTP-Redirect"
+  }
+}

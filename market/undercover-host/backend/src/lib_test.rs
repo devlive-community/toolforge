@@ -4,9 +4,9 @@ use serde_json::json;
 #[test]
 fn deals_unique_undercover_and_renames_duplicates() {
     let out = deal(DealArgs {
+        custom_pair: None,
         players: vec!["张三".into(), "张三".into(), "李四".into(), "王五".into()],
         category: Some("food".into()),
-        custom_pair: None,
         seed: 5,
     })
     .unwrap();
@@ -31,9 +31,9 @@ fn deals_unique_undercover_and_renames_duplicates() {
     }
     // 同一种子分配一致
     let again = deal(DealArgs {
+        custom_pair: None,
         players: vec!["张三".into(), "张三".into(), "李四".into(), "王五".into()],
         category: Some("food".into()),
-        custom_pair: None,
         seed: 5,
     })
     .unwrap();
@@ -43,25 +43,25 @@ fn deals_unique_undercover_and_renames_duplicates() {
 #[test]
 fn deal_validates_players_and_custom_pair() {
     let err = deal(DealArgs {
+        custom_pair: None,
         players: vec!["a".into(), "b".into(), "c".into()],
         category: None,
-        custom_pair: None,
         seed: 1,
     })
     .unwrap_err();
     assert_eq!(err.code, "undercover.bad_player_count");
     let err = deal(DealArgs {
+        custom_pair: None,
         players: vec!["a".into(), " ".into(), "c".into(), "d".into()],
         category: None,
-        custom_pair: None,
         seed: 1,
     })
     .unwrap_err();
     assert_eq!(err.code, "undercover.empty_name");
     let err = deal(DealArgs {
+        custom_pair: None,
         players: vec!["a".into(), "b".into(), "c".into(), "d".into()],
         category: Some("nope".into()),
-        custom_pair: None,
         seed: 1,
     })
     .unwrap_err();
@@ -69,7 +69,7 @@ fn deal_validates_players_and_custom_pair() {
     let out = deal(DealArgs {
         players: vec!["a".into(), "b".into(), "c".into(), "d".into()],
         category: None,
-        custom_pair: Some(("词甲".into(), "词乙".into())),
+        custom_pair: Some("词甲:词乙".into()),
         seed: 1,
     })
     .unwrap();
@@ -82,7 +82,13 @@ fn tally_majority_eliminates_and_checks_victory() {
     // 5 人存活，卧底 3 号；4 票集中 3 号 → 出局 + 卧底剩 2 人（存活 4）→ 继续
     let out = tally(TallyArgs {
         alive: vec![0, 1, 2, 3, 4],
-        votes: vec![Some(3), Some(3), Some(3), Some(0), None],
+        votes: vec![
+            "3".into(),
+            "3".into(),
+            "3".into(),
+            "0".into(),
+            String::new(),
+        ],
         runoff: false,
         runoff_candidates: vec![],
         undercover: 3,
@@ -97,7 +103,7 @@ fn tally_majority_eliminates_and_checks_victory() {
     // 4 人存活出 4 号（非卧底）→ 存活 3 且卧底仍在 → 卧底胜
     let out = tally(TallyArgs {
         alive: vec![0, 1, 2, 4],
-        votes: vec![Some(4), Some(4), Some(4), Some(0)],
+        votes: vec!["4".into(), "4".into(), "4".into(), "0".into()],
         runoff: false,
         runoff_candidates: vec![],
         undercover: 3,
@@ -107,7 +113,7 @@ fn tally_majority_eliminates_and_checks_victory() {
     // 卧底自己被票出 → 平民胜
     let out = tally(TallyArgs {
         alive: vec![0, 1, 2, 3],
-        votes: vec![Some(3), Some(3), Some(3), None],
+        votes: vec!["3".into(), "3".into(), "3".into(), String::new()],
         runoff: false,
         runoff_candidates: vec![],
         undercover: 3,
@@ -121,7 +127,7 @@ fn tally_tie_then_runoff_stalemate() {
     // 平票 → tie + 候选
     let out = tally(TallyArgs {
         alive: vec![0, 1, 2, 3],
-        votes: vec![Some(1), Some(0), None, None],
+        votes: vec!["1".into(), "0".into(), String::new(), String::new()],
         runoff: false,
         runoff_candidates: vec![],
         undercover: 2,
@@ -132,7 +138,7 @@ fn tally_tie_then_runoff_stalemate() {
     // 重投仍平 → 无人出局
     let out = tally(TallyArgs {
         alive: vec![0, 1, 2, 3],
-        votes: vec![Some(1), Some(0), None, None],
+        votes: vec!["1".into(), "0".into(), String::new(), String::new()],
         runoff: true,
         runoff_candidates: vec![0, 1],
         undercover: 2,
@@ -147,7 +153,7 @@ fn tally_tie_then_runoff_stalemate() {
 fn tally_rejects_self_and_bad_targets() {
     let err = tally(TallyArgs {
         alive: vec![0, 1, 2, 3],
-        votes: vec![Some(0), Some(2), None, None],
+        votes: vec!["0".into(), "2".into(), String::new(), String::new()],
         runoff: false,
         runoff_candidates: vec![],
         undercover: 2,
@@ -156,7 +162,7 @@ fn tally_rejects_self_and_bad_targets() {
     assert_eq!(err.code, "undercover.self_vote");
     let err = tally(TallyArgs {
         alive: vec![0, 1, 2, 3],
-        votes: vec![Some(9), None, None, None],
+        votes: vec!["9".into(), String::new(), String::new(), String::new()],
         runoff: false,
         runoff_candidates: vec![],
         undercover: 2,
@@ -166,7 +172,7 @@ fn tally_rejects_self_and_bad_targets() {
     // 重投轮只投候选 0：一票 vs 零票 → 0 出局（存活 3 且卧底 2 仍在 → 卧底胜）
     let out = tally(TallyArgs {
         alive: vec![0, 1, 2, 3],
-        votes: vec![Some(0), None, None, None],
+        votes: vec!["0".into(), String::new(), String::new(), String::new()],
         runoff: true,
         runoff_candidates: vec![0, 1],
         undercover: 2,

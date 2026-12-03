@@ -130,6 +130,25 @@
       "count": "How many dice",
       "sides": "Sides per die",
       "seed": "Seed for a reproducible result"
+    },
+    "wheel": {
+      "summary": "Wheel lottery: weight-proportional segments, excluding previous winners",
+      "items": "Names (one per line, \"name*3\" means 3 chances)",
+      "count": "Winners this round (default 1)",
+      "weighted": "Parse weights",
+      "exclude": "Previous winners (excluded this round)",
+      "prize": "Prize label for this round",
+      "seed": "Seed (reproducible)"
     }
+  },
+  "ui": {
+    "wheelTab": "Wheel",
+    "prize": "Prize",
+    "winners": "Winners",
+    "round": "Round {{count}}",
+    "reset": "Reset",
+    "names": "Names",
+    "spin": "Draw",
+    "excludedNote": "{{count}} excluded"
   }
 }

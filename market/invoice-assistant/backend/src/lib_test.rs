@@ -83,20 +83,7 @@ fn reimbursement_builds_markdown() {
     let out = reimbursement(ReimbursementArgs {
         title: "差旅报销".into(),
         person: "张三".into(),
-        items: vec![
-            ItemArgs {
-                name: "火车票".into(),
-                amount: 113.0,
-                rate: 9.0,
-                category: Some("交通".into()),
-            },
-            ItemArgs {
-                name: "住宿".into(),
-                amount: 226.0,
-                rate: 6.0,
-                category: None,
-            },
-        ],
+        items: vec!["火车票:113:9:交通".into(), "住宿:226:6".into()],
     })
     .unwrap();
     assert_eq!(out.count, 2);

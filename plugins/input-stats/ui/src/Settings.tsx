@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Button, Modal, Panel, Switch } from '@toolforge/ui'
+import { Button, Modal, NumberInput, Panel, Switch } from '@toolforge/ui'
 import { usePlugin } from '@toolforge/plugin-ui-sdk'
 import { EyeOff, Lock, Settings2, ShieldCheck, Trash2, X } from 'lucide-react'
 import type { Status } from './types'
@@ -10,14 +10,17 @@ export function Settings({
   onPermission,
   onInclude,
   onClear,
+  onBreakAfter,
 }: {
   status: Status
   onEnable: (enabled: boolean) => void
   onPermission: () => void
   onInclude: (id: string) => void
   onClear: () => Promise<void>
+  onBreakAfter: (minutes: number) => void
 }) {
   const { t } = usePlugin()
+  const [draft, setDraft] = useState(status.breakAfterMinutes)
   const [confirm, setConfirm] = useState(false)
   const [clearing, setClearing] = useState(false)
 
@@ -30,6 +33,41 @@ export function Settings({
             <div className="text-xs text-fg-muted">{t('settings.enableHint')}</div>
           </div>
           <Switch checked={status.enabled} onCheckedChange={onEnable} disabled={!!status.unsupported} />
+        </div>
+        <div className="flex items-center gap-4 border-b border-border px-4 py-3">
+          <div className="min-w-0 flex-1">
+            <div className="text-[13px] font-medium text-fg">{t('settings.break')}</div>
+            <div className="text-xs text-fg-muted">{t('settings.breakHint')}</div>
+            {status.sessionSecs > 0 && (
+              <div className="mt-1 text-xs text-fg-muted">
+                {t('settings.sessionNow', { count: Math.floor(status.sessionSecs / 60) })}
+                {status.sessionsToday > 0 && ` · ${t('settings.sessionsToday', { count: status.sessionsToday })}`}
+              </div>
+            )}
+            {status.shouldBreak && (
+              <div className="mt-1 text-xs font-medium text-warning">{t('settings.breakNow')}</div>
+            )}
+          </div>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <NumberInput
+              size="sm"
+              min={0}
+              max={180}
+              value={draft}
+              onValueChange={setDraft}
+              disabled={status.shouldBreak}
+              className="w-20"
+              aria-label={t('settings.break')}
+            />
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => onBreakAfter(draft)}
+              disabled={status.shouldBreak || draft === status.breakAfterMinutes}
+            >
+              {t('settings.breakSave')}
+            </Button>
+          </div>
         </div>
         {status.permission !== 'not_required' && (
           <div className="flex items-center gap-4 px-4 py-3">

@@ -1,0 +1,52 @@
+{
+  "id": "org.devlive.toolforge.seo-auditor",
+  "version": "0.1.0",
+  "name": "i18n:name",
+  "description": "i18n:description",
+  "category": "dev",
+  "keywords": [
+    "seo",
+    "html",
+    "audit",
+    "体检",
+    "优化"
+  ],
+  "accent": "pink",
+  "locales": [
+    "zh-CN",
+    "en-US"
+  ],
+  "minAppVersion": "0.2.0",
+  "permissions": [],
+  "functions": {
+    "audit": {
+      "history": true,
+      "interface": {
+        "expose": [
+          "cli",
+          "agent"
+        ],
+        "summary": "i18n:api.audit.summary",
+        "effect": "read",
+        "params": {
+          "type": "object",
+          "required": [
+            "html"
+          ],
+          "properties": {
+            "html": {
+              "type": "string",
+              "description": "i18n:api.audit.html",
+              "x-stdin": true,
+              "x-positional": 0
+            }
+          }
+        },
+        "examples": [
+          "cat page.html | tfp-seo-auditor audit"
+        ]
+      }
+    }
+  },
+  "sensitive": false
+}

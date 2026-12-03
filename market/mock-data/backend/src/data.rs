@@ -583,3 +583,53 @@ pub const URL_WORDS: &[&str] = &[
     "app", "shop", "blog", "cloud", "data", "news", "hub", "labs", "portal", "store",
 ];
 pub const TLDS: &[&str] = &["com", "net", "org", "io", "dev", "co", "app"];
+
+/// 日本地区样例：(都道府県, 市区町村, 邮编前 3 位)
+pub const JA_REGIONS: &[(&str, &str, &str)] = &[
+    ("東京都", "新宿区", "160"),
+    ("東京都", "渋谷区", "150"),
+    ("東京都", "千代田区", "100"),
+    ("大阪府", "大阪市", "530"),
+    ("京都府", "京都市", "600"),
+    ("愛知県", "名古屋市", "460"),
+    ("福岡県", "福岡市", "810"),
+    ("北海道", "札幌市", "060"),
+];
+
+pub const JA_STREETS: &[&str] = &["中央通り", "本町通り", "桜通り", "駅前通り", "御堂筋"];
+
+/// 德国地区样例：(PLZ, 城市)
+pub const DE_REGIONS: &[(&str, &str)] = &[
+    ("10115", "Berlin"),
+    ("20095", "Hamburg"),
+    ("80331", "München"),
+    ("50667", "Köln"),
+    ("60311", "Frankfurt am Main"),
+    ("70173", "Stuttgart"),
+];
+
+pub const DE_STREETS: &[&str] = &[
+    "Hauptstraße",
+    "Bahnhofstraße",
+    "Gartenstraße",
+    "Kirchstraße",
+    "Schulstraße",
+];
+
+/// 英国城市样例：(城市, 邮编区域)
+pub const GB_CITIES: &[(&str, &str)] = &[
+    ("London", "SW1A"),
+    ("Manchester", "M1"),
+    ("Birmingham", "B3"),
+    ("Edinburgh", "EH1"),
+    ("Bristol", "BS1"),
+    ("Leeds", "LS1"),
+];
+
+pub const GB_STREETS: &[&str] = &[
+    "High Street",
+    "Church Road",
+    "Station Road",
+    "Victoria Street",
+    "King Street",
+];

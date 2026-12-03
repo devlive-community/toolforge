@@ -104,6 +104,17 @@ function LocalServer() {
           <Toggle label={t('settings.listing')} hint={t('settings.listingHint')} checked={settings.listing} onChange={(listing) => update({ listing })} disabled={locked} />
           <Toggle label={t('settings.spa')} hint={t('settings.spaHint')} checked={settings.spa} onChange={(spa) => update({ spa })} disabled={locked} />
           <Toggle label={t('settings.cors')} hint={t('settings.corsHint')} checked={settings.cors} onChange={(cors) => update({ cors })} disabled={locked} />
+          <label className="space-y-1 text-xs text-fg-muted">
+            <span>{t('settings.logFile')}</span>
+            <Input
+              value={settings.logFile}
+              onChange={(event) => update({ logFile: event.target.value })}
+              placeholder={t('settings.logFilePlaceholder')}
+              aria-label={t('settings.logFile')}
+              disabled={locked}
+              className="w-full font-mono text-xs"
+            />
+          </label>
           <Toggle
             label={t('settings.hideDotfiles')}
             hint={t('settings.hideDotfilesHint')}

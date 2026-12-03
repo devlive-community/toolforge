@@ -155,7 +155,10 @@ export default function SymmetryDrawing() {
 
   const exportSvg = async () => {
     const svg = await callPlugin<{ svg: string }>('org.devlive.toolforge.symmetry-drawing', 'export_svg', {
-      strokes: strokesRef.current, width: SIZE, height: SIZE, background: 'transparent',
+      strokes: strokesRef.current.map((stroke) => stroke.points),
+      width: SIZE,
+      height: SIZE,
+      background: 'transparent',
     })
     const blob = new Blob([svg.svg], { type: 'image/svg+xml' })
     const url = URL.createObjectURL(blob)

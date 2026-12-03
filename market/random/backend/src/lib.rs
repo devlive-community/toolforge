@@ -3,6 +3,7 @@
 
 mod ops;
 mod rng;
+mod wheel;
 
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -50,6 +51,27 @@ struct ListArgs {
 
 fn yes() -> bool {
     true
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct WheelArgs {
+    /// 名单（每行一个，"名称*3" 为 3 份机会，weighted 时生效）
+    items: String,
+    /// 本轮抽取人数（默认 1）
+    #[serde(default = "one")]
+    count: usize,
+    /// 是否解析权重（名称*份数）
+    #[serde(default)]
+    weighted: bool,
+    /// 已中奖名单（本轮从转盘剔除）
+    #[serde(default)]
+    exclude: Vec<String>,
+    #[serde(default)]
+    seed: Option<String>,
+    /// 本轮奖项名（仅回显）
+    #[serde(default)]
+    prize: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -115,6 +137,27 @@ impl ToolPlugin for RandomTool {
                 result["seeded"] = json!(seeded(&a.seed));
                 result["algorithm"] = json!(rng::VERSION);
                 Ok(result)
+            }
+            "wheel" => {
+                let a: WheelArgs = parse_args(args)?;
+                let mut items = ops::parse_items(&a.items, a.weighted)?;
+                // 剔除已中奖名单
+                if !a.exclude.is_empty() {
+                    items.retain(|candidate| !a.exclude.iter().any(|name| name == &candidate.name));
+                }
+                let mut rng = rng::make("wheel", a.seed.as_deref());
+                let segments = wheel::segments(&items);
+                let winners = ops::draw(&mut rng, &items, a.count)?;
+                let svg = wheel::svg(&segments, &winners);
+                Ok(json!({
+                    "winners": winners,
+                    "segments": segments,
+                    "svg": svg,
+                    "prize": a.prize,
+                    "total": items.len(),
+                    "seeded": seeded(&a.seed),
+                    "algorithm": rng::VERSION,
+                }))
             }
             "dice" => {
                 let a: DiceArgs = parse_args(args)?;

@@ -1,0 +1,50 @@
+{
+  "name": "成语诗文速查",
+  "description": "语文学习速查：成语词典（释义/出处/例句/近反义）、成语接龙、名句检索与带出处的引用复制，语料离线内置。",
+  "api": {
+    "search_idiom": {
+      "summary": "检索成语（成语/拼音/释义）",
+      "query": "关键词（可空，返回全部）",
+      "initial": "首字母筛选（a-z）",
+      "length": "字数筛选"
+    },
+    "chain": {
+      "summary": "成语尾字接龙",
+      "start": "起始成语",
+      "maxLength": "最长链长（默认 10，上限 50）"
+    },
+    "search_quote": {
+      "summary": "按片段/作者/篇名检索名句",
+      "query": "名句片段（至少 2 字）"
+    }
+  },
+  "errors": {
+    "idiom.query_too_long": "关键词过长",
+    "idiom.query_too_short": "关键词至少 2 字",
+    "idiom.bad_initial": "首字母必须是单个 a-z",
+    "idiom.bad_idiom_length": "成语必须是四个字",
+    "idiom.unknown_idiom": "语料中没有该成语",
+    "idiom.empty_query": "关键词为空"
+  },
+  "ui": {
+    "tabIdiom": "成语",
+    "tabChain": "接龙",
+    "tabQuote": "名句",
+    "search": "检索",
+    "start": "起始成语",
+    "chainLength": "链长",
+    "chain": "接龙链",
+    "stuckOn": "无法继续（尾字「{{char}}」无接续）",
+    "quote": "名句",
+    "fullText": "原文",
+    "citation": "引用",
+    "copyCitation": "复制引用",
+    "meaning": "释义",
+    "origin": "出处",
+    "example": "例句",
+    "synonyms": "近义",
+    "antonyms": "反义",
+    "corpus": "语料 {{count}} 条（样例数据集）",
+    "empty": "没有匹配结果"
+  }
+}

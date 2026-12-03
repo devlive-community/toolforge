@@ -53,96 +53,24 @@
           ],
           "properties": {
             "outline": {
-              "type": "array",
+              "type": "string",
               "description": "i18n:api.validate.outline",
-              "items": {
-                "type": "array",
-                "items": {
-                  "type": "number"
-                }
-              },
-              "default": [
-                [
-                  0,
-                  0
-                ],
-                [
-                  4,
-                  0
-                ],
-                [
-                  4,
-                  4
-                ],
-                [
-                  0,
-                  4
-                ]
-              ]
+              "default": "0,0 4,0 4,4 0,4"
             },
             "placements": {
               "type": "array",
-              "description": "i18n:api.validate.placements",
               "items": {
-                "type": "object"
+                "type": "string"
               },
+              "description": "i18n:api.validate.placements",
               "default": [
-                {
-                  "kind": "large",
-                  "index": 0,
-                  "x": 0,
-                  "y": 0,
-                  "rotation": 0,
-                  "flipped": false
-                },
-                {
-                  "kind": "large",
-                  "index": 1,
-                  "x": 0,
-                  "y": 0,
-                  "rotation": 0,
-                  "flipped": false
-                },
-                {
-                  "kind": "medium",
-                  "index": 2,
-                  "x": 0,
-                  "y": 0,
-                  "rotation": 0,
-                  "flipped": false
-                },
-                {
-                  "kind": "small",
-                  "index": 3,
-                  "x": 0,
-                  "y": 0,
-                  "rotation": 0,
-                  "flipped": false
-                },
-                {
-                  "kind": "small",
-                  "index": 4,
-                  "x": 0,
-                  "y": 0,
-                  "rotation": 0,
-                  "flipped": false
-                },
-                {
-                  "kind": "square",
-                  "index": 5,
-                  "x": 0,
-                  "y": 0,
-                  "rotation": 0,
-                  "flipped": false
-                },
-                {
-                  "kind": "parallelogram",
-                  "index": 6,
-                  "x": 0,
-                  "y": 0,
-                  "rotation": 0,
-                  "flipped": false
-                }
+                "large,0,0,0,0,0",
+                "large,1,0,0,0,0",
+                "medium,2,0,0,0,0",
+                "small,3,0,0,0,0",
+                "small,4,0,0,0,0",
+                "square,5,0,0,0,0",
+                "parallelogram,6,0,0,0,0"
               ]
             }
           }

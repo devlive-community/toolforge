@@ -1,0 +1,57 @@
+{
+  "name": "原生依赖检查器",
+  "description": "只读解析 PE / ELF / Mach-O 可执行文件：格式、目标架构、位数与声明的动态库依赖（弱/重导出标注）与库搜索路径，排查打包缺库问题。",
+  "api": {
+    "inspect": {
+      "summary": "解析原生可执行文件的动态依赖",
+      "path": "文件路径"
+    }
+  },
+  "arch": {
+    "x86_64": "x86-64",
+    "aarch64": "ARM64",
+    "x86": "x86",
+    "arm": "ARM",
+    "arm64ec": "ARM64EC",
+    "mips": "MIPS",
+    "powerpc": "PowerPC",
+    "powerpc64": "PowerPC64",
+    "riscv64": "RISC-V 64",
+    "riscv32": "RISC-V 32",
+    "sparc": "SPARC",
+    "s390": "S/390",
+    "unknown": "未知"
+  },
+  "kind": {
+    "needed": "必需",
+    "weak": "弱引用",
+    "reexport": "重导出",
+    "upward": "向上",
+    "delay": "延迟"
+  },
+  "note": {
+    "no_dynamic_section": "没有 PT_DYNAMIC 段（静态链接？）",
+    "no_import_table": "没有导入表（静态链接？）",
+    "fat_binary": "Fat binary：首版只报备注，不展开各架构"
+  },
+  "errors": {
+    "bin.read_failed": "文件读取失败",
+    "bin.too_large": "文件超过 64MB",
+    "bin.unknown_format": "无法识别的文件格式",
+    "bin.bad_elf": "ELF 头损坏",
+    "bin.bad_pe": "PE 头损坏",
+    "bin.bad_macho": "Mach-O 头损坏"
+  },
+  "ui": {
+    "path": "文件路径",
+    "inspect": "检查",
+    "format": "格式",
+    "arch": "架构",
+    "bits": "位数",
+    "endianness": "字节序",
+    "dependencies": "动态库依赖（{{count}}）",
+    "searchPaths": "搜索路径",
+    "notes": "备注",
+    "empty": "输入路径后点「检查」"
+  }
+}

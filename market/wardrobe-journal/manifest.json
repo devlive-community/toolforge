@@ -38,26 +38,22 @@
           "properties": {
             "items": {
               "type": "array",
+              "items": {
+                "type": "string"
+              },
               "description": "i18n:api.suggest.items",
               "default": [
-                {
-                  "id": "t1",
-                  "name": "白衬衫",
-                  "category": "top"
-                }
+                "{\"id\":\"i1\",\"name\":\"白衬衫\",\"category\":\"top\"}"
               ]
             },
             "outfits": {
               "type": "array",
+              "items": {
+                "type": "string"
+              },
               "description": "i18n:api.suggest.outfits",
               "default": [
-                {
-                  "id": "o1",
-                  "name": "通勤",
-                  "itemIds": [
-                    "t1"
-                  ]
-                }
+                "{\"id\":\"i1\",\"name\":\"白衬衫\",\"category\":\"top\"}"
               ]
             },
             "season": {
@@ -87,26 +83,22 @@
           "properties": {
             "items": {
               "type": "array",
+              "items": {
+                "type": "string"
+              },
               "description": "i18n:api.stats.items",
               "default": [
-                {
-                  "id": "t1",
-                  "name": "白衬衫",
-                  "category": "top"
-                }
+                "{\"id\":\"i1\",\"name\":\"白衬衫\",\"category\":\"top\"}"
               ]
             },
             "outfits": {
               "type": "array",
+              "items": {
+                "type": "string"
+              },
               "description": "i18n:api.stats.outfits",
               "default": [
-                {
-                  "id": "o1",
-                  "name": "通勤",
-                  "itemIds": [
-                    "t1"
-                  ]
-                }
+                "{\"id\":\"i1\",\"name\":\"白衬衫\",\"category\":\"top\"}"
               ]
             },
             "wearLog": {

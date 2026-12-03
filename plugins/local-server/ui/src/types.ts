@@ -6,6 +6,7 @@ export interface Settings {
   spa: boolean
   cors: boolean
   hideDotfiles: boolean
+  logFile: string
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -16,6 +17,7 @@ export const DEFAULT_SETTINGS: Settings = {
   spa: false,
   cors: false,
   hideDotfiles: true,
+  logFile: '',
 }
 
 export interface Address {

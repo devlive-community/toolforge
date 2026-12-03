@@ -1,0 +1,39 @@
+{
+  "name": "Phone Region Lookup",
+  "description": "Batch phone number region and carrier lookup: offline sample prefix database, automatic input cleaning (spaces/dashes/+86 prefix), deduplicated ordered output with province/city/carrier/card type.",
+  "api": {
+    "lookup": {
+      "summary": "Batch lookup phone regions",
+      "phones": "Phone number list (auto cleaned)",
+      "limit": "Result limit (default 200)"
+    }
+  },
+  "reason": {
+    "empty": "Input is empty",
+    "non_digit": "Contains non-digit characters",
+    "bad_length": "Length is not 11 digits",
+    "bad_leading": "Does not start with 1",
+    "bad_second": "Second digit is not 3-9"
+  },
+  "errors": {
+    "phone.empty_list": "Phone list is empty"
+  },
+  "ui": {
+    "input": "Phone numbers (one per line, auto cleaned)",
+    "lookup": "Lookup",
+    "result": "Results ({{count}})",
+    "valid": "{{count}} valid",
+    "invalid": "{{count}} invalid",
+    "duplicates": "{{count}} deduplicated",
+    "province": "Province",
+    "city": "City",
+    "carrier": "Carrier",
+    "cardType": "Card type",
+    "prefix": "Prefix",
+    "source": "Source",
+    "db": "Prefix DB",
+    "carrierOnly": "Carrier inference",
+    "unknown": "Unknown",
+    "corpusNote": "Prefix database is a curated sample ({{count}} entries); full database is a data extension"
+  }
+}

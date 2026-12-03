@@ -1,12 +1,24 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { Badge, Button, CodeEditor, Empty, Input, Panel, Select, Switch, Tabs, Tooltip, cn } from '@toolforge/ui'
-import { CopyButton, useDebouncedCall, useLaunchInput, usePlugin, usePluginState } from '@toolforge/plugin-ui-sdk'
-import { Brush, ListFilter, ScanText, Search, ShieldAlert, TextSearch } from 'lucide-react'
+import { CopyButton, useCopy, useDebouncedCall, useLaunchInput, usePlugin, usePluginState } from '@toolforge/plugin-ui-sdk'
+import { Brush, ListFilter, ScanText, Search, ShieldAlert, Smile, TextSearch } from 'lucide-react'
 import { CharDetail, glyph } from './CharDetail'
 import { FLAG_TONE, type Analysis, type CharInfo, type Found } from './types'
 
-type Tab = 'inspect' | 'lookup'
+type Tab = 'inspect' | 'lookup' | 'emoji'
+
+interface EmojiItem {
+  emoji: string
+  name: string
+  codepoint: string
+  keywords: string
+}
+interface EmojiOut {
+  total: number
+  items: EmojiItem[]
+  corpus: number
+}
 type Form = 'none' | 'nfc' | 'nfkc'
 
 const ROW_HEIGHT = 36
@@ -249,6 +261,7 @@ function UnicodeInspector() {
         items={[
           { value: 'inspect', label: t('tabs.inspect'), icon: <ScanText /> },
           { value: 'lookup', label: t('tabs.lookup'), icon: <Search /> },
+          { value: 'emoji', label: t('ui.emojiTab'), icon: <Smile /> },
         ]}
       />
       <div className="min-h-0 flex-1">
@@ -258,9 +271,64 @@ function UnicodeInspector() {
         <div className="h-full" hidden={tab !== 'lookup'}>
           <Lookup active={tab === 'lookup'} />
         </div>
+        <div className="h-full" hidden={tab !== 'emoji'}>
+          <EmojiPanel active={tab === 'emoji'} />
+        </div>
       </div>
     </div>
   )
 }
+
+function EmojiPanel({ active }: { active: boolean }) {
+  const { t } = usePlugin()
+  const { copy } = useCopy()
+  const [query, setQuery] = useState('') // tf-allow: 默认值
+  const results = useDebouncedCall<EmojiOut>(
+    active ? 'emoji' : null,
+    { query: query.trim() || undefined, limit: 100 },
+    [query, active],
+  ).result ?? { items: [], total: 0, corpus: 0 }
+
+  return (
+    <div className="flex h-full min-h-0 gap-3">
+      <Panel
+        className="flex min-h-0 w-80 flex-col"
+        title={<Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('api.emoji.query')} aria-label={t('api.emoji.query')} wrapperClassName="w-full" />}
+        bodyClassName="min-h-0 flex-1 overflow-auto p-2"
+      >
+        <div className="grid grid-cols-6 gap-1">
+          {results.items.map((item) => (
+            <button
+              key={`${item.emoji}-${item.name}`}
+              type="button"
+              onClick={() => copy(item.emoji)}
+              title={`${item.name}\n${item.keywords}`}
+              className="rounded-control p-1 text-2xl hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {item.emoji}
+            </button>
+          ))}
+        </div>
+        {results.items.length === 0 && <p className="p-2 text-xs text-fg-subtle">{t('lookup.none')}</p>}
+      </Panel>
+      <Panel className="min-h-0 flex-1" title={t('ui.copyEmoji')} bodyClassName="min-h-0 overflow-auto space-y-1.5 p-3">
+        {results.items.map((item) => (
+          <div key={`${item.emoji}-${item.name}-detail`} className="border-t border-border py-1.5 first:border-t-0 first:pt-0">
+            <p className="flex items-baseline gap-2">
+              <span className="text-xl">{item.emoji}</span>
+              <span className="text-xs font-medium text-fg">{item.name}</span>
+              <span className="font-mono text-[11px] text-fg-subtle">{item.codepoint}</span>
+            </p>
+            <p className="text-[11px] text-fg-muted">{item.keywords}</p>
+          </div>
+        ))}
+        {results.items.length > 0 && (
+          <p className="text-[11px] text-fg-subtle">{results.total} / {results.corpus}</p>
+        )}
+      </Panel>
+    </div>
+  )
+}
+
 
 export default UnicodeInspector

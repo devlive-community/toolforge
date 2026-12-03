@@ -1,0 +1,26 @@
+{
+  "name": "关键词密度分析",
+  "description": "统计文本的 1-3 元词组频次与密度（中日韩按单字切分），支持指定目标关键词。",
+  "api": {
+    "analyze": {
+      "summary": "统计词组频次与密度",
+      "text": "正文文本",
+      "maxGram": "最大词组长（1-3）",
+      "targets": "目标关键词（逗号分隔）"
+    }
+  },
+  "errors": {
+    "density.empty_text": "文本为空",
+    "density.too_large": "文本超过 4MB"
+  },
+  "ui": {
+    "input": "文本输入",
+    "tokens": "共 {{count}} 个词元",
+    "table": "词组密度",
+    "targets": "目标关键词",
+    "unigrams": "一元",
+    "bigrams": "二元",
+    "trigrams": "三元",
+    "csv": "导出 CSV"
+  }
+}

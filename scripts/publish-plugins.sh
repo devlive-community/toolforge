@@ -72,6 +72,7 @@ for file in release-catalog registry; do
   put_immutable "$dir/$file.json" "snapshots/$file/$digest.json" "$digest" "$size"
 done
 catalog_digest=$(sha256sum "$dir/release-catalog.json" | cut -d ' ' -f 1)
+# After the ForgeStats move this entry forwards to "forgestats-admin catalog toolforge".
 ssh -T -i "$PLUGIN_SSH_KEY_PATH" -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new "$PLUGIN_CATALOG_SSH_TARGET" "sudo -n /usr/local/sbin/toolforge-plugin-stats-deploy catalog $catalog_digest" < "$dir/release-catalog.json"
 # Import rejects stale generations. Mutable pointers are updated only after its
 # success. They stay publicly readable (object ACL) because installed apps fetch

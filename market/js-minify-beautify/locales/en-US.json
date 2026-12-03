@@ -1,0 +1,30 @@
+{
+  "name": "JS Minify & Beautify",
+  "description": "Minify and beautify JavaScript/TypeScript source: a hand-written tokenizer that correctly handles strings, template literals with nested ${} and regex/disambiguation; minify strips comments and whitespace while keeping ambiguity-required spaces, beautify indents by brace depth. Identifier mangling and dead-code elimination are out of v1 scope.",
+  "api": {
+    "process": {
+      "summary": "Minify or beautify JS/TS source",
+      "source": "Source code",
+      "mode": "Mode (minify / beautify)",
+      "indent": "Beautify indent spaces (1-8, default 2)",
+      "removeComments": "Strip comments when beautifying"
+    }
+  },
+  "errors": {
+    "js.empty_source": "Source is empty",
+    "js.too_large": "Source exceeds 2MB",
+    "js.bad_mode": "Mode must be minify / beautify"
+  },
+  "ui": {
+    "input": "Source",
+    "mode": "Mode",
+    "minify": "Minify",
+    "beautify": "Beautify",
+    "indent": "Indent",
+    "removeComments": "Remove comments",
+    "process": "Process",
+    "stats": "{{original}} → {{result}} bytes ({{ratio}}%)",
+    "copy": "Copy",
+    "empty": "Paste source and press Process"
+  }
+}

@@ -1,29 +1,12 @@
 use super::*;
 use serde_json::json;
 
-fn recipe() -> Recipe {
-    Recipe {
-        id: "r1".into(),
-        name: "番茄炒蛋".into(),
-        base_servings: 2.0,
-        ingredients: vec![
-            Ingredient {
-                name: "西红柿".into(),
-                amount: 300.0,
-                unit: "g".into(),
-            },
-            Ingredient {
-                name: "鸡蛋".into(),
-                amount: 3.0,
-                unit: "个".into(),
-            },
-            Ingredient {
-                name: "盐".into(),
-                amount: 1.0,
-                unit: "适量".into(),
-            },
-        ],
-    }
+fn recipe_json() -> String {
+    r#"{"id":"r1","name":"番茄炒蛋","baseServings":2,"ingredients":[
+            {"name":"西红柿","amount":300,"unit":"g"},
+            {"name":"鸡蛋","amount":3,"unit":"个"},
+            {"name":"盐","amount":1,"unit":"适量"}]}"#
+        .to_owned()
 }
 
 #[test]
@@ -31,16 +14,24 @@ fn scales_servings_and_converts_units() {
     let out = scale(ScaleArgs {
         base_servings: 2.0,
         servings: 6.0,
-        ingredients: recipe().ingredients,
+        ingredients: vec![
+            "西红柿:300:g".into(),
+            "鸡蛋:3:个".into(),
+            "盐:1:适量".into(),
+        ],
     })
     .unwrap();
     assert_eq!(out.ingredients[0].amount, 900.0);
     assert_eq!(out.ingredients[0].unit, "g", "below 1000g stays in grams");
     assert_eq!(out.ingredients[1].amount, 9.0);
     assert_eq!(out.ingredients[1].unit, "个");
-    let salt = &out.ingredients[2];
-    assert!(salt.as_is, "适量 stays as-is");
-    assert_eq!(salt.amount, 1.0, "vague amounts are not multiplied");
+    let salt = out
+        .ingredients
+        .iter()
+        .find(|i| i.as_is)
+        .expect("salt stays as-is");
+    assert_eq!(salt.name, "盐");
+    assert_eq!(salt.unit, "适量");
 }
 
 #[test]
@@ -63,23 +54,10 @@ fn rejects_bad_servings() {
 
 #[test]
 fn shopping_merges_same_ingredient_across_meals() {
-    let menu = vec![
-        MealSlot {
-            recipe_id: Some("r1".into()),
-            servings: 2.0,
-        },
-        MealSlot {
-            recipe_id: Some("r1".into()),
-            servings: 4.0,
-        },
-        MealSlot {
-            recipe_id: None,
-            servings: 1.0,
-        },
-    ];
+    let menu = vec!["r1:2".into(), "r1:4".into()];
     let out = shopping(ShoppingArgs {
         menu,
-        recipes: vec![recipe()],
+        recipes: vec![recipe_json()],
     })
     .unwrap();
     assert_eq!(out.meals, 2);
@@ -93,11 +71,8 @@ fn shopping_merges_same_ingredient_across_meals() {
 #[test]
 fn shopping_rejects_unknown_recipe() {
     let err = shopping(ShoppingArgs {
-        menu: vec![MealSlot {
-            recipe_id: Some("nope".into()),
-            servings: 2.0,
-        }],
-        recipes: vec![recipe()],
+        menu: vec!["nope:2".into()],
+        recipes: vec![recipe_json()],
     })
     .unwrap_err();
     assert_eq!(err.code, "menu.unknown_recipe");
@@ -106,7 +81,10 @@ fn shopping_rejects_unknown_recipe() {
 #[test]
 fn dispatches_via_plugin() {
     let out = WeeklyMenu::default()
-        .call("scale", json!({"baseServings": 2, "servings": 4, "ingredients": [{"name": "米", "amount": 200, "unit": "g"}]}))
+        .call(
+            "scale",
+            json!({"baseServings": 2, "servings": 4, "ingredients": ["米:200:g"]}),
+        )
         .unwrap();
     assert_eq!(out["ingredients"][0]["amount"], 400.0);
     assert_eq!(

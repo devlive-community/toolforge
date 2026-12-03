@@ -115,40 +115,19 @@
             },
             "items": {
               "type": "array",
-              "description": "i18n:api.reimbursement.items",
               "items": {
-                "type": "object",
-                "properties": {
-                  "name": {
-                    "type": "string",
-                    "description": "i18n:reimb.item"
-                  },
-                  "amount": {
-                    "type": "number",
-                    "description": "i18n:reimb.amount"
-                  },
-                  "rate": {
-                    "type": "number",
-                    "description": "i18n:api.tax_split.rate"
-                  },
-                  "category": {
-                    "type": "string",
-                    "description": "i18n:reimb.category"
-                  }
-                }
+                "type": "string"
               },
+              "description": "i18n:api.reimbursement.items",
               "default": [
-                {
-                  "name": "demo",
-                  "amount": 113,
-                  "rate": 13
-                }
+                "火车票:113:9:交通",
+                "住宿:226:6"
               ]
             }
           }
         },
         "examples": [
-          "tfp-invoice-assistant reimbursement 差旅 张三 --items '[{\"name\":\"火车票\",\"amount\":113,\"rate\":9}]'"
+          "tfp-invoice-assistant reimbursement 差旅 张三 --items '火车票:113:9:交通,住宿:226:6'"
         ]
       }
     }

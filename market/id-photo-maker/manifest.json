@@ -1,0 +1,88 @@
+{
+  "id": "org.devlive.toolforge.id-photo-maker",
+  "version": "0.1.0",
+  "name": "i18n:name",
+  "description": "i18n:description",
+  "category": "image",
+  "keywords": [
+    "photo",
+    "id",
+    "证件照",
+    "换底",
+    "排版"
+  ],
+  "accent": "blue",
+  "locales": [
+    "zh-CN",
+    "en-US"
+  ],
+  "minAppVersion": "0.2.0",
+  "permissions": [],
+  "functions": {
+    "specs": {
+      "history": false,
+      "interface": {
+        "expose": [
+          "cli",
+          "agent"
+        ],
+        "summary": "i18n:api.specs.summary",
+        "effect": "read",
+        "params": {
+          "type": "object",
+          "required": [],
+          "properties": {}
+        }
+      }
+    },
+    "compose": {
+      "history": true,
+      "interface": {
+        "expose": [
+          "cli",
+          "agent"
+        ],
+        "summary": "i18n:api.compose.summary",
+        "effect": "read",
+        "params": {
+          "type": "object",
+          "required": [
+            "spec",
+            "imagePath"
+          ],
+          "properties": {
+            "spec": {
+              "type": "string",
+              "description": "i18n:api.compose.spec",
+              "x-positional": 0
+            },
+            "imagePath": {
+              "type": "string",
+              "description": "i18n:api.compose.imagePath",
+              "x-positional": 1
+            },
+            "background": {
+              "type": "string",
+              "description": "i18n:api.compose.background",
+              "default": "#ffffff"
+            },
+            "layout": {
+              "type": "boolean",
+              "description": "i18n:api.compose.layout",
+              "default": false
+            },
+            "threshold": {
+              "type": "number",
+              "description": "i18n:api.compose.threshold",
+              "default": 60
+            }
+          }
+        },
+        "examples": [
+          "tfp-id-photo-maker compose one_inch ./portrait.jpg --background '#ffffff' --layout"
+        ]
+      }
+    }
+  },
+  "sensitive": false
+}

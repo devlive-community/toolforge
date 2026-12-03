@@ -175,7 +175,13 @@
     "clearTitle": "Clear all statistics?",
     "clearConfirm": "Keystrokes, clicks, app usage and heatmaps for every day will be deleted. This cannot be undone.",
     "clearAction": "Clear",
-    "cleared": "Statistics cleared"
+    "cleared": "Statistics cleared",
+    "break": "Break reminder (minutes)",
+    "breakHint": "Remind after continuous activity; 0 disables",
+    "sessionNow": "Active for {{count}} min",
+    "sessionsToday": "{{count}} sessions today",
+    "breakNow": "Time to stretch — take a short break!",
+    "breakSave": "Save"
   },
   "privacy": [
     "Only the number of presses per key and mouse button is counted; key order and typed text are never recorded.",

@@ -65,5 +65,8 @@
       "ignoreWhitespace": "忽略空白变化",
       "ignorePatterns": "要忽略的行的正则表达式"
     }
-  }
+  },
+  "openFile": "打开文件",
+  "fileFilter": "文本文件",
+  "loadFailed": "读取失败"
 }

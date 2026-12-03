@@ -1,0 +1,52 @@
+{
+  "name": "Regulated Verse Checker",
+  "description": "Offline regulated-verse checking (wujue/qijue/wulu/qilu in v1): per-character tone diagnostics against standard templates (strict on even positions), isolated-ping, triple-ping/ze endings and even-line rhyme validation, with a curated sample tone dictionary.",
+  "api": {
+    "check": {
+      "summary": "Check a verse against its form and opening",
+      "lines": "Verse lines (no punctuation, one line each)",
+      "form": "Form (wujue / qijue / wulu / qilu)",
+      "start": "Opening (ping / ze)",
+      "firstRhyme": "First line rhymes"
+    }
+  },
+  "issue": {
+    "wrong_tone": "Tone mismatch (even positions are strict)",
+    "three_ping_ending": "Triple-ping ending",
+    "three_ze_ending": "Triple-ze ending",
+    "isolated_ping": "Isolated ping",
+    "rhyme_missing": "Rhyme character is not ping",
+    "rhyme_mismatch": "Rhyme groups differ",
+    "rhyme_unknown_char": "Rhyme character outside the dictionary"
+  },
+  "errors": {
+    "verse.bad_form": "Form must be wujue / qijue / wulu / qilu",
+    "verse.bad_start": "Opening must be ping / ze",
+    "verse.bad_line_count": "Line count does not match the form",
+    "verse.bad_line_length": "Line length does not match the form",
+    "verse.line_too_long": "A line exceeds 16 characters"
+  },
+  "ui": {
+    "form": "Form",
+    "wujue": "Wujue",
+    "qijue": "Qijue",
+    "wulu": "Wulu",
+    "qilu": "Qilu",
+    "start": "Opening",
+    "ping": "Ping",
+    "ze": "Ze",
+    "firstRhyme": "First line rhymes",
+    "lines": "Lines",
+    "check": "Check",
+    "template": "Template",
+    "char": "Char",
+    "actual": "Actual",
+    "expected": "Expected",
+    "flexible": "Flexible",
+    "unknown": "Unknown",
+    "rhymes": "Rhymes",
+    "issues": "Issues",
+    "ok": "No issues found (per the sample dictionary)",
+    "corpusNote": "Tone and rhyme data are curated samples for teaching"
+  }
+}

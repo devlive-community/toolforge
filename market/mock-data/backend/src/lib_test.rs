@@ -89,5 +89,5 @@ fn flat_fields_use_name_and_type() {
 fn declared_interfaces_match_backend_args() {
     let checked =
         tf_plugin_api::interface::check_declared_interfaces(&MockData::default()).unwrap();
-    assert_eq!(checked, 1);
+    assert_eq!(checked, 2);
 }

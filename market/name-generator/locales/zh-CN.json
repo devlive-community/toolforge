@@ -1,0 +1,52 @@
+{
+  "name": "中文取名助手",
+  "description": "按姓氏与期望生成候选名并给出评分依据：音律声调曲线、寓意关键词命中、性别适配与不良谐音剔除，字库离线内置。",
+  "api": {
+    "characters": {
+      "summary": "列出内置字库"
+    },
+    "generate": {
+      "summary": "生成候选名字",
+      "surname": "姓氏（1-2 字）",
+      "expectation": "期望寓意关键词（逗号分隔）",
+      "gender": "性别倾向（male / female / neutral）",
+      "generational": "辈分字（双名固定第一字）",
+      "avoid": "避免用字",
+      "single": "生成单名",
+      "limit": "候选数量上限（默认 12）",
+      "folk": "启用五行/民俗参考打分"
+    }
+  },
+  "reason": {
+    "tone_variety": "声调各异，音律起伏",
+    "same_initial": "双声母拗口（扣分项）",
+    "meaning_match": "命中期望寓意",
+    "gender_fit": "符合性别倾向",
+    "folk_wuxing": "五行相生（民俗参考）"
+  },
+  "errors": {
+    "name.bad_surname": "姓氏必须是 1-2 个字",
+    "name.bad_gender": "性别取值必须是 male / female / neutral",
+    "name.no_candidates": "没有可用候选（避免字过多或性别过滤过严）"
+  },
+  "ui": {
+    "surname": "姓氏",
+    "expectation": "期望寓意",
+    "gender": "性别",
+    "generational": "辈分字",
+    "avoid": "避免用字",
+    "single": "单名",
+    "folk": "五行参考",
+    "generate": "生成",
+    "male": "男",
+    "female": "女",
+    "neutral": "不限",
+    "candidates": "候选名（{{count}}）",
+    "pinyin": "拼音",
+    "score": "评分",
+    "reasons": "依据",
+    "chars": "用字",
+    "strokes": "{{count}} 画",
+    "empty": "没有可用候选"
+  }
+}

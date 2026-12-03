@@ -172,3 +172,44 @@ fn validates_schemas() {
         "mock.invalid_range"
     );
 }
+
+#[test]
+fn international_locales_format_address_and_phone() {
+    for locale in [Locale::JaJp, Locale::DeDe, Locale::EnGb] {
+        let schema = schema(
+            locale,
+            vec![
+                field("addr", Kind::Address),
+                field("phone", Kind::Phone),
+                field("zip", Kind::Zip),
+                field("city", Kind::City),
+            ],
+            5,
+        );
+        let generated = generate(&schema, None, today()).unwrap();
+        let index_of = |name: &str| generated.columns.iter().position(|c| c == name).unwrap();
+        for row in &generated.rows {
+            let addr = row[index_of("addr")].as_str().unwrap();
+            match locale {
+                Locale::JaJp => assert!(addr.starts_with('\u{3012}'), "{addr}"),
+                Locale::DeDe => assert!(addr.contains(','), "{addr}"),
+                Locale::EnGb => assert!(!addr.is_empty()),
+                _ => {}
+            }
+            let phone = row[index_of("phone")].as_str().unwrap();
+            match locale {
+                Locale::JaJp => assert!(phone.starts_with("+81 "), "{phone}"),
+                Locale::DeDe => assert!(phone.starts_with("+49 "), "{phone}"),
+                Locale::EnGb => assert!(phone.starts_with("+44 7"), "{phone}"),
+                _ => {}
+            }
+            let zip = row[index_of("zip")].as_str().unwrap();
+            match locale {
+                Locale::JaJp => assert!(zip.contains('-'), "{zip}"),
+                Locale::DeDe => assert_eq!(zip.chars().count(), 5, "{zip}"),
+                Locale::EnGb => assert!(zip.chars().any(|c| c.is_ascii_alphabetic()), "{zip}"),
+                _ => {}
+            }
+        }
+    }
+}

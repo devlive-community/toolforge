@@ -1,0 +1,215 @@
+{
+  "id": "org.devlive.toolforge.parquet-inspector",
+  "version": "0.1.0",
+  "name": "i18n:name",
+  "description": "i18n:description",
+  "category": "dev",
+  "keywords": [
+    "parquet",
+    "metadata",
+    "schema",
+    "列式存储",
+    "检查"
+  ],
+  "accent": "sky",
+  "locales": [
+    "zh-CN",
+    "en-US"
+  ],
+  "minAppVersion": "0.2.0",
+  "permissions": [
+    "fs:user-selected"
+  ],
+  "functions": {
+    "inspect": {
+      "history": true,
+      "interface": {
+        "expose": [
+          "cli",
+          "agent"
+        ],
+        "summary": "i18n:api.inspect",
+        "effect": "read",
+        "uses": [
+          "fs:user-selected"
+        ],
+        "params": {
+          "type": "object",
+          "required": [
+            "path"
+          ],
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "i18n:api.path",
+              "format": "path",
+              "x-access": "read",
+              "x-positional": 0
+            }
+          }
+        }
+      }
+    },
+    "group": {
+      "interface": {
+        "expose": [
+          "cli",
+          "agent"
+        ],
+        "summary": "i18n:api.group",
+        "effect": "read",
+        "uses": [
+          "fs:user-selected"
+        ],
+        "params": {
+          "type": "object",
+          "required": [
+            "path",
+            "group"
+          ],
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "i18n:api.path",
+              "format": "path",
+              "x-access": "read",
+              "x-positional": 0
+            },
+            "group": {
+              "type": "integer",
+              "description": "i18n:api.groupIndex",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "rows": {
+      "task": true,
+      "interface": {
+        "expose": [
+          "cli",
+          "agent"
+        ],
+        "summary": "i18n:api.rows",
+        "effect": "read",
+        "uses": [
+          "fs:user-selected"
+        ],
+        "params": {
+          "type": "object",
+          "required": [
+            "path",
+            "group",
+            "limit"
+          ],
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "i18n:api.path",
+              "format": "path",
+              "x-access": "read",
+              "x-positional": 0
+            },
+            "group": {
+              "type": "integer",
+              "description": "i18n:api.groupIndex",
+              "minimum": 0
+            },
+            "offset": {
+              "type": "integer",
+              "description": "i18n:api.offset",
+              "minimum": 0,
+              "default": 0
+            },
+            "limit": {
+              "type": "integer",
+              "description": "i18n:api.limit",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "columns": {
+              "type": "array",
+              "description": "i18n:api.columns",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "export": {
+      "task": true,
+      "interface": {
+        "expose": [
+          "cli",
+          "agent"
+        ],
+        "summary": "i18n:api.export",
+        "effect": "write",
+        "uses": [
+          "fs:user-selected"
+        ],
+        "params": {
+          "type": "object",
+          "required": [
+            "path",
+            "group",
+            "limit",
+            "output",
+            "format"
+          ],
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "i18n:api.path",
+              "format": "path",
+              "x-access": "read",
+              "x-positional": 0
+            },
+            "group": {
+              "type": "integer",
+              "description": "i18n:api.groupIndex",
+              "minimum": 0
+            },
+            "offset": {
+              "type": "integer",
+              "description": "i18n:api.offset",
+              "minimum": 0,
+              "default": 0
+            },
+            "limit": {
+              "type": "integer",
+              "description": "i18n:api.limit",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "columns": {
+              "type": "array",
+              "description": "i18n:api.columns",
+              "items": {
+                "type": "string"
+              }
+            },
+            "output": {
+              "type": "string",
+              "description": "i18n:api.output",
+              "format": "path",
+              "x-access": "write"
+            },
+            "format": {
+              "type": "string",
+              "description": "i18n:api.format",
+              "enum": [
+                "jsonl",
+                "csv"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "sensitive": false
+}

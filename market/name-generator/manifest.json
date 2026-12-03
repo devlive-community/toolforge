@@ -1,0 +1,103 @@
+{
+  "id": "org.devlive.toolforge.name-generator",
+  "version": "0.1.0",
+  "name": "i18n:name",
+  "description": "i18n:description",
+  "category": "life",
+  "keywords": [
+    "name",
+    "取名",
+    "起名",
+    "宝宝",
+    "姓名"
+  ],
+  "accent": "rose",
+  "locales": [
+    "zh-CN",
+    "en-US"
+  ],
+  "minAppVersion": "0.2.0",
+  "permissions": [],
+  "functions": {
+    "characters": {
+      "history": false,
+      "interface": {
+        "expose": [
+          "cli",
+          "agent"
+        ],
+        "summary": "i18n:api.characters.summary",
+        "effect": "read",
+        "params": {
+          "type": "object",
+          "required": [],
+          "properties": {}
+        }
+      }
+    },
+    "generate": {
+      "history": true,
+      "interface": {
+        "expose": [
+          "cli",
+          "agent"
+        ],
+        "summary": "i18n:api.generate.summary",
+        "effect": "read",
+        "params": {
+          "type": "object",
+          "required": [
+            "surname"
+          ],
+          "properties": {
+            "surname": {
+              "type": "string",
+              "description": "i18n:api.generate.surname",
+              "x-positional": 0
+            },
+            "expectation": {
+              "type": "string",
+              "description": "i18n:api.generate.expectation"
+            },
+            "gender": {
+              "type": "string",
+              "description": "i18n:api.generate.gender",
+              "enum": [
+                "male",
+                "female",
+                "neutral"
+              ]
+            },
+            "generational": {
+              "type": "string",
+              "description": "i18n:api.generate.generational"
+            },
+            "avoid": {
+              "type": "string",
+              "description": "i18n:api.generate.avoid"
+            },
+            "single": {
+              "type": "boolean",
+              "description": "i18n:api.generate.single",
+              "default": false
+            },
+            "limit": {
+              "type": "integer",
+              "description": "i18n:api.generate.limit",
+              "default": 12
+            },
+            "folk": {
+              "type": "boolean",
+              "description": "i18n:api.generate.folk",
+              "default": false
+            }
+          }
+        },
+        "examples": [
+          "tfp-name-generator generate 王 --expectation 晨,毅 --gender male"
+        ]
+      }
+    }
+  },
+  "sensitive": false
+}

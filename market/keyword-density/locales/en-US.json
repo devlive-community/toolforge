@@ -1,0 +1,26 @@
+{
+  "name": "Keyword Density",
+  "description": "Count 1-3 gram phrase frequency and density (CJK split per char), with optional target keywords.",
+  "api": {
+    "analyze": {
+      "summary": "Count phrase frequency and density",
+      "text": "Body text",
+      "maxGram": "Max gram length (1-3)",
+      "targets": "Target keywords (comma separated)"
+    }
+  },
+  "errors": {
+    "density.empty_text": "Text is empty",
+    "density.too_large": "Text exceeds 4MB"
+  },
+  "ui": {
+    "input": "Text input",
+    "tokens": "{{count}} tokens",
+    "table": "Phrase density",
+    "targets": "Target keywords",
+    "unigrams": "Unigrams",
+    "bigrams": "Bigrams",
+    "trigrams": "Trigrams",
+    "csv": "Export CSV"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "name": "ID Photo Maker",
+  "description": "Standardized ID photo processing: built-in specs (one-inch/two-inch/visa etc. with 300DPI pixel conversion), ratio-based center cropping, corner-sampled background replacement with a color-distance threshold and optional 6-inch print layout. Subject detection (head alignment) is out of v1 scope.",
+  "api": {
+    "specs": {
+      "summary": "List ID photo specs"
+    },
+    "compose": {
+      "summary": "Generate an ID photo for a spec",
+      "spec": "Spec id",
+      "imagePath": "Photo path",
+      "background": "Target background color (#rrggbb, default white)",
+      "layout": "Generate a 6-inch print layout",
+      "threshold": "Background distance threshold (0-120, default 60)"
+    }
+  },
+  "specs": {
+    "one_inch": "One inch 25×35mm",
+    "two_inch": "Two inch 35×49mm",
+    "small_two_inch": "Small two inch 33×48mm",
+    "visa_35x45": "Visa 35×45mm",
+    "exam_standard": "Exam registration 33×48mm",
+    "resume_square": "Resume square 35×35mm"
+  },
+  "errors": {
+    "photo.unknown_spec": "Unknown spec",
+    "photo.unknown_format": "Unrecognized image format",
+    "photo.read_failed": "Failed to read the photo",
+    "photo.bad_image": "Failed to decode the photo",
+    "photo.too_large": "Photo exceeds 16MB",
+    "photo.too_small": "Photo too small (at least 50px)",
+    "photo.bad_color": "Background must be #rrggbb",
+    "photo.encode_failed": "PNG encoding failed"
+  },
+  "ui": {
+    "spec": "Spec",
+    "pick": "Pick photo",
+    "path": "Photo path",
+    "background": "Background",
+    "threshold": "Threshold",
+    "layout": "6-inch layout",
+    "compose": "Generate",
+    "replaced": "Background replaced {{count}}%",
+    "download": "Download PNG",
+    "downloadLayout": "Download layout",
+    "corpusNote": "Center cropping without subject detection; no hair-edge feathering",
+    "empty": "Pick a photo and press Generate"
+  }
+}

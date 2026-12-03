@@ -231,6 +231,32 @@ pub static CATEGORIES: &[Category] = &[
             u("rpm", "rpm", 1.0 / 60.0),
         ],
     },
+    Category {
+        id: "currency",
+        base: "cny",
+        units: &[
+            u("cny", "¥ CNY", 1.0),
+            u("usd", "$ USD", 7.1),
+            u("eur", "€ EUR", 7.7),
+            u("gbp", "£ GBP", 8.9),
+            u("jpy", "¥ JPY", 0.047),
+            u("krw", "₩ KRW", 0.0052),
+            u("hkd", "HK$ HKD", 0.91),
+            u("twd", "NT$ TWD", 0.22),
+            u("sgd", "S$ SGD", 5.3),
+            u("aud", "A$ AUD", 4.6),
+            u("cad", "C$ CAD", 5.1),
+            u("chf", "₣ CHF", 8.0),
+            u("rub", "₽ RUB", 0.078),
+            u("inr", "₹ INR", 0.085),
+            u("thb", "฿ THB", 0.21),
+            u("myr", "RM MYR", 1.55),
+            u("vnd", "₫ VND", 0.00028),
+            u("php", "₱ PHP", 0.125),
+            u("nzd", "NZ$ NZD", 4.2),
+            u("brl", "R$ BRL", 1.3),
+        ],
+    },
 ];
 
 #[derive(Debug, Serialize)]
@@ -244,6 +270,15 @@ pub struct CategoryInfo {
     pub id: &'static str,
     pub base: &'static str,
     pub units: Vec<UnitInfo>,
+    /// 类别说明（如货币汇率快照日期）
+    pub note: &'static str,
+}
+
+/// 货币汇率快照日期（factor = 1 单位外币兑 CNY）
+pub const FX_SNAPSHOT: &str = "2026-11-04";
+
+fn category_note(id: &str) -> &'static str {
+    if id == "currency" { FX_SNAPSHOT } else { "" }
 }
 
 /// 所有分类与单位（前端据此渲染，不在界面里写死单位表）
@@ -253,6 +288,7 @@ pub fn catalog() -> Vec<CategoryInfo> {
         .map(|c| CategoryInfo {
             id: c.id,
             base: c.base,
+            note: category_note(c.id),
             units: c
                 .units
                 .iter()

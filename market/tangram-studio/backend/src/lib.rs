@@ -102,10 +102,10 @@ pub fn pieces() -> Vec<Piece> {
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ValidateArgs {
-    /// 目标轮廓（外多边形顶点，逆时针）
-    pub outline: Vec<(f64, f64)>,
-    /// 每块的摆放：kind/index + 平移 + 旋转角（度，45 的倍数）+ 翻面
-    pub placements: Vec<Placement>,
+    /// 目标轮廓："x0,y0 x1,y1 …"（外多边形顶点，逆时针）
+    pub outline: String,
+    /// 每块摆放："kind,index,x,y,rot,flip"（rot 度数；flip 0/1）
+    pub placements: Vec<String>,
 }
 
 #[derive(Clone, Deserialize)]
@@ -226,16 +226,76 @@ fn segments_intersect(p1: (f64, f64), p2: (f64, f64), p3: (f64, f64), p4: (f64, 
         && ((d3 > 0.0 && d4 < 0.0) || (d3 < 0.0 && d4 > 0.0))
 }
 
+/// 解析 "x0,y0 x1,y1 …" 为顶点列表
+fn parse_outline(text: &str) -> PluginResult<Vec<(f64, f64)>> {
+    let mut points = Vec::new();
+    for pair in text.split(' ').filter(|p| !p.is_empty()) {
+        let Some((x, y)) = pair.split_once(',') else {
+            return Err(PluginError::new("tangram.bad_outline").with("text", text));
+        };
+        let x: f64 = x
+            .trim()
+            .parse()
+            .map_err(|_| PluginError::new("tangram.bad_outline"))?;
+        let y: f64 = y
+            .trim()
+            .parse()
+            .map_err(|_| PluginError::new("tangram.bad_outline"))?;
+        points.push((x, y));
+    }
+    if points.len() < 3 {
+        return Err(PluginError::new("tangram.bad_outline").with("text", text));
+    }
+    Ok(points)
+}
+
+/// 解析 "kind,index,x,y,rot,flip"
+fn parse_placement(text: &str) -> PluginResult<Placement> {
+    let parts: Vec<&str> = text.split(',').map(str::trim).collect();
+    if parts.len() != 6 {
+        return Err(PluginError::new("tangram.bad_placement").with("text", text));
+    }
+    let rotation: f64 = parts[4]
+        .parse()
+        .map_err(|_| PluginError::new("tangram.bad_placement").with("text", text))?;
+    let flipped: bool = match parts[5] {
+        "0" => false,
+        "1" => true,
+        _ => return Err(PluginError::new("tangram.bad_placement").with("text", text)),
+    };
+    Ok(Placement {
+        kind: parts[0].to_owned(),
+        index: parts[1]
+            .parse()
+            .map_err(|_| PluginError::new("tangram.bad_placement").with("text", text))?,
+        x: parts[2]
+            .parse()
+            .map_err(|_| PluginError::new("tangram.bad_placement").with("text", text))?,
+        y: parts[3]
+            .parse()
+            .map_err(|_| PluginError::new("tangram.bad_placement").with("text", text))?,
+        rotation,
+        flipped,
+    })
+}
+
 pub fn validate(args: ValidateArgs) -> PluginResult<ValidateOutput> {
     let catalog = pieces();
+    let outline = parse_outline(&args.outline)?;
+    let placements: Vec<Placement> = args
+        .placements
+        .iter()
+        .map(|text| parse_placement(text))
+        .collect::<PluginResult<Vec<_>>>()?;
     let mut issues: Vec<String> = Vec::new();
-    if args.placements.len() != 7 {
-        return Err(PluginError::new("tangram.wrong_piece_count")
-            .with("count", args.placements.len() as u64));
+    if placements.len() != 7 {
+        return Err(
+            PluginError::new("tangram.wrong_piece_count").with("count", placements.len() as u64)
+        );
     }
     let mut used_area = 0.0f64;
     let mut transformed: Vec<Vec<(f64, f64)>> = Vec::new();
-    for placement in &args.placements {
+    for placement in &placements {
         let Some(piece) = catalog
             .iter()
             .find(|p| p.kind == placement.kind && p.index == placement.index)
@@ -248,7 +308,7 @@ pub fn validate(args: ValidateArgs) -> PluginResult<ValidateOutput> {
         transformed.push(transform(piece, placement));
     }
     // 面积必须等于轮廓面积
-    let outline_area = polygon_area(&args.outline);
+    let outline_area = polygon_area(&outline);
     if (used_area - outline_area).abs() > 0.01 {
         issues.push(format!("area_mismatch:{used_area:.2}vs{outline_area:.2}"));
         return Ok(ValidateOutput {
@@ -259,9 +319,10 @@ pub fn validate(args: ValidateArgs) -> PluginResult<ValidateOutput> {
     }
     // 每块都必须在轮廓内（顶点在外且不在轮廓边界上才算越界）
     for (index, polygon) in transformed.iter().enumerate() {
-        if polygon.iter().any(|(x, y)| {
-            !point_in_polygon(*x, *y, &args.outline) && !on_boundary(*x, *y, &args.outline)
-        }) {
+        if polygon
+            .iter()
+            .any(|(x, y)| !point_in_polygon(*x, *y, &outline) && !on_boundary(*x, *y, &outline))
+        {
             issues.push(format!("outside:{index}"));
         }
     }

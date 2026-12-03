@@ -1,0 +1,32 @@
+{
+  "name": "Avro Inspector",
+  "description": "Offline inspection of Avro OCF headers and .avsc schemas: container metadata, schema type tree and codec notes.",
+  "api": {
+    "inspect": {
+      "summary": "Inspect an Avro OCF header or avsc schema offline",
+      "path": "File path (.avro or .avsc)"
+    }
+  },
+  "errors": {
+    "avro.bad_schema": "Schema is not valid JSON",
+    "avro.read_failed": "Failed to read the file",
+    "avro.too_large": "File exceeds 8MB",
+    "avro.bad_magic": "Not an Avro OCF file",
+    "avro.bad_header": "Corrupted OCF header"
+  },
+  "ui": {
+    "path": "File path",
+    "inspect": "Inspect",
+    "format": "Format",
+    "avsc": "AVSC schema",
+    "ocf": "OCF container",
+    "version": "Version",
+    "codec": "Codec",
+    "metadata": "Metadata",
+    "blocks": "{{count}} blocks",
+    "sync": "Sync marker",
+    "schemaType": "Type",
+    "fields": "Fields",
+    "validJson": "Valid JSON"
+  }
+}

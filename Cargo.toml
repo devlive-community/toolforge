@@ -68,6 +68,11 @@ opt-level = "s"
 panic = "abort"
 strip = true
 
+[profile.dev]
+# Keep source locations in backtraces without retaining full debug information.
+debug = "line-tables-only"
+incremental = false
+
 # 模型推理与图像编解码是热点：开发构建也要优化，发布构建不按体积优化这些 crate
 [profile.dev.package.tract-core]
 opt-level = 3

@@ -1,0 +1,57 @@
+{
+  "name": "汉字拼音互转",
+  "description": "汉字与拼音互转：常用字带调/数字/无声调三种格式输出，多音字展开全部读音，拼音查同音字，中文转变量名。字典为精选常用字样例（约 260 字），完整 Unihan 读音表为扩充项。",
+  "api": {
+    "to_pinyin": {
+      "summary": "汉字转拼音",
+      "text": "中文文本",
+      "format": "输出格式（tone 带调符号 / number 数字 / plain 无声调）",
+      "polyphonic": "多音字展开全部读音"
+    },
+    "from_pinyin": {
+      "summary": "拼音查同音字",
+      "pinyin": "拼音音节（无声调匹配全部声调，带数字精确匹配）",
+      "limit": "上限（默认 30）"
+    },
+    "variable": {
+      "summary": "中文转变量名",
+      "text": "中文短语",
+      "style": "命名风格（camel / pascal / snake / kebab / upperSnake）",
+      "prefix": "可选前缀"
+    }
+  },
+  "style": {
+    "camel": "camelCase",
+    "pascal": "PascalCase",
+    "snake": "snake_case",
+    "kebab": "kebab-case",
+    "upperSnake": "UPPER_SNAKE_CASE"
+  },
+  "errors": {
+    "pinyin.empty_text": "文本为空",
+    "pinyin.too_long": "文本超过 2000 字",
+    "pinyin.bad_format": "格式必须是 tone / number / plain",
+    "pinyin.empty_query": "拼音为空",
+    "pinyin.query_too_long": "拼音超过 10 字符",
+    "pinyin.empty_variable": "没有可转换的内容",
+    "pinyin.variable_too_long": "变量名超过 64 字符",
+    "pinyin.bad_style": "未知命名风格"
+  },
+  "ui": {
+    "tabTo": "转拼音",
+    "tabFrom": "查同音字",
+    "tabVariable": "变量名",
+    "text": "中文文本",
+    "format": "格式",
+    "tone": "带调符号",
+    "number": "数字",
+    "plain": "无声调",
+    "polyphonic": "多音字展开",
+    "pinyin": "拼音",
+    "variable": "变量名",
+    "style": "风格",
+    "prefix": "前缀",
+    "copy": "复制",
+    "corpusNote": "字典为精选常用字样例（{{count}} 字），字典外字原样保留"
+  }
+}

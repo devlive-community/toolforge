@@ -45,5 +45,52 @@ fn every_operation_reports_seed_usage() {
 fn declared_interfaces_match_backend_args() {
     let checked =
         tf_plugin_api::interface::check_declared_interfaces(&RandomTool::default()).unwrap();
-    assert_eq!(checked, 5);
+    assert_eq!(checked, 6);
+}
+
+#[test]
+fn wheel_excludes_previous_winners_and_draws() {
+    let tool = RandomTool::default();
+    let out = tool
+        .call(
+            "wheel",
+            json!({"items": "张三\n李四\n王五\n赵六", "count": 2, "prize": "一等奖"}),
+        )
+        .unwrap();
+    let winners: Vec<&str> = out["winners"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|w| w.as_str().unwrap())
+        .collect();
+    assert_eq!(winners.len(), 2);
+    assert_eq!(out["prize"], "一等奖");
+    assert_eq!(out["total"], 4);
+    assert!(out["svg"].as_str().unwrap().starts_with("<svg"));
+
+    // 第二轮剔除已中奖者
+    let out = tool
+        .call(
+            "wheel",
+            json!({"items": "张三\n李四\n王五\n赵六", "count": 1, "exclude": winners}),
+        )
+        .unwrap();
+    let winners2: Vec<&str> = out["winners"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|w| w.as_str().unwrap())
+        .collect();
+    for previous in &winners {
+        assert!(!winners2.contains(previous));
+    }
+    assert_eq!(out["total"], 4 - winners.len() as u64);
+
+    // 全部抽完后不足额报错
+    assert!(tool
+        .call(
+            "wheel",
+            json!({"items": "张三\n李四\n王五\n赵六", "count": 3, "exclude": [winners[0], winners2[0]]})
+        )
+        .is_err());
 }

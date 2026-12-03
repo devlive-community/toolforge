@@ -1,0 +1,40 @@
+{
+  "name": "ICU 消息语法检查",
+  "description": "ICU MessageFormat 语法检查：括号/引号转义、重复分支、缺 other 与参数提取。",
+  "api": {
+    "check": {
+      "summary": "检查 ICU MessageFormat 语法",
+      "message": "ICU 消息文本"
+    },
+    "preview": {
+      "summary": "按样例参数试算 ICU 消息的分支渲染",
+      "message": "ICU 消息文本",
+      "sample": "样例参数（name=value，数字参与 plural 匹配）"
+    }
+  },
+  "rules": {
+    "unbalanced_brace": "花括号不配对",
+    "unclosed_quote": "引号未闭合",
+    "duplicate_branch": "重复分支",
+    "missing_other": "缺少 other 分支"
+  },
+  "errors": {
+    "icu.empty_message": "消息为空",
+    "icu.too_large": "消息超过 1MB"
+  },
+  "ui": {
+    "input": "ICU 消息",
+    "valid": "语法正确",
+    "invalid": "发现 {{count}} 个问题",
+    "args": "参数",
+    "branches": "分支",
+    "unsupported": "未支持特性",
+    "position": "位置",
+    "previewTitle": "分支试算",
+    "sample": "样例参数（每行 name=value）",
+    "output": "渲染结果",
+    "used": "走过的分支",
+    "missing": "缺少参数",
+    "addSample": "加参数"
+  }
+}

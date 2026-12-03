@@ -1,0 +1,31 @@
+{
+  "name": "URL Rewrite Generator",
+  "description": "Map dynamic URLs to SEO-friendly static forms and generate rewrite rules for Nginx / Apache .htaccess / IIS web.config, with multi-params, digit segments {name:d} and optional segments {?name}, plus dynamic-to-static 301s.",
+  "api": {
+    "generate": {
+      "summary": "Generate rewrite rules from mapping patterns",
+      "rules": "Mapping rules (one per line: dynamic|static, placeholders {name} / {name:d} / {?name})",
+      "namePrefix": "IIS rule name prefix (default rule)"
+    }
+  },
+  "errors": {
+    "rewrite.empty_rules": "Rule list is empty",
+    "rewrite.too_many": "More than 100 rules",
+    "rewrite.bad_rule": "Rule format must be dynamicURL|staticURL",
+    "rewrite.empty_pattern": "Pattern is empty",
+    "rewrite.empty_placeholder": "Placeholder is empty",
+    "rewrite.unknown_param": "Query parameter has no matching placeholder in the static form"
+  },
+  "ui": {
+    "rules": "Mapping rules (one dynamic|static per line)",
+    "hint": "Example: /product.php?id={id:d}|/product/{id}",
+    "generate": "Generate",
+    "nginx": "Nginx",
+    "apache": "Apache .htaccess",
+    "iis": "IIS web.config",
+    "copy": "Copy",
+    "empty": "Enter rules and press Generate",
+    "saved": "Saved",
+    "download": "Download"
+  }
+}

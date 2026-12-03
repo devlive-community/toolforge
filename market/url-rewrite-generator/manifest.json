@@ -1,0 +1,58 @@
+{
+  "id": "org.devlive.toolforge.url-rewrite-generator",
+  "version": "0.1.0",
+  "name": "i18n:name",
+  "description": "i18n:description",
+  "category": "dev",
+  "keywords": [
+    "rewrite",
+    "seo",
+    "伪静态",
+    "重定向",
+    "nginx"
+  ],
+  "accent": "emerald",
+  "locales": [
+    "zh-CN",
+    "en-US"
+  ],
+  "minAppVersion": "0.2.0",
+  "permissions": [],
+  "functions": {
+    "generate": {
+      "history": true,
+      "interface": {
+        "expose": [
+          "cli",
+          "agent"
+        ],
+        "summary": "i18n:api.generate.summary",
+        "effect": "read",
+        "params": {
+          "type": "object",
+          "required": [
+            "rules"
+          ],
+          "properties": {
+            "rules": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "i18n:api.generate.rules"
+            },
+            "namePrefix": {
+              "type": "string",
+              "description": "i18n:api.generate.namePrefix",
+              "default": "rule"
+            }
+          }
+        },
+        "examples": [
+          "printf '/product.php?id={id:d}|/product/{id}\\n' | tfp-url-rewrite-generator generate"
+        ]
+      }
+    }
+  },
+  "sensitive": false
+}

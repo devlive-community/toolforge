@@ -50,12 +50,15 @@
               "x-positional": 1
             },
             "given": {
-              "type": "object",
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
               "description": "i18n:api.solve.given",
-              "default": {
-                "m": 2,
-                "a": 3
-              }
+              "default": [
+                "m:2",
+                "a:3"
+              ]
             }
           }
         },

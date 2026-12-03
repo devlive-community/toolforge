@@ -45,12 +45,40 @@ impl ToolPlugin for SymmetryDrawing {
 
 tf_plugin_guest::export_plugin!(SymmetryDrawing);
 
-/// 一条笔画：折线点 + 该笔画自己的对称配置
-#[derive(Deserialize)]
+/// 一条笔画：点序列 + 该笔画自己的对称配置。
+/// JSON 输入既可以是对象，也可以是纯点序列字符串 "x0,y0 x1,y1 …"（其余字段取默认）
+impl<'de> Deserialize<'de> for Stroke {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        let value = Value::deserialize(deserializer)?;
+        match value {
+            // 纯字符串 = 点序列，其余字段取默认
+            Value::String(points) => Ok(Stroke {
+                points,
+                color: None,
+                width: None,
+                opacity: None,
+                mode: None,
+                folds: None,
+                center: None,
+            }),
+            Value::Object(_) => {
+                serde_json::from_value(value).map_err(|e| serde::de::Error::custom(e.to_string()))
+            }
+            _ => Err(serde::de::Error::custom(
+                "stroke must be a string or object",
+            )),
+        }
+    }
+}
+
+#[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Stroke {
-    /// 点序列 [x0, y0, x1, y1, ...]
-    pub points: Vec<f64>,
+    /// 点序列（"x0,y0 x1,y1 …"，相对画布像素）
+    pub points: String,
     #[serde(default)]
     pub color: Option<String>,
     #[serde(default)]
@@ -63,9 +91,9 @@ pub struct Stroke {
     /// 旋转对称份数（rotate 模式 2–16）
     #[serde(default)]
     pub folds: Option<usize>,
-    /// 对称中心
+    /// 对称中心 "cx,cy"
     #[serde(default)]
-    pub center: Option<(f64, f64)>,
+    pub center: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -77,6 +105,44 @@ pub struct ExportArgs {
     /// 背景色；transparent 时不输出背景
     #[serde(default)]
     pub background: Option<String>,
+}
+
+/// 解析 "x0,y0 x1,y1 …" 为点对列表
+fn parse_points(text: &str) -> PluginResult<Vec<(f64, f64)>> {
+    let mut points = Vec::new();
+    for pair in text.split(' ').filter(|p| !p.is_empty()) {
+        let Some((x, y)) = pair.split_once(',') else {
+            return Err(PluginError::new("symmetry.bad_stroke").with("text", text));
+        };
+        let x: f64 = x
+            .trim()
+            .parse()
+            .map_err(|_| PluginError::new("symmetry.bad_stroke"))?;
+        let y: f64 = y
+            .trim()
+            .parse()
+            .map_err(|_| PluginError::new("symmetry.bad_stroke"))?;
+        points.push((x, y));
+    }
+    if points.len() < 2 {
+        return Err(PluginError::new("symmetry.bad_stroke"));
+    }
+    Ok(points)
+}
+
+fn parse_center(text: &str) -> PluginResult<(f64, f64)> {
+    let Some((x, y)) = text.split_once(',') else {
+        return Err(PluginError::new("symmetry.bad_stroke").with("text", text));
+    };
+    let x: f64 = x
+        .trim()
+        .parse()
+        .map_err(|_| PluginError::new("symmetry.bad_stroke"))?;
+    let y: f64 = y
+        .trim()
+        .parse()
+        .map_err(|_| PluginError::new("symmetry.bad_stroke"))?;
+    Ok((x, y))
 }
 
 #[derive(Debug, Serialize)]
@@ -114,13 +180,7 @@ pub fn export_svg(args: &ExportArgs) -> PluginResult<String> {
         }
     }
     for stroke in &args.strokes {
-        let points = &stroke.points;
-        if points.len() < 4 || points.len() % 2 != 0 {
-            return Err(PluginError::new("symmetry.bad_stroke"));
-        }
-        if points.iter().any(|p| !p.is_finite()) {
-            return Err(PluginError::new("symmetry.bad_stroke"));
-        }
+        let points = parse_points(&stroke.points)?;
         let color = stroke.color.clone().unwrap_or_else(|| "#334155".into());
         validate_color(&color)?;
         let width = stroke.width.unwrap_or(3.0);
@@ -133,11 +193,12 @@ pub fn export_svg(args: &ExportArgs) -> PluginResult<String> {
         }
         let mode = stroke.mode.as_deref().unwrap_or("none");
         let folds = stroke.folds.unwrap_or(1);
-        let (cx, cy) = stroke
-            .center
-            .unwrap_or((args.width / 2.0, args.height / 2.0));
+        let (cx, cy) = match &stroke.center {
+            Some(text) => parse_center(text)?,
+            None => (args.width / 2.0, args.height / 2.0),
+        };
         // 生成所有对称副本的折线
-        let copies = copies(points, mode, folds, cx, cy)?;
+        let copies = copies(&points, mode, folds, cx, cy)?;
         for copy in &copies {
             let mut d = String::with_capacity(copy.len() * 8);
             for (index, (x, y)) in copy.iter().enumerate() {
@@ -158,13 +219,13 @@ pub fn export_svg(args: &ExportArgs) -> PluginResult<String> {
 
 /// 计算一条笔画的所有对称副本
 fn copies(
-    points: &[f64],
+    points: &[(f64, f64)],
     mode: &str,
     folds: usize,
     cx: f64,
     cy: f64,
 ) -> PluginResult<Vec<Vec<(f64, f64)>>> {
-    let source: Vec<(f64, f64)> = points.chunks(2).map(|c| (c[0], c[1])).collect();
+    let source: Vec<(f64, f64)> = points.to_vec();
     let mut out = Vec::new();
     match mode {
         "none" => out.push(source),

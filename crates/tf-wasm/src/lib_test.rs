@@ -40,6 +40,29 @@ fn load() -> WasmPlugin {
     WasmPlugin::load(Manifest::from_static(MANIFEST), fixture()).unwrap()
 }
 
+#[test]
+fn linear_memory_can_grow_past_its_reservation_within_the_guest_limit() {
+    let engine = engine();
+    let mut store = Store::new(
+        engine,
+        StoreLimitsBuilder::new().memory_size(MEMORY_LIMIT).build(),
+    );
+    store.limiter(|limits| limits);
+    let memory = wasmtime::Memory::new(&mut store, wasmtime::MemoryType::new(1, None)).unwrap();
+    memory.write(&mut store, 0, b"toolforge").unwrap();
+
+    let page_bytes = memory.page_size(&store);
+    memory
+        .grow(&mut store, MEMORY_RESERVATION / page_bytes)
+        .unwrap();
+    assert!(memory.data_size(&store) as u64 > MEMORY_RESERVATION);
+    assert_eq!(&memory.data(&store)[..9], b"toolforge");
+
+    let pages_over_limit = MEMORY_LIMIT as u64 / page_bytes + 1;
+    let pages_to_grow = pages_over_limit - memory.size(&store);
+    assert!(memory.grow(&mut store, pages_to_grow).is_err());
+}
+
 #[derive(Default)]
 struct Ctx {
     logs: Mutex<Vec<(String, Value)>>,
@@ -399,12 +422,16 @@ fn file_scope_limits_reads_and_writes_to_granted_folders() {
     std::fs::remove_dir_all(root).unwrap();
 }
 
-/// 编译缓存：第一次写入缓存文件，第二次直接反序列化；缓存损坏时自动重编译
+/// 编译缓存：正常加载、旧引擎配置和文件损坏恢复。
+/// 恢复用例使用独立缓存路径——反序列化会 mmap 缓存文件，覆盖已映射文件在
+/// Windows 报共享冲突、在 Linux 触发 SIGBUS。
 #[test]
 fn compile_cache_roundtrip_and_recovery() {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../target/tf-wasm-cache-test");
     std::fs::create_dir_all(&root).unwrap();
     let cache = root.join("plugin.compiled");
+    let corrupt = root.join("plugin-corrupt.compiled");
+    let old_cache = root.join("plugin-old.compiled");
 
     let manifest = Manifest::from_static(MANIFEST);
     let wasm = fixture();
@@ -419,14 +446,32 @@ fn compile_cache_roundtrip_and_recovery() {
         json!(42)
     );
 
-    // 缓存损坏：回退重新编译并重写缓存
-    std::fs::write(&cache, b"not a compiled artifact").unwrap();
-    let plugin = WasmPlugin::load_cached(manifest, wasm, Some(&cache)).unwrap();
+    let mut old_config = Config::new();
+    old_config.wasm_component_model(true);
+    old_config.epoch_interruption(true);
+    old_config.parallel_compilation(false);
+    let old_engine = Engine::new(&old_config).unwrap();
+    let old_bytes = Component::new(&old_engine, wasm)
+        .unwrap()
+        .serialize()
+        .unwrap();
+    std::fs::write(&old_cache, &old_bytes).unwrap();
+    let plugin = WasmPlugin::load_cached(manifest.clone(), wasm, Some(&old_cache)).unwrap();
+    assert_eq!(
+        plugin.call("sum", json!({"values": [21, 21]})).unwrap(),
+        json!(42)
+    );
+    assert_ne!(std::fs::read(&old_cache).unwrap(), old_bytes);
+    assert!(cached_component(engine(), &old_cache).is_some());
+
+    // 缓存损坏（独立文件）：回退重新编译并重写缓存
+    std::fs::write(&corrupt, b"not a compiled artifact").unwrap();
+    let plugin = WasmPlugin::load_cached(manifest, wasm, Some(&corrupt)).unwrap();
     assert_eq!(
         plugin.call("sum", json!({"values": [1, 2, 39]})).unwrap(),
         json!(42)
     );
-    assert_ne!(std::fs::read(&cache).unwrap(), b"not a compiled artifact");
+    assert_ne!(std::fs::read(&corrupt).unwrap(), b"not a compiled artifact");
 
-    std::fs::remove_dir_all(root).unwrap();
+    // 首个缓存文件仍被映射，不在此处删除（临时目录由系统清理）
 }
