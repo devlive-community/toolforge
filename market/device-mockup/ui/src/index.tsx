@@ -67,16 +67,17 @@ export default function DeviceMockup() {
     }
   }
 
-  const download = () => {
+  // WebView 不支持 <a download>：通过系统保存对话框选择路径后写入
+  const download = async () => {
     if (!out) return
-    const blob = new Blob([out.svg], { type: 'image/svg+xml' })
-    const url = URL.createObjectURL(blob)
-    const anchor = document.createElement('a')
-    anchor.href = url
-    anchor.download = `mockup-${out.template}.svg`
-    anchor.click()
-    URL.revokeObjectURL(url)
-    toast.success(t('ui.saved'))
+    try {
+      const target = await host.dialog.saveFile(`mockup-${out.template}.svg`, [{ name: 'SVG', extensions: ['svg'] }])
+      if (!target) return
+      await host.fs.writeText(target, out.svg)
+      toast.success(t('ui.saved'))
+    } catch (caught) {
+      toast.error(errorMessage(caught))
+    }
   }
 
   const active = templates?.find((item) => item.id === template)
@@ -148,7 +149,7 @@ export default function DeviceMockup() {
           <>
             <div className="flex gap-2">
               <CopyButton text={out.svg} label={t('ui.copySvg')} />
-              <Button size="sm" variant="secondary" onClick={download}>
+              <Button size="sm" variant="secondary" onClick={() => void download()}>
                 {t('ui.download')}
               </Button>
             </div>

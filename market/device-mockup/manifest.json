@@ -1,6 +1,6 @@
 {
   "id": "org.devlive.toolforge.device-mockup",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "name": "i18n:name",
   "description": "i18n:description",
   "category": "image",
@@ -17,7 +17,7 @@
     "en-US"
   ],
   "minAppVersion": "0.2.0",
-  "permissions": [],
+  "permissions": ["fs:user-selected"],
   "functions": {
     "templates": {
       "history": false,
