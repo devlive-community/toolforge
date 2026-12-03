@@ -270,6 +270,7 @@
         "hidden": "Hidden {{count}}"
       },
       "markSeen": "Mark all as seen",
+      "selectRemovable": "Select removable ({{count}})",
       "empty": "No tools match",
       "version": "v{{version}}",
       "builtin": "Built-in",

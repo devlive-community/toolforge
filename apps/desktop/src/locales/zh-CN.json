@@ -268,6 +268,7 @@
         "hidden": "已隐藏 {{count}}"
       },
       "markSeen": "全部标为已读",
+      "selectRemovable": "全选可卸载（{{count}}）",
       "empty": "没有符合条件的工具",
       "version": "v{{version}}",
       "builtin": "内置",
