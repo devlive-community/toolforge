@@ -26,16 +26,22 @@
     "zh-CN",
     "en-US"
   ],
+  "minAppVersion": "0.2.5",
   "permissions": [
     "network",
     "fs:user-selected",
     "clipboard:write"
   ],
   "functions": {
-    "addresses": {},
-    "free_port": {},
+    "addresses": {
+      "interface": false
+    },
+    "free_port": {
+      "interface": false
+    },
     "serve": {
-      "task": true
+      "task": true,
+      "interface": false
     }
   },
   "sensitive": false
