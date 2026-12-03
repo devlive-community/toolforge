@@ -1,13 +1,13 @@
-//! Markdown 渲染：GFM 扩展（表格、任务列表、脚注、删除线、提示块）与 LaTeX 公式，
+//! Markdown 渲染：GFM 扩展（表格、任务列表、脚注、删除线、提示块）、LaTeX 公式与 Mermaid 图表，
 //! 原始 HTML 按文本显示，不安全的链接协议被移除；同时生成目录与统计信息。
 
 use std::collections::HashMap;
 
-use pulldown_cmark::{CowStr, Event, Options, Parser, Tag, TagEnd, html};
+use pulldown_cmark::{CodeBlockKind, CowStr, Event, Options, Parser, Tag, TagEnd, html};
 use serde::{Deserialize, Serialize};
 use tf_plugin_api::{PluginError, PluginResult};
 
-use crate::math;
+use crate::{math, mermaid};
 
 pub const MAX_SOURCE: usize = 5 * 1024 * 1024;
 
@@ -42,6 +42,8 @@ pub struct Stats {
     pub tasks_done: usize,
     /// `$…$` 与 `$$…$$` 公式数
     pub formulas: usize,
+    /// ```mermaid 图表数
+    pub diagrams: usize,
 }
 
 #[derive(Debug, Serialize)]
@@ -130,6 +132,50 @@ fn reading_minutes(words: usize, cjk: usize) -> u32 {
     ((words as f64 / 230.0 + cjk as f64 / 400.0).ceil() as u32).max(1)
 }
 
+/// 代码块语言是否为 mermaid（允许后面跟其他信息，如 ```mermaid title）
+fn is_mermaid(kind: &CodeBlockKind) -> bool {
+    matches!(kind, CodeBlockKind::Fenced(info) if info.split_whitespace().next() == Some("mermaid"))
+}
+
+/// 把 ```mermaid 代码块整体替换为渲染好的图表
+fn render_diagrams(events: &mut Vec<(Event, std::ops::Range<usize>)>, stats: &mut Stats) {
+    let mut index = 0;
+    while index < events.len() {
+        let Event::Start(Tag::CodeBlock(kind)) = &events[index].0 else {
+            index += 1;
+            continue;
+        };
+        if !is_mermaid(kind) {
+            index += 1;
+            continue;
+        }
+        let Some(end) = events[index..]
+            .iter()
+            .position(|(event, _)| matches!(event, Event::End(TagEnd::CodeBlock)))
+            .map(|offset| index + offset)
+        else {
+            break;
+        };
+        let source: String = events[index + 1..end]
+            .iter()
+            .filter_map(|(event, _)| match event {
+                Event::Text(text) => Some(text.as_ref()),
+                _ => None,
+            })
+            .collect();
+        // 图片替代文字用图表类型（源码第一行），不需要翻译
+        let label = format!(
+            "mermaid: {}",
+            source.lines().next().unwrap_or_default().trim()
+        );
+        let range = events[index].1.clone();
+        let html = mermaid::to_html(&source, &label);
+        events.splice(index..=end, [(Event::Html(html.into()), range)]);
+        stats.diagrams += 1;
+        index += 1;
+    }
+}
+
 pub fn render(args: Args) -> PluginResult<Rendered> {
     let source = args.source.as_str();
     if source.len() > MAX_SOURCE {
@@ -167,6 +213,8 @@ pub fn render(args: Args) -> PluginResult<Rendered> {
             _ => {}
         }
     }
+
+    render_diagrams(&mut events, &mut stats);
 
     for index in 0..events.len() {
         match &mut events[index].0 {

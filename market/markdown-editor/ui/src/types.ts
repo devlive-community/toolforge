@@ -16,6 +16,7 @@ export interface Stats {
   tasks: number
   tasksDone: number
   formulas: number
+  diagrams: number
 }
 
 export interface Rendered {

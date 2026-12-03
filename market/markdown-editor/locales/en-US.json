@@ -4,6 +4,7 @@
   "help": [
     "Supports GitHub Flavored Markdown: tables, task lists, footnotes, strikethrough and alerts such as > [!NOTE].",
     "LaTeX math: write $E=mc^2$ for inline math and $$ … $$ in its own paragraph for display math. It is converted to MathML locally, so exported HTML shows it offline.",
+    "Code blocks tagged mermaid render as diagrams: flowcharts, sequence, class, state, ER, pie and Gantt charts and more. They are drawn locally, so exported HTML works offline too.",
     "The preview is rendered in Rust. Raw HTML is shown as text and unsafe links are removed, so documents from anywhere are safe to open.",
     "Edit multiple files at once with tabs; changes can be auto-saved to disk on a configurable interval.",
     "Shortcuts: ⌘/Ctrl+S save, ⌘/Ctrl+B bold, ⌘/Ctrl+I italic, ⌘/Ctrl+K link. Drop a .md file onto the window to open it."
@@ -12,7 +13,7 @@
     "render": "Render Markdown",
     "export_html": "Export HTML"
   },
-  "sample": "# Welcome to the Markdown Editor\n\nType on the left and the preview updates as you write. Your draft is **saved automatically**.\n\n## Features\n\n- [x] GitHub Flavored Markdown\n- [x] Outline, word count and reading time\n- [ ] Export to a standalone HTML file\n\n| Shortcut | Action |\n| --- | --- |\n| ⌘/Ctrl + S | Save |\n| ⌘/Ctrl + B | Bold |\n\n> [!TIP]\n> Click a heading in the outline to jump to it.\n\n```rust\nfn main() {\n    println!(\"Hello, ToolForge!\");\n}\n```\n\n## Math\n\nInline $E = mc^2$, and on its own line:\n\n$$\n\\int_0^1 x^2\\,dx = \\frac{1}{3}\n$$\n",
+  "sample": "# Welcome to the Markdown Editor\n\nType on the left and the preview updates as you write. Your draft is **saved automatically**.\n\n## Features\n\n- [x] GitHub Flavored Markdown\n- [x] Outline, word count and reading time\n- [ ] Export to a standalone HTML file\n\n| Shortcut | Action |\n| --- | --- |\n| ⌘/Ctrl + S | Save |\n| ⌘/Ctrl + B | Bold |\n\n> [!TIP]\n> Click a heading in the outline to jump to it.\n\n```rust\nfn main() {\n    println!(\"Hello, ToolForge!\");\n}\n```\n\n## Math\n\nInline $E = mc^2$, and on its own line:\n\n$$\n\\int_0^1 x^2\\,dx = \\frac{1}{3}\n$$\n\n## Diagrams\n\n```mermaid\nflowchart LR\n  A[Write] --> B{Preview}\n  B -->|Happy| C[Export]\n  B -->|Edit| A\n```\n",
   "file": {
     "new": "New",
     "open": "Open",
@@ -83,6 +84,7 @@
     "lines": "{{count}} lines",
     "reading": "{{count}} min read",
     "formulas": "{{count}} formulas",
+    "diagrams": "{{count}} diagrams",
     "tasks": "{{done}}/{{total}} tasks",
     "cursor": "Ln {{line}}, Col {{column}}"
   },

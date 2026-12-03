@@ -2,6 +2,7 @@
 
 mod export;
 mod math;
+mod mermaid;
 mod render;
 mod styled;
 mod toc;

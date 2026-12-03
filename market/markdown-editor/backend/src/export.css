@@ -71,3 +71,8 @@ img { max-width: 100%; }
 .markdown-alert-caution { border-color: var(--caution); }
 .math { font-size: 1.05em; }
 .math-display { display: block; margin: 0 0 1em; padding: 0.25em 0; overflow-x: auto; }
+.mermaid { display: flex; justify-content: center; margin: 0 0 1em; padding: 12px; border: 1px solid var(--border); border-radius: 6px; background: #ffffff; }
+.mermaid img { max-width: 100%; }
+.mermaid-error { margin: 0 0 1em; padding: 12px; border: 1px solid var(--caution); border-radius: 6px; }
+.mermaid-error > p { margin: 0 0 0.5em; font-size: 0.875em; color: var(--caution); }
+.mermaid-error pre { margin: 0; }

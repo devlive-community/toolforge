@@ -153,3 +153,31 @@ fn raw_html_stays_text_next_to_math() {
     assert!(!out.html.contains("<img"));
     assert!(out.html.contains("<mo>&lt;</mo>"));
 }
+
+#[test]
+fn mermaid_blocks_become_diagrams() {
+    let out = render(Args {
+        source:
+            "# Flow\n\n```mermaid\nflowchart LR\n  A --> B\n```\n\n```rust\nfn main() {}\n```\n"
+                .to_owned(),
+    })
+    .unwrap();
+    assert!(
+        out.html
+            .contains("<figure class=\"mermaid\"><img alt=\"mermaid: flowchart LR\"")
+    );
+    assert!(out.html.contains("<code class=\"language-rust\">"));
+    assert!(!out.html.contains("language-mermaid"));
+    assert_eq!(out.stats.diagrams, 1);
+    assert_eq!(out.stats.code_blocks, 1);
+}
+
+#[test]
+fn broken_mermaid_keeps_its_source() {
+    let out = render(Args {
+        source: "```mermaid\nnot a diagram <b>\n```\n".to_owned(),
+    })
+    .unwrap();
+    assert!(out.html.contains("mermaid-error"));
+    assert!(out.html.contains("not a diagram &lt;b&gt;"));
+}
