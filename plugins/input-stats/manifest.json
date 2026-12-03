@@ -1,22 +1,24 @@
 {
   "id": "org.devlive.toolforge.input-stats",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "name": "i18n:name",
   "description": "i18n:description",
   "category": "system",
   "keywords": ["keyboard", "mouse", "heatmap", "keystrokes", "clicks", "usage", "statistics", "app usage", "键盘", "鼠标", "热力图", "按键", "点击", "统计", "输入", "敲键盘"],
   "accent": "orange",
   "locales": ["zh-CN", "en-US"],
+  "minAppVersion": "0.2.5",
   "permissions": ["input:listen"],
   "functions": {
-    "status": {},
-    "set_enabled": {},
-    "request_permission": {},
-    "summary": {},
-    "click_map": {},
-    "apps": {},
-    "set_excluded": {},
-    "clear": {}
+    "status": { "interface": false },
+    "set_enabled": { "interface": false },
+    "request_permission": { "interface": false },
+    "summary": { "interface": false },
+    "click_map": { "interface": false },
+    "apps": { "interface": false },
+    "set_excluded": { "interface": false },
+    "set_break_after": { "interface": false },
+    "clear": { "interface": false }
   },
   "sensitive": true,
   "service": true

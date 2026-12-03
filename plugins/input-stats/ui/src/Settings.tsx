@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Button, Modal, Panel, Switch } from '@toolforge/ui'
+import { Button, Modal, NumberInput, Panel, Switch } from '@toolforge/ui'
 import { usePlugin } from '@toolforge/plugin-ui-sdk'
 import { EyeOff, Lock, Settings2, ShieldCheck, Trash2, X } from 'lucide-react'
 import type { Status } from './types'
@@ -20,7 +20,7 @@ export function Settings({
   onBreakAfter: (minutes: number) => void
 }) {
   const { t } = usePlugin()
-  const [draft, setDraft] = useState(String(status.breakAfterMinutes))
+  const [draft, setDraft] = useState(status.breakAfterMinutes)
   const [confirm, setConfirm] = useState(false)
   const [clearing, setClearing] = useState(false)
 
@@ -49,21 +49,21 @@ export function Settings({
             )}
           </div>
           <div className="flex shrink-0 items-center gap-1.5">
-            <input
-              type="number"
+            <NumberInput
+              size="sm"
               min={0}
               max={180}
               value={draft}
-              onChange={(event) => setDraft(event.target.value)}
+              onValueChange={setDraft}
               disabled={status.shouldBreak}
-              className="w-16 rounded-control border border-border bg-surface px-2 py-1 text-xs text-fg outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="w-20"
               aria-label={t('settings.break')}
             />
             <Button
               size="sm"
               variant="secondary"
-              onClick={() => onBreakAfter(Number(draft) || 0)}
-              disabled={status.shouldBreak || Number(draft) === status.breakAfterMinutes}
+              onClick={() => onBreakAfter(draft)}
+              disabled={status.shouldBreak || draft === status.breakAfterMinutes}
             >
               {t('settings.breakSave')}
             </Button>
