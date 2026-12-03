@@ -9,6 +9,7 @@ ToolForge 里的每个工具都是插件，包括随应用内置的工具。本�
 - **manifest.json**：插件的身份、权限、函数和接口声明。
 - **Rust 后端**：编译为 `wasm32-wasip2` 组件，在 wasmtime 沙箱中运行。**所有数据处理都在这里完成**。
 - **React 界面**：只负责输入和展示，不做数据处理。
+- **icon.svg**：24×24 的线性图标，使用 `stroke="currentColor"`、不带底色和固定颜色；底色由 `accent` 决定，`cargo xtask check rules` 会检查。
 - **locales**：中英文文案。界面、错误信息和接口说明都从这里取。
 
 ```text

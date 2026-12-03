@@ -126,3 +126,15 @@ fn desktop_and_ui_know_every_accent() {
         );
     }
 }
+
+#[test]
+fn icons_are_24px_current_color_line_icons() {
+    let icon = "market/demo/icon.svg";
+    let good =
+        r#"<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 4h16"/></svg>"#;
+    assert!(check_icon(icon, good).is_none());
+    let tile = r##"<svg viewBox="0 0 64 64"><rect fill="#2563eb"/></svg>"##;
+    assert!(check_icon(icon, tile).is_some());
+    let colored = r##"<svg viewBox="0 0 24 24" stroke="currentColor"><path fill="#fff"/></svg>"##;
+    assert!(check_icon(icon, colored).is_some());
+}

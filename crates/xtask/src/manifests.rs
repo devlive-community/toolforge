@@ -98,6 +98,25 @@ pub fn check_accent(relative: &str, manifest: &Value) -> Option<Violation> {
     })
 }
 
+/// 插件图标必须是 24×24、currentColor 描边的线性图标：界面把它画在 accent 底色上，
+/// 官网用作蒙版；自带底色或固定颜色的图标会在两处都显示错误
+pub fn check_icon(relative: &str, svg: &str) -> Option<Violation> {
+    let problem = if !svg.contains(r#"viewBox="0 0 24 24""#) {
+        "icon must use viewBox=\"0 0 24 24\""
+    } else if !svg.contains(r#"stroke="currentColor""#) {
+        "icon must draw with stroke=\"currentColor\""
+    } else if svg.contains("fill=\"#") || svg.contains("stroke=\"#") || svg.contains("rgb(") {
+        "icon must not hard-code colors; the tile supplies the background"
+    } else {
+        return None;
+    };
+    Some(Violation {
+        rule: "plugin-icon",
+        message: problem.to_owned(),
+        location: format!("{relative}:1"),
+    })
+}
+
 /// 在线插件后端调用宿主能力所需的权限：(权限, 匹配调用的正则)。
 /// 宿主只按 manifest 声明放行，漏写时每次调用都会被拒绝
 const CAPABILITIES: &[(&str, &str)] = &[
@@ -229,6 +248,10 @@ pub fn scan(root: &Path) -> Vec<Violation> {
             };
             violations.extend(check(&relative, &manifest, baseline));
             violations.extend(check_accent(&relative, &manifest));
+            let icon = format!("{base}/{slug}/icon.svg");
+            if let Ok(svg) = std::fs::read_to_string(root.join(&icon)) {
+                violations.extend(check_icon(&icon, &svg));
+            }
             let slug_path = format!("{base}/{slug}");
             // 内置插件是原生代码、不经过 WASM 权限检查，只有在线插件需要声明
             if *base == "market" {

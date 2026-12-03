@@ -9,6 +9,7 @@ A plugin has four parts and ships as an ed25519-signed `.tfp` file:
 - **manifest.json**: identity, permissions, functions and interface declarations.
 - **Rust backend**: compiled to a `wasm32-wasip2` component and run in the wasmtime sandbox. **All data processing happens here.**
 - **React user interface**: input and display only, no data processing.
+- **icon.svg**: a 24×24 line icon drawn with `stroke="currentColor"`, without its own background or fixed colors; the tile color comes from `accent`, and `cargo xtask check rules` checks it.
 - **locales**: Chinese and English text for the interface, error messages and interface docs.
 
 ```text
