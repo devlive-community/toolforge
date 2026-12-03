@@ -6,6 +6,7 @@ import {
   Code,
   Ellipsis,
   FileDown,
+  ImageDown,
   FilePlus,
   FileText,
   FolderOpen,
@@ -26,6 +27,7 @@ import {
   TextQuote,
   X,
 } from 'lucide-react'
+import { LongImageDialog } from './LongImageDialog'
 import type { AutoSaveMode, Draft, EditorStore, Heading as OutlineHeading, Rendered, ViewMode } from './types'
 import { AUTO_SAVE_MS } from './types'
 
@@ -92,6 +94,7 @@ export function MarkdownEditor() {
   const [cursor, setCursor] = useState({ line: 1, column: 1 })
   const [pendingClose, setPendingClose] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
+  const [longImageOpen, setLongImageOpen] = useState(false)
   /** 最近一次生成的目录（含锚点校验结果），随下次生成刷新 */
   const [tocOut, setTocOut] = useState<TocOut | null>(null)
 
@@ -338,6 +341,7 @@ export function MarkdownEditor() {
           items={[
             { key: 'saveAs', label: t('file.saveAs'), icon: <Save />, onSelect: saveAs },
             { key: 'export', label: t('file.export'), icon: <FileDown />, onSelect: exportHtml },
+            { key: 'longImage', label: t('longImage.menu'), icon: <ImageDown />, disabled: !draft.text.trim(), onSelect: () => setLongImageOpen(true) },
             { key: 'styled', label: t('styled.copy'), icon: <FileDown />, onSelect: copyStyled },
             { key: 'copy', label: t('file.copyHtml'), icon: <Code />, disabled: !result, onSelect: () => result && copy(result.html) },
             ...(draft.path
@@ -586,6 +590,13 @@ export function MarkdownEditor() {
             </Button>
           </>
         }
+      />
+      <LongImageDialog
+        open={longImageOpen}
+        onOpenChange={setLongImageOpen}
+        source={draft.text}
+        title={draft.path ? stem(draft.path) : undefined}
+        fileName={draft.path ? stem(draft.path) : (result?.title ?? t('file.untitled'))}
       />
     </div>
   )
