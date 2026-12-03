@@ -3,14 +3,27 @@ import { Wrench } from 'lucide-react'
 import type { Manifest } from '@toolforge/plugin-ui-sdk'
 import { pluginIcon } from './modules'
 
-/** manifest.accent → 图标底色工具类；与索引条目（MarketOnline）共用同一套颜色规则 */
+/** manifest.accent → 图标底色工具类；与索引条目（MarketOnline）共用同一套颜色规则。
+ *  取值须与 xtask 的 ACCENTS、ui tokens.css 的 tile-* 保持一致 */
 export const accentTiles: Record<string, string> = {
   violet: 'tile-violet',
+  purple: 'tile-purple',
+  indigo: 'tile-indigo',
   blue: 'tile-blue',
-  green: 'tile-green',
-  orange: 'tile-orange',
-  pink: 'tile-pink',
+  sky: 'tile-sky',
   cyan: 'tile-cyan',
+  teal: 'tile-teal',
+  emerald: 'tile-emerald',
+  green: 'tile-green',
+  lime: 'tile-lime',
+  yellow: 'tile-yellow',
+  amber: 'tile-amber',
+  orange: 'tile-orange',
+  red: 'tile-red',
+  rose: 'tile-rose',
+  pink: 'tile-pink',
+  brown: 'tile-brown',
+  gray: 'tile-gray',
 } as const
 
 /** 插件图标：内置插件图标为随包分发的 SVG（使用 currentColor） */

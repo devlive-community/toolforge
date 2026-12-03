@@ -56,6 +56,7 @@ market/my-tool/
 | `version` | Bump once per release; several changes in one release cycle share one bump |
 | `name` / `description` | Written as `i18n:key`; the real text lives in the locales |
 | `category` | One of `dev`, `text`, `encode`, `convert`, `image`, `network`, `system`, `calc`, `life`, `other` |
+| `accent` | Icon tile color, one of `violet`, `purple`, `indigo`, `blue`, `sky`, `cyan`, `teal`, `emerald`, `green`, `lime`, `yellow`, `amber`, `orange`, `red`, `rose`, `pink`, `brown`, `gray`; defaults to `green` and is checked by `cargo xtask check rules` |
 | `minAppVersion` | The lowest app version the plugin needs; required for new and changed plugins |
 | `permissions` | Capabilities the plugin code needs, enforced by the host (see below) |
 | `functions` | Functions the backend provides; `task: true` marks long-running tasks, `history: true` records successful calls in history |

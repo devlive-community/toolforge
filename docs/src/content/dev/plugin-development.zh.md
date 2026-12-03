@@ -56,6 +56,7 @@ market/my-tool/
 | `version` | 每次发布递增一次；同一个发布周期内多次修改共用一次递增 |
 | `name` / `description` | 写成 `i18n:键名`，真实文案在 locales 中 |
 | `category` | `dev`、`text`、`encode`、`convert`、`image`、`network`、`system`、`calc`、`life`、`other` 之一 |
+| `accent` | 图标底色，`violet`、`purple`、`indigo`、`blue`、`sky`、`cyan`、`teal`、`emerald`、`green`、`lime`、`yellow`、`amber`、`orange`、`red`、`rose`、`pink`、`brown`、`gray` 之一，不写时为 `green`；`cargo xtask check rules` 会检查 |
 | `minAppVersion` | 插件需要的最低应用版本，新插件和修改过的插件必须填写 |
 | `permissions` | 插件代码需要的能力，由宿主强制检查，见下文 |
 | `functions` | 后端提供的函数；`task: true` 表示耗时任务，`history: true` 表示调用成功后记入历史 |

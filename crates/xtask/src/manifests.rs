@@ -78,6 +78,26 @@ pub fn require_interfaces(slug_path: &str, manifest: &Value, baseline: Baseline<
             .any(|(path, allowed)| *path == slug_path && version == Some(*allowed))
 }
 
+/// manifest.accent 可用的图标底色；与 ui tokens.css 的 tile-*、桌面端 accentTiles 一一对应，
+/// 未知取值在界面上会回退成绿色
+pub const ACCENTS: &[&str] = &[
+    "violet", "purple", "indigo", "blue", "sky", "cyan", "teal", "emerald", "green", "lime",
+    "yellow", "amber", "orange", "red", "rose", "pink", "brown", "gray",
+];
+
+/// accent 不在可用颜色中
+pub fn check_accent(relative: &str, manifest: &Value) -> Option<Violation> {
+    let accent = manifest.get("accent")?.as_str().unwrap_or_default();
+    (!ACCENTS.contains(&accent)).then(|| Violation {
+        rule: "plugin-accent",
+        message: format!(
+            "accent `{accent}` has no tile color; use one of: {}",
+            ACCENTS.join(", ")
+        ),
+        location: format!("{relative}:1"),
+    })
+}
+
 /// 在线插件后端调用宿主能力所需的权限：(权限, 匹配调用的正则)。
 /// 宿主只按 manifest 声明放行，漏写时每次调用都会被拒绝
 const CAPABILITIES: &[(&str, &str)] = &[
@@ -208,6 +228,7 @@ pub fn scan(root: &Path) -> Vec<Violation> {
                 (Some(_), None) => Baseline::Missing,
             };
             violations.extend(check(&relative, &manifest, baseline));
+            violations.extend(check_accent(&relative, &manifest));
             let slug_path = format!("{base}/{slug}");
             // 内置插件是原生代码、不经过 WASM 权限检查，只有在线插件需要声明
             if *base == "market" {
