@@ -237,6 +237,35 @@ pub async fn fs_read_text(path: String) -> AppResult<String> {
     .map_err(|e| AppError::new("fs.io").with("detail", e.to_string()))?
 }
 
+/// 解码要写入剪贴板的 PNG；损坏或不是 PNG 时返回可翻译的错误码
+pub fn png_image(bytes: &[u8]) -> AppResult<tauri::image::Image<'static>> {
+    tauri::image::Image::from_bytes(bytes)
+        .map(|image| image.to_owned())
+        .map_err(|e| AppError::new("clipboard.bad_image").with("detail", e.to_string()))
+}
+
+/// 把 PNG 图片写入剪贴板（插件导出长图等）。请求体直接是 PNG 字节：
+/// 几 MB 的图片若作为 JSON 数组参数传递，序列化本身就要数秒
+#[tauri::command]
+pub async fn clipboard_write_png(
+    app: tauri::AppHandle,
+    request: tauri::ipc::Request<'_>,
+) -> AppResult<()> {
+    use tauri_plugin_clipboard_manager::ClipboardExt;
+    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
+        return Err(AppError::new("clipboard.bad_image").with("detail", "expected raw PNG bytes"));
+    };
+    let bytes = bytes.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let image = png_image(&bytes)?;
+        app.clipboard()
+            .write_image(&image)
+            .map_err(|e| AppError::new("clipboard.write_failed").with("detail", e.to_string()))
+    })
+    .await
+    .map_err(|e| AppError::new("clipboard.write_failed").with("detail", e.to_string()))?
+}
+
 /// 写入用户通过保存对话框选择的文件
 #[tauri::command]
 pub async fn fs_write_text(path: String, text: String) -> AppResult<()> {
@@ -244,3 +273,7 @@ pub async fn fs_write_text(path: String, text: String) -> AppResult<()> {
         .await
         .map_err(|e| AppError::new("fs.io").with("detail", e.to_string()))?
 }
+
+#[cfg(test)]
+#[path = "commands_test.rs"]
+mod tests;

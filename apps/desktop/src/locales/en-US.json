@@ -467,6 +467,8 @@
       "plugin.crashed": "The plugin crashed",
       "state.invalid_key": "Invalid storage key: {{key}}",
       "state.too_large": "The data is too large to save (over {{limit}})",
+      "clipboard.bad_image": "Cannot read the image: {{detail}}",
+      "clipboard.write_failed": "Failed to write to the clipboard: {{detail}}",
       "fs.not_utf8": "The file is not UTF-8 encoded text",
       "update.check_failed": "Failed to check for updates; check your network and try again",
       "update.install_failed": "Failed to install the update",

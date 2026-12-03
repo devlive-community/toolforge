@@ -69,7 +69,7 @@ Common permissions:
 | --- | --- |
 | `fs:user-selected` | Reading and writing files the user chose (host functions `read-file` / `write-file`) |
 | `network` | HTTP requests sent by the host and one-off local callbacks |
-| `clipboard:read` / `clipboard:write` | Reading or writing the clipboard from the interface |
+| `clipboard:read` / `clipboard:write` | Reading or writing the clipboard from the interface; `host.clipboard.writeImage(png)` copies a PNG image (app 0.2.6 and later, so check that it exists before calling) |
 
 ## Step 2: Implement the Rust backend
 

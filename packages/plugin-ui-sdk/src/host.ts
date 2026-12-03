@@ -29,6 +29,11 @@ export const host = {
   clipboard: {
     readText: () => wrap(readText()),
     writeText: (text: string) => wrap(writeText(text)),
+    /**
+     * 把 PNG 图片写入剪贴板。应用 0.2.6 起提供：插件界面由宿主共享 SDK，
+     * 在更早的应用中运行时这里是 undefined，调用前先判断是否存在
+     */
+    writeImage: (png: Uint8Array | ArrayBuffer) => wrap(invoke<void>('clipboard_write_png', png)),
   },
   dialog: {
     /** 选择单个文件，取消时返回 null */

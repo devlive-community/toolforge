@@ -69,7 +69,7 @@ market/my-tool/
 | --- | --- |
 | `fs:user-selected` | 读写用户选择的文件（宿主函数 `read-file` / `write-file`） |
 | `network` | 由宿主发送 HTTP 请求、监听一次性本地回调 |
-| `clipboard:read` / `clipboard:write` | 界面读取或写入剪贴板 |
+| `clipboard:read` / `clipboard:write` | 界面读取或写入剪贴板；`host.clipboard.writeImage(png)` 写入 PNG 图片（应用 0.2.6 起，调用前先判断是否存在） |
 
 ## 第二步：实现 Rust 后端
 
