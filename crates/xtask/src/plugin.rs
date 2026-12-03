@@ -53,7 +53,7 @@ pub fn keygen(out: &Path) -> Result<(), String> {
 /// 与 xtask 同一工具链的 cargo。显式指定同目录的 rustc：cargo 默认经 PATH 中的 rustup 代理
 /// 调用 rustc，代理会读取依赖包自带的 rust-toolchain.toml（如 pic-scale 指定 nightly），
 /// 在没有设置 RUSTUP_TOOLCHAIN 的环境（CI）里换成别的工具链
-fn cargo() -> Command {
+pub(crate) fn cargo() -> Command {
     let cargo = Path::new(env!("CARGO"));
     let mut command = Command::new(cargo);
     let rustc = cargo.with_file_name(if cfg!(windows) { "rustc.exe" } else { "rustc" });
@@ -72,7 +72,7 @@ fn run(command: &mut Command) -> Result<(), String> {
     }
 }
 
-fn crate_name(backend: &Path) -> Result<String, String> {
+pub(crate) fn crate_name(backend: &Path) -> Result<String, String> {
     let toml = std::fs::read_to_string(backend.join("Cargo.toml")).map_err(|e| e.to_string())?;
     toml.lines()
         .find_map(|l| {

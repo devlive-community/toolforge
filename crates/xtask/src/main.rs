@@ -7,6 +7,7 @@ mod interfaces;
 mod manifests;
 mod notes;
 mod plugin;
+mod plugin_versions;
 mod release_dates;
 mod rules;
 mod sidecar;
@@ -36,6 +37,10 @@ Commands:
   plugin sign <file> --out <dir> [--key-id id]\n                          Sign a prebuilt unsigned candidate without running child processes\n  plugin verify <dir>     Verify every .tfp has a trusted official signature\n  plugin index <dir> <stats-base-url> --source-commit <sha> --generation <n>\n                          [--merge <registry.json>] [--merge-catalog <catalog.json>]
                           Write <dir>/registry.json listing the .tfp packages in <dir>,
                           keeping other plugins from an existing index when --merge is given
+  plugin versions [--base <rev>] [--published <release.json|dir>]... [--pending <file>] [--fix]
+                          Fail when a published online plugin changed (its directory, the plugin
+                          SDK or the crates its backend compiles) without a version bump since
+                          <rev> (default: the last publication); --fix bumps every such plugin
   help                    Show this message
 ";
 
@@ -123,6 +128,21 @@ fn main() -> ExitCode {
                     }
                     None => Err(format!("missing base url\n\n{HELP}")),
                 },
+                (Some("versions"), _) => plugin_versions::run(
+                    &check::workspace_root(),
+                    &plugin_versions::Options {
+                        base: flag("--base"),
+                        published: args
+                            .iter()
+                            .enumerate()
+                            .filter(|(_, a)| *a == "--published")
+                            .filter_map(|(i, _)| args.get(i + 1))
+                            .map(std::path::PathBuf::from)
+                            .collect(),
+                        pending: flag("--pending").map(std::path::PathBuf::from),
+                        fix: args.iter().any(|a| a == "--fix"),
+                    },
+                ),
                 (Some("pack"), Some(slug)) => {
                     let root = check::workspace_root();
                     plugin::pack(
@@ -139,7 +159,7 @@ fn main() -> ExitCode {
                     .map(|_| ())
                 }
                 _ => Err(format!(
-                    "usage: cargo xtask plugin keygen <file> | pack <slug>\n\n{HELP}"
+                    "usage: cargo xtask plugin keygen <file> | pack <slug> | versions\n\n{HELP}"
                 )),
             }
         }
