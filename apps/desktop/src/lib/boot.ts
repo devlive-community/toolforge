@@ -10,6 +10,8 @@ export interface Prefs {
   locale: Locale | null
   /** 侧边栏各分类的折叠状态 */
   collapsed: Record<string, boolean>
+  /** 收起左侧边栏 */
+  sidebarHidden: boolean
   /** 启动时自动检查更新 */
   autoUpdate: boolean
   /** 用户选择跳过的版本 */

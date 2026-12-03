@@ -2,7 +2,9 @@
   "app": {
     "titlebar": {
       "search": "Search tools…",
-      "toggleTheme": "Toggle theme"
+      "toggleTheme": "Toggle theme",
+      "hideSidebar": "Hide sidebar",
+      "showSidebar": "Show sidebar"
     },
     "window": {
       "minimize": "Minimize",
